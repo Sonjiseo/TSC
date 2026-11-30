@@ -285,3 +285,22 @@ img.photo{display:block;width:100%;border-radius:14px;margin-top:10px}
 .chapnav .cn-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
 body.has-chapnav main{padding-bottom:64px}
 @media (max-width:640px){ .chapnav{bottom:calc(70px + env(safe-area-inset-bottom))} }
+
+/* 첫 화면: 파트 카드 촘촘하게, 준비 중 파트는 한 줄, 함께 보기 3칸 */
+.part{padding:14px 16px;gap:8px}
+.part .ptop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.part .ptop .name{font-size:19px}
+.soonrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 6px}
+.soonchip{font-size:13px;padding:5px 10px;border:1px dashed var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+.soonchip b{color:var(--muted)}
+.tools3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tool{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 6px;min-height:96px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:inherit;font-size:14px}
+.tool .ic{font-size:24px}
+.tool .small{font-size:11.5px;line-height:1.3}
+details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:center}
+
+/* 문법 목차 */
+.gtoc{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 14px;margin:8px 0}
+.gtoc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gtoc-l{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.gtoc-i{line-height:1.4}

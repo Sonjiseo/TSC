@@ -166,6 +166,15 @@ function viewBook(){
   let h = '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>' +
     statCard(all, (st.book === 'b2' ? '심화' : '기초') + ' 문법 외움') +
     '<div class="chips">' + [['all', '전체'], ...B.map(u => [u.id, u.lesson])].map(([id, n]) => '<button class="chip" type="button" data-unit="' + id + '" aria-pressed="' + (st.unit === id) + '">' + esc(n) + '</button>').join('') + '</div><div class="chips">' + T.wrongToggle(onlyWrong, wrongN(all)) + '</div>';
+  /* 전체: 목차만 (과를 누르면 그 과만 펼침) — 페이지가 너무 길어지지 않게 */
+  if (st.unit === 'all' && !onlyWrong) {
+    h += '<p class="small muted" style="margin:14px 0 4px">과를 누르면 그 과의 문법 카드가 열려요.</p>' + B.map(u => {
+      const d = prog.count(u.points.map(p => p.id));
+      return '<button type="button" class="card gtoc" data-unit="' + u.id + '"><span class="gtoc-h"><b>' + esc(u.lesson) + ' · ' + esc(u.ko) + '</b><span class="small muted">' + d + '/' + u.points.length + '</span></span>' +
+        '<span class="gtoc-l">' + u.points.map(p => { const m = T.markState('gr', p.id); return '<span class="gtoc-i">' + (m === 'done' ? '✓ ' : m === 'wrong' ? '✗ ' : '· ') + esc(p.t) + '</span>'; }).join('') + '</span></button>';
+    }).join('');
+    view.innerHTML = h; return;
+  }
   const units = B.filter(u => st.unit === 'all' || u.id === st.unit);
   let any = false;
   units.forEach(u => {
@@ -238,7 +247,7 @@ const VIEWS = {book: viewBook, extra: viewExtra, up: viewUp, memo: viewMemo, pra
 const render = () => VIEWS[st.tab]();
 view.addEventListener('click', e => {
   const bk = e.target.closest('[data-book]'); if (bk) { st.book = bk.dataset.book; st.unit = 'all'; saveSt(); render(); return; }
-  const u = e.target.closest('[data-unit]'); if (u) { st.unit = u.dataset.unit; saveSt(); render(); return; }
+  const u = e.target.closest('[data-unit]'); if (u) { const toc = u.classList.contains('gtoc'); st.unit = u.dataset.unit; saveSt(); render(); if (toc) { const c = view.querySelector('.chips'); if (c) c.scrollIntoView({block: 'start'}); } return; }
   const m = e.target.closest('[data-memo]'); if (m) { st.memo = m.dataset.memo; saveSt(); render(); return; }
   const s = e.target.closest('[data-src]'); if (s) { st.src = s.dataset.src; deck = []; saveSt(); render(); return; }
   if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; render(); }
