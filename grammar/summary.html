@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시험 전 문법 요약</title>
+<meta name="description" content="TSC 시험 직전에 한 번에 훑어보는 문법 요약 — 꼭 기억할 10가지, 기초·심화 핵심 한 줄, 자주 틀리는 문장">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js"></script>
+<script src="data.js"></script>
+<style>
+.sm-top{display:grid;gap:10px}
+.sm-top li{list-style:none}
+.sm-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:800;margin-right:8px;vertical-align:1px}
+.sm-t{font-weight:700;font-size:15.5px}
+.sm-ex{margin:4px 0 0 30px;font-size:14.5px;line-height:1.55}
+.sm-ex .ok{color:var(--brand-text);font-weight:650}
+.sm-ex .ng{color:var(--muted);text-decoration:line-through}
+.sm-ex .ko{color:var(--muted);font-size:13px}
+.sm-unit{margin:18px 0 6px;font-size:15px;font-weight:800}
+.sm-unit small{font-weight:600;color:var(--muted);margin-left:6px}
+.sm-row{padding:9px 0;border-top:1px solid var(--line)}
+.sm-row:first-child{border-top:0}
+.sm-row .sm-t{font-size:14.5px}
+.sm-row .sm-k{margin-top:2px;font-size:14.5px;line-height:1.55}
+.sm-row .sm-w{margin-top:3px;font-size:13.5px}
+.sm-row .sm-w s{color:var(--muted)}
+.sm-row .sm-w b{color:var(--brand-text)}
+.gk{color:var(--brand-text);font-weight:700}
+.sm-row details{margin-top:4px}
+.sm-row summary{font-size:13px;color:var(--muted);font-weight:650;cursor:pointer;padding:4px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">TSC 문법·표현</div>
+    <h1>시험 전 문법 요약</h1>
+    <p>시험 들어가기 전에 한 번에 훑어보세요. 맨 위 ‘꼭 기억 10’부터 보고, 시간이 있으면 기초·심화의 핵심 한 줄을 읽어요. 파란 글씨가 외울 병음이에요.</p>
+  </section>
+  <div class="chips" id="filter"></div>
+  <section id="view"></section>
+  <p class="foot"><a href="./">문법·표현 페이지로 돌아가기</a></p>
+</main>
+<script>
+const T = TSC, {esc, $} = T, G = window.GR;
+T.topbar({title: '시험 전 문법 요약', sub: '문법·표현'});
+const PYR = /([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǚǜü'][A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǚǜü'…]*(?:\s+[a-zāáǎàēéěèīíǐìōóǒòūúǔùǚǜü'…]+)*)/g;
+const pyHi = t => esc(t).replace(PYR, '<b class="gk">$1</b>');
+
+/* 꼭 기억 10: 3급 답변에서 가장 많이 틀리는 것 (예문 = [바른 병음, 한국어, 틀린 병음]) */
+const TOP = [
+  ['형용사 앞엔 shì 말고 hěn', [['Wǒ hěn máng.', '저는 바빠요.', 'Wǒ shì máng.']]],
+  ['안 한다 = bù / 안 했다 = méi', [['Míngtiān wǒ bú qù.', '내일 저는 안 가요.'], ['Zuótiān wǒ méi qù.', '어제 저는 안 갔어요.', 'Zuótiān wǒ bú qù.']]],
+  ['했다 = 동사 + le / 안 했다 = méi + 동사 (le 빼기)', [['Wǒ mǎile yì běn shū.', '저는 책을 한 권 샀어요.'], ['Wǒ méi mǎi.', '저는 안 샀어요.', 'Wǒ méi mǎi le.']]],
+  ['해 본 적 있다 = 동사 + guo', [['Wǒ qùguo Zhōngguó.', '저는 중국에 가 봤어요.'], ['Wǒ méi qùguo Zhōngguó.', '저는 중국에 가 본 적이 없어요.']]],
+  ['~에서 = zài + 장소는 동사 앞', [['Wǒ zài Sānxīng gōngsī gōngzuò.', '저는 삼성에서 일해요.', 'Wǒ gōngzuò zài Sānxīng gōngsī.']]],
+  ['양사 앞의 2 = liǎng', [['Wǒ jiā yǒu liǎng kǒu rén.', '저희 가족은 두 명이에요.', 'Wǒ jiā yǒu èr kǒu rén.']]],
+  ['비교 = A bǐ B + 형용사 (hěn 쓰지 않기)', [['Jīntiān bǐ zuótiān lěng.', '오늘이 어제보다 추워요.', 'Jīntiān bǐ zuótiān hěn lěng.']]],
+  ['얼마 동안 = 시간은 동사 뒤', [['Wǒ xuéle yì nián Hànyǔ.', '저는 중국어를 1년 배웠어요.', 'Wǒ yì nián xuéle Hànyǔ.']]],
+  ['잘한다 = 동사 + de hěn hǎo (~을이 있으면 동사 두 번)', [['Tā shuō Hànyǔ shuō de hěn hǎo.', '그는 중국어를 잘해요.', 'Tā shuō Hànyǔ de hěn hǎo.']]],
+  ['이유·반전 이어 말하기 = yīnwèi … suǒyǐ … / suīrán … dànshì …', [['Yīnwèi gōngzuò hěn máng, suǒyǐ wǒ chángcháng jiābān.', '일이 바빠서 자주 야근해요.'], ['Suīrán hěn guì, dànshì hěn hǎochī.', '비싸지만 맛있어요.']]],
+];
+const exLine = ([ok, ko, ng]) => '<div class="sm-ex">' + (ng ? '<span class="ng">✗ ' + esc(ng) + '</span><br>' : '') + '<span class="ok">' + (ng ? '○ ' : '') + esc(ok) + '</span> <span class="ko">' + esc(ko) + '</span></div>';
+const topHTML = () => '<div class="card"><h3 style="margin:0 0 10px">⭐ 꼭 기억 10</h3><ol class="sm-top" style="padding:0;margin:0">' +
+  TOP.map(([t, exs], i) => '<li><span class="sm-n">' + (i + 1) + '</span><span class="sm-t">' + pyHi(t) + '</span>' + exs.map(exLine).join('') + '</li>').join('') + '</ol></div>';
+
+/* 기초·심화: 항목마다 이름 + 이것만 기억(없으면 공식) + 자주 틀리는 문장 1개 + 예문 1개(펼치기) */
+const pointRow = p => {
+  const w = (p.wrong || [])[0], e = p.ex[0];
+  return '<div class="sm-row"><div class="sm-t">' + esc(p.t) + '</div>' +
+    '<div class="sm-k">' + pyHi(p.key || p.f) + '</div>' +
+    (w ? '<div class="sm-w"><s>✗ ' + esc(w[0]) + '</s> → <b>○ ' + esc(w[1]) + '</b></div>' : '') +
+    (e ? '<details><summary>예문</summary><p class="small" style="margin:2px 0 4px;font-weight:650">' + T.koHTML(e) + '</p>' + T.sayHTML(e) + '</details>' : '') + '</div>';
+};
+const bookHTML = (B, name) => B.map(u => '<div class="sm-unit">' + name + ' ' + esc(u.lesson) + '<small>' + esc(u.ko) + '</small></div><div class="card" style="padding:4px 14px">' + u.points.map(pointRow).join('') + '</div>').join('');
+const upHTML = () => '<div class="sm-unit">업그레이드 표현</div><div class="card" style="padding:4px 14px">' + G.up.map(pointRow).join('') + '</div>';
+
+const FIL = [['top', '⭐ 꼭 기억 10'], ['b1', '기초'], ['b2', '심화'], ['up', '표현'], ['all', '전체']];
+let cur = T.load('tsc-gr-sum', 'top');
+function render(){
+  $('#filter').innerHTML = FIL.map(([k, n]) => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (cur === k) + '">' + n + '</button>').join('');
+  let h = '';
+  if (cur === 'top' || cur === 'all') h += topHTML();
+  if (cur === 'b1' || cur === 'all') h += '<h2 style="margin-top:22px">기초 (1권)</h2>' + bookHTML(G.book, '기초');
+  if (cur === 'b2' || cur === 'all') h += '<h2 style="margin-top:22px">심화 (2권)</h2>' + bookHTML(G.book2, '심화');
+  if (cur === 'up' || cur === 'all') h += upHTML();
+  $('#view').innerHTML = h;
+}
+$('#filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; cur = b.dataset.f; T.save('tsc-gr-sum', cur); render(); scrollTo({top: 0}); });
+render();
+</script>
+</body>
+</html>
