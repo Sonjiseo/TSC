@@ -19,7 +19,7 @@ def row(r):
     if len(r) > 3: o['tsc'] = 1
     return o
 def point(p, pid):
-    p = dict(p, **B1X.get(pid, {}))
+    p = dict(p, **B1X.get(p.get('id') or pid, {}))
     for k in ('t', 'f', 'd', 'tip', 'fix', 'term', 'key'):
         if p.get(k) and HZ.search(p[k]): raise SystemExit('화면 글에 한자: ' + pid + ' ' + p[k])
     for w in p.get('wrong') or []:
