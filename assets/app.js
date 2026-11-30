@@ -391,6 +391,38 @@ T.tabs = (el, items, current, onPick) => {
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; T.$$('button', el).forEach(x => x.setAttribute('aria-selected', x === b)); onPick(b.dataset.id); };
 };
 document.addEventListener('click', e => { const h = e.target.closest('.hero p'); if (h) h.parentElement.classList.toggle('open'); });
+/* ---------- 이전·다음 단원 떠 있는 버튼 ---------- */
+/* 페이지에서 T.chapnav = {탭id: '단원 버튼 속성'}을 정하면, 그 탭에서 단원 버튼(.chips)을 읽어 화면 아래에 ‹ 이전 · 다음 › 버튼을 띄운다 */
+T.chapnav = null;
+const chipLabel = b => { const c = b.cloneNode(true); c.querySelector('.n') && c.querySelector('.n').remove(); return c.textContent.trim(); };
+let navTick = 0;
+const updateChapnav = () => {
+  navTick = 0;
+  const tab = document.querySelector('#tabs [aria-selected="true"]'), attr = T.chapnav && tab && T.chapnav[tab.dataset.id];
+  let el = document.getElementById('chapnav');
+  const chips = attr ? [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => !['all'].includes(b.getAttribute(attr))) : [];
+  const onlyWrong = document.querySelector('#view [data-wrongonly][aria-pressed="true"]');
+  if (chips.length < 2 || onlyWrong) { if (el) el.remove(); document.body.classList.remove('has-chapnav'); return; }
+  const cur = chips.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+  const prev = cur > 0 ? chips[cur - 1] : null, next = cur < chips.length - 1 ? chips[cur + 1] : null;
+  const key = attr + '|' + cur + '|' + chips.length;
+  if (el && el.dataset.key === key) return;
+  if (!el) { el = document.createElement('nav'); el.id = 'chapnav'; el.className = 'chapnav'; el.setAttribute('aria-label', '이전·다음 단원'); document.body.appendChild(el); }
+  el.dataset.key = key; document.body.classList.add('has-chapnav');
+  const btn = (b, dir) => b ? '<button type="button" data-dir="' + dir + '"><span class="cn-a">' + (dir === 'prev' ? '‹' : '') + '</span><span class="cn-t"><small>' + (dir === 'prev' ? '이전' : '다음') + '</small>' + esc(chipLabel(b)) + '</span><span class="cn-a">' + (dir === 'next' ? '›' : '') + '</span></button>' : '<span></span>';
+  el.innerHTML = btn(prev, 'prev') + btn(next, 'next');
+  el.onclick = e => { const d = e.target.closest('[data-dir]'); if (!d) return;
+    /* 화면이 다시 그려졌을 수 있으니 지금 있는 단원 버튼을 다시 찾는다 */
+    const now = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
+    const c = now.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+    const target = now[d.dataset.dir === 'prev' ? c - 1 : (c < 0 ? 0 : c + 1)];
+    if (target) { target.click(); scrollTo({top: 0}); } };
+};
+/* 아래로 읽어 내려갈 때는 숨기고, 위로 올리거나 맨 끝·맨 위에서는 보이기 (카드 버튼을 가리지 않게) */
+let lastY = 0;
+addEventListener('scroll', () => { const el = document.getElementById('chapnav'); if (!el) return; const y = scrollY, end = innerHeight + y >= document.documentElement.scrollHeight - 80;
+  el.classList.toggle('hide', y > lastY + 4 && y > 120 && !end); if (y < lastY - 4 || end || y < 120) el.classList.remove('hide'); lastY = y; }, {passive: true});
+new MutationObserver(() => { if (!navTick) navTick = requestAnimationFrame(updateChapnav); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed']});
 /* ---------- 분류 버튼이 많으면 한 줄 선택 버튼으로 접기 ---------- */
 /* .chips 안 버튼이 6개 이상이면 '현재 선택 ▾' 버튼 하나로 보이고, 누르면 두 줄 격자로 전체가 펼쳐진다 */
 const compactChips = el => {
