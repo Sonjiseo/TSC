@@ -8,6 +8,8 @@ from py2hg import conv, syllables
 src = open(os.path.join(ROOT, 'tools', 'vocab', 'build.py')).read().split('\nout = []')[0]
 ns = {'__file__': os.path.join(ROOT, 'tools', 'vocab', 'build.py')}; exec(src, ns); render = ns['render']
 from data import BOOK, EXTRA, UP_BOOK, UP_EXTRA, MEMO, LEX
+from data2 import BOOK2, B1X, LEX2
+LEX = LEX + LEX2
 
 HZ = re.compile(r'[一-鿿]')
 def row(r):
@@ -17,15 +19,22 @@ def row(r):
     if len(r) > 3: o['tsc'] = 1
     return o
 def point(p, pid):
-    for k in ('t', 'f', 'd', 'tip', 'fix'):
+    p = dict(p, **B1X.get(pid, {}))
+    for k in ('t', 'f', 'd', 'tip', 'fix', 'term', 'key'):
         if p.get(k) and HZ.search(p[k]): raise SystemExit('화면 글에 한자: ' + pid + ' ' + p[k])
-    o = {'id': pid, 't': p['t'], 'f': p['f'], 'd': p['d'], 'ex': [row(r) for r in p['ex']]}
-    if p.get('tip'): o['tip'] = p['tip']
-    if p.get('fix'): o['fix'] = p['fix']
+    for w in p.get('wrong') or []:
+        if any(HZ.search(x) for x in w): raise SystemExit('화면 글에 한자: ' + pid + ' ' + str(w))
+    o = {'id': p.get('id') or pid, 't': p['t'], 'f': p['f'], 'd': p['d'], 'ex': [row(r) for r in p['ex']]}
+    for k in ('tip', 'fix', 'term', 'key'):
+        if p.get(k): o[k] = p[k]
+    if p.get('wrong'): o['wrong'] = [list(w) for w in p['wrong']]
     return o
+def units(B):
+    return [{'id': uid, 'lesson': les, 'py': py, 'ko': ko, 'pages': pg, 'points': [point(p, uid + ':' + str(i)) for i, p in enumerate(pts)]} for uid, les, py, ko, pg, pts in B]
 
 out = {
- 'book': [{'id': uid, 'lesson': les, 'py': py, 'ko': ko, 'pages': pg, 'points': [point(p, uid + ':' + str(i)) for i, p in enumerate(pts)]} for uid, les, py, ko, pg, pts in BOOK],
+ 'book': units(BOOK),
+ 'book2': units(BOOK2),
  'extra': [point(p, 'x:' + str(i)) for i, p in enumerate(EXTRA)],
  'up': [point(p, 'u:' + str(i)) for i, p in enumerate(UP_BOOK)] + [dict(point(p, 'ux:' + str(i)), add=1) for i, p in enumerate(UP_EXTRA)],
  'memo': [{'id': 'm' + str(i), 'part': part, 'desc': desc, 'rows': [dict(row(r), id='m' + str(i) + ':' + str(j)) for j, r in enumerate(rows)]} for i, (part, desc, rows) in enumerate(MEMO)],
@@ -44,7 +53,7 @@ keys = set()
 for c in load('vocab/data.js', 'VOC'):
     for w in c['words']: keys.add(norm(re.sub(r'\s*…\s*', ' ', w['py'])).replace('  ', ' ').strip())
 for py, _, _ in load('vocab/data.js', 'VOC_FUNC') + load('vocab/measure.js', 'MW')['lex'] + out['lex']: keys.add(norm(py))
-rows = [e for u in out['book'] for p in u['points'] for e in p['ex']] + [e for p in out['extra'] + out['up'] for e in p['ex']] + [e for m in out['memo'] for e in m['rows']]
+rows = [e for u in out['book'] + out['book2'] for p in u['points'] for e in p['ex']] + [e for p in out['extra'] + out['up'] for e in p['ex']] + [e for m in out['memo'] for e in m['rows']]
 miss = {}
 for e in rows:
     toks = [norm(t) for t in e['py'].split(' ') if t not in ('/', '…')]
@@ -56,6 +65,6 @@ for e in rows:
         if not hit: miss[toks[i]] = e['py']; i += 1
         else: i += hit
 n = sum(len(u['points']) for u in out['book'])
-print('book', len(out['book']), 'units', n, 'points · extra', len(out['extra']), '· up', len(out['up']), '· memo', sum(len(m['rows']) for m in out['memo']), '· rows', len(rows))
+print('book', len(out['book']), 'units', n, '· book2', sum(len(u['points']) for u in out['book2']), 'points · extra', len(out['extra']), '· up', len(out['up']), '· memo', sum(len(m['rows']) for m in out['memo']), '· rows', len(rows))
 print('unlinked', len(miss))
 for k, v in sorted(miss.items()): print(' ', k, '|', v)

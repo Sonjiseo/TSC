@@ -28,6 +28,16 @@
 .gsec+.gex{border-top:0;padding-top:0;margin-top:0}
 .gex .ko{margin:0 0 2px;font-size:15px;font-weight:600}
 .gnum{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--brand-soft);color:var(--brand-text);font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
+.gterm{margin:-6px 0 0 34px;font-size:12.5px;color:var(--muted)}
+.gkeybox{display:flex;gap:10px;align-items:baseline;background:var(--brand-soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.5}
+.gkeybox>b{flex:none;color:var(--brand-text);font-size:12.5px}
+.gwrong{background:var(--surface-2);border-radius:12px;padding:8px 12px;display:grid;gap:4px;font-size:15px}
+.gw{display:flex;gap:8px;align-items:baseline}
+.gw s{color:var(--muted)}
+.gw b{color:var(--ink)}
+.gx{color:var(--accent);font-weight:800}
+.go{color:var(--brand-text);font-weight:800}
+.gw+.gw:nth-child(odd){margin-top:6px}
 .tw.gkey{background:var(--brand-soft);box-shadow:inset 0 -2px 0 var(--brand);border-radius:4px 4px 0 0;padding:0 3px;font-weight:700}
 </style>
 </head>
@@ -36,7 +46,7 @@
   <section class="hero">
     <div class="eyebrow">TSC 문법·표현</div>
     <h1>문법과 표현</h1>
-    <p>문법 교재(03~15과 어법 익히기, 업그레이드 표현 공식 1)를 정리하고, 3급 답변에 꼭 쓰는 문법·표현·통째 암기 문장을 더했어요. 공식을 보고 → 예문을 먼저 말해 보고 → 눌러서 확인하세요.</p>
+    <p>문법 교재 기초(03~15과)·심화(01~14과)와 업그레이드 표현 공식을 정리하고, 3급 답변에 꼭 쓰는 문법·표현·통째 암기 문장을 더했어요. 공식을 보고 → 예문을 먼저 말해 보고 → 눌러서 확인하세요.</p>
   </section>
   <nav class="tabs bottom" id="tabs" aria-label="문법 메뉴"></nav>
   <section id="view" aria-live="polite"></section>
@@ -57,30 +67,49 @@ const NUM = /^(yī|yí|yì|liǎng|èr|sān|sì|wǔ|liù|qī|bā|jiǔ|shí|líng|
 T.lexPick = (key, list, c) => {
   const by = s => list.find(x => x.ko.includes(s));
   const after = c.keys.slice(c.i + 1);
+  const RES = /^(liǎo|wán|xiàlai|xiàqu|dào|jí|lái|qù|jiàn|dǒng|qǐlai|hǎo|zhù)$/;
+  const endLike = !c.next || ['ma', 'méiyǒu', 'ne', 'ba'].includes(c.next);
   switch (key) {
-    case 'jiàn': if (['lǐwù', 'yīfu', 'máoyī'].includes(c.next)) return list.find(x => x.ko.startsWith('양사')); break;
-    case 'dài': if (c.next === 'yǔsǎn') return by('챙기'); break;
+    case 'bu': if (RES.test(c.next || '')) return by('할 수 없다'); break;
+    case 'jiàn': if (['lǐwù', 'yīfu', 'máoyī', 'shì'].includes(c.next)) return list.find(x => x.ko.startsWith('양사'));
+      if (['de', 'bu', 'tīng', 'kàn'].includes(c.prev)) return by('보이다'); break;
+    case 'dài': if (['háizi', 'tā', 'nǐ', 'wǒ'].includes(c.next)) return by('데리'); if (['yǔsǎn', 'sǎn', 'zuòyè', 'hùzhào'].includes(c.next)) return by('챙기'); break;
     case 'qián': if (c.prev === 'kuài') return by('돈'); break;
-    case 'de': if (!c.next || ['ba', 'ma', 'shì'].includes(c.next)) {
+    case 'huà': if (['jù', 'de'].includes(c.prev)) return by('말'); break;
+    case 'tiān': if (c.i === 0) return by('하늘'); break;
+    case 'shàng': if (['bu', 'de'].includes(c.next) || c.next === 'kè') return by('오르다'); break;
+    case 'duō': if (c.next === 'le' && c.i > 0 && !['hěn', 'tài'].includes(c.prev)) return by('훨씬'); if (c.prev === 'de') return by('훨씬');
+      if (/^(èrshí|sānshí|shí|yìbǎi)$/.test(c.prev || '')) return by('남짓'); break;
+    case 'de': if (RES.test(c.next || '')) return by('할 수 있다');
+      if (endLike) {
         if (/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen)$/.test(c.prev || '')) return by('의 것');
         const si = c.keys.indexOf('shì'); if (si > -1 && si < c.i) return by('강조');
         return by('한 것'); }
-      if (['hěn', 'bù', 'fēicháng', 'tài', 'tǐng'].includes(c.next) && !/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen)$/.test(c.prev || '')) return by('정도');
+      if (['hěn', 'bù', 'bú', 'fēicháng', 'tài', 'tǐng', 'méiyǒu', 'bùdéliǎo', 'duō', 'lìhai'].includes(c.next) && !/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen)$/.test(c.prev || '')) return by('정도');
       if (['shuō', 'wèn', 'xiě', 'zǒu', 'kàn'].includes(c.next)) return by('하게'); return by('~의');
-    case 'kuài': if (after.includes('le') && !NUM.test(c.prev || '')) return by('곧'); break;
+    case 'kuài': if (after.includes('le') && !NUM.test(c.prev || '') && !['hěn', 'tài'].includes(c.prev)) return by('곧');
+      if (['xiàlai', 'pǎo', 'qù', 'lái', 'huí'].includes(c.next)) return by('빨리'); break;
     case 'jiào': if (c.prev === 'zài') return by('짖다'); break;
     case 'shí': if (/^(wǒ|nǐ|tā|wǒmen|tāmen)$/.test(c.next || '')) return by('때'); return by('10');
     case 'hào': if (c.keys.includes('fángjiān')) return by('호') || by('번호'); break;
-    case 'le': if (c.i === c.keys.length - 1 && (c.keys.includes('kuài') || ['lěng', 'rè', 'kāichē', 'qù', 'xiàbān'].includes(c.prev))) return by('변화'); return by('완료');
+    case 'le': { const near = c.keys.slice(Math.max(0, c.i - 3), c.i);
+      if (near.includes('tài')) return by('너무');
+      if (near.some(k => ['kuài', 'kuàiyào', 'jiùyào'].includes(k))) return by('변화');
+      if (!endLike) return by('완료'); }
+      if (c.keys.some(k => ['bié'].includes(k)) || (c.keys.includes('bú') && c.keys.includes('yào'))) return by('그만');
+      if (c.keys.some(k => ['kuài', 'kuàiyào', 'jiùyào'].includes(k)) || c.keys[0] === 'yào' || (['lěng', 'rè', 'kāichē', 'xiàbān'].includes(c.prev)) || (c.prev === 'qù' && c.keys.some(k => ['bú', 'bù'].includes(k)))) return by('변화');
+      return by('했다, ~하게');
   }
   return window.VOC_LEXPICK(key, list, c);
 };
-T.exampleSource = () => [...G.book.flatMap(u => u.points.flatMap(p => p.ex)), ...G.extra.flatMap(p => p.ex), ...G.up.flatMap(p => p.ex), ...G.memo.flatMap(m => m.rows)];
+T.exampleSource = () => [...G.book.flatMap(u => u.points.flatMap(p => p.ex)), ...G.book2.flatMap(u => u.points.flatMap(p => p.ex)), ...G.extra.flatMap(p => p.ex), ...G.up.flatMap(p => p.ex), ...G.memo.flatMap(m => m.rows)];
 
 const view = $('#view');
-const ALLP = [...G.book.flatMap(u => u.points.map(p => Object.assign(p, {unit: u}))), ...G.extra, ...G.up];
+const ALLP = [...G.book.flatMap(u => u.points.map(p => Object.assign(p, {unit: u}))), ...G.book2.flatMap(u => u.points.map(p => Object.assign(p, {unit: u}))), ...G.extra, ...G.up];
+const BOOKS = {b1: G.book, b2: G.book2};
+const curBook = () => BOOKS[st.book] || G.book;
 const prog = T.progress('gr');
-const st = Object.assign({tab: 'book', unit: 'all', memo: 'all', src: 'book'}, T.load('tsc-gr-view', {}));
+const st = Object.assign({tab: 'book', book: 'b1', unit: 'all', memo: 'all', src: 'book'}, T.load('tsc-gr-view', {}));
 let onlyWrong = false;
 const saveSt = () => T.save('tsc-gr-view', st);
 function summary(){ const s = T.load('tsc-summary', {}); s.gr = {done: prog.count(ALLP.map(p => p.id)), total: ALLP.length}; T.save('tsc-summary', s); }
@@ -102,11 +131,14 @@ const keysOf = f => [...new Set((f.match(/[a-zāáǎàēéěèīíǐìōóǒòū
 function pcard(p, n){
   const s = T.markState('gr', p.id);
   return '<article class="card gcard' + (s ? ' ' + s : '') + '" data-id="' + p.id + '" data-keys="' + esc(keysOf(p.f).join(' ')) + '"><div class="card-head"><span class="badge">' + n + '</span><span class="label" style="color:var(--ink);font-size:17px;flex:1">' + esc(p.t) + ((p.d.match(/\(HSK ([^)]*)\)/) || [])[1] ? ' <span class="badge" style="font-size:12px;vertical-align:2px">HSK ' + esc(p.d.match(/\(HSK ([^)]*)\)/)[1]) + '</span>' : '') + '</span>' + T.markBtns('gr', p.id) + '</div>' +
+    (p.term ? '<p class="gterm">교재 용어 · ' + esc(p.term) + '</p>' : '') +
+    (p.key ? '<div class="gkeybox"><b>이것만 기억</b><span>' + pyHi(p.key) + '</span></div>' : '') +
     '<div class="gsec">공식</div><div class="gf">' + formulaHTML(p.f) + '</div>' +
     '<div class="gsec">설명</div>' + descHTML(p.d) +
     (p.tip ? tipHTML(p.tip) : '') +
     '<div class="gsec">예문 <span class="muted" style="font-weight:500">· 한국어를 보고 먼저 말해 보세요</span></div>' +
     p.ex.map((e, i) => '<div class="gex"><p class="ko"><span class="gnum">' + (i + 1) + '</span>' + (e.tsc ? '<span class="badge accent" style="margin-right:6px">TSC 활용</span>' : '') + T.koHTML(e) + '</p>' + T.revealHTML(T.sayHTML(e)) + '</div>').join('') +
+    (p.wrong && p.wrong.length ? '<div class="gsec">자주 틀리는 문장</div><div class="gwrong">' + p.wrong.map(([b, g]) => '<div class="gw"><span class="gx">✗</span><s>' + esc(b) + '</s></div><div class="gw"><span class="go">○</span><b>' + esc(g) + '</b></div>').join('') + '</div>' : '') +
     (p.fix ? '<p class="small muted" style="margin:12px 0 0">✏️ 사전 표기로 고침 — ' + esc(p.fix) + '</p>' : '') + '</article>';
 }
 /* 예문 속 공식 단어(핵심어)를 파란 바탕으로 */
@@ -128,10 +160,12 @@ function statCard(list, label){
 }
 
 function viewBook(){
-  const all = G.book.flatMap(u => u.points);
-  let h = statCard(all, '교재 문법 외움') +
-    '<div class="chips">' + [['all', '전체'], ...G.book.map(u => [u.id, u.lesson])].map(([id, n]) => '<button class="chip" type="button" data-unit="' + id + '" aria-pressed="' + (st.unit === id) + '">' + esc(n) + '</button>').join('') + '</div><div class="chips">' + T.wrongToggle(onlyWrong, wrongN(all)) + '</div>';
-  const units = G.book.filter(u => st.unit === 'all' || u.id === st.unit);
+  const B = curBook(), all = B.flatMap(u => u.points);
+  if (st.unit !== 'all' && !B.some(u => u.id === st.unit)) st.unit = 'all';
+  let h = '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>' +
+    statCard(all, (st.book === 'b2' ? '심화' : '기초') + ' 문법 외움') +
+    '<div class="chips">' + [['all', '전체'], ...B.map(u => [u.id, u.lesson])].map(([id, n]) => '<button class="chip" type="button" data-unit="' + id + '" aria-pressed="' + (st.unit === id) + '">' + esc(n) + '</button>').join('') + '</div><div class="chips">' + T.wrongToggle(onlyWrong, wrongN(all)) + '</div>';
+  const units = B.filter(u => st.unit === 'all' || u.id === st.unit);
   let any = false;
   units.forEach(u => {
     const ps = filt(u.points); if (!ps.length) return; any = true;
@@ -144,7 +178,7 @@ function viewBook(){
 function viewExtra(){
   const ps = filt(G.extra);
   view.innerHTML = statCard(G.extra, '추가 문법 외움') +
-    '<h2 style="margin-top:18px">추가 문법 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">교재에는 없지만 3급 답변에 꼭 쓰는 HSK 2~3급 기본 문법이에요. 예문은 새로 만든 문장이에요. 3부분 패턴 탭의 추가 패턴(guo, rúguǒ … jiù, xiān … ránhòu, yǐjīng … le)도 함께 보세요.</p>' +
+    '<h2 style="margin-top:18px">추가 문법 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">기초·심화 교재에 없지만 3급 답변에 자주 쓰는 문법만 모았어요. 예문은 새로 만든 문장이에요. 3부분 패턴 탭의 추가 패턴(guo, rúguǒ … jiù, xiān … ránhòu, yǐjīng … le)도 함께 보세요.</p>' +
     '<div class="chips">' + T.wrongToggle(onlyWrong, wrongN(G.extra)) + '</div>' +
     (ps.length ? ps.map(p => pcard(p, G.extra.indexOf(p) + 1)).join('') : T.emptyWrong);
   markKeys();
@@ -153,7 +187,7 @@ function viewUp(){
   const book = filt(G.up.filter(p => !p.add)), add = filt(G.up.filter(p => p.add));
   view.innerHTML = statCard(G.up, '표현 외움') + '<div class="chips">' + T.wrongToggle(onlyWrong, wrongN(G.up)) + '</div>' +
     (book.length ? '<h2 style="margin-top:18px">업그레이드 표현 공식</h2><p class="small muted">교재 156~159쪽. 이런 표현을 하나씩 섞으면 답변이 길고 자연스러워져요.</p>' + book.map((p, i) => pcard(p, G.up.indexOf(p) + 1)).join('') : '') +
-    (add.length ? '<h2 style="margin-top:28px">추가 표현 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">4~5부분에서 점수를 올리는 연결 표현이에요(HSK 3~4급). 예문은 새로 만든 문장이에요.</p>' + add.map(p => pcard(p, G.up.indexOf(p) + 1)).join('') : '') +
+    (add.length ? '<h2 style="margin-top:28px">추가 표현 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">4~5부분 시작·마무리에 쓰는 표현이에요(HSK 4급). 다른 연결 표현(búdàn … érqiě 등)은 교재 문법 ‘심화 02과’에 있어요.</p>' + add.map(p => pcard(p, G.up.indexOf(p) + 1)).join('') : '') +
     (!book.length && !add.length ? T.emptyWrong : '');
   markKeys();
 }
@@ -170,10 +204,10 @@ function viewMemo(){
 }
 
 /* ===== 연습 카드: 한국어 → 중국어로 말하기 ===== */
-const SRC = [['book', '교재 문법'], ['extra', '추가 문법'], ['up', '표현'], ['memo', '통암기'], ['wrong', '✗ 틀린 것']];
+const SRC = [['book', '기초 문법'], ['book2', '심화 문법'], ['extra', '추가 문법'], ['up', '표현'], ['memo', '통암기'], ['wrong', '✗ 틀린 것']];
 function cards(){
   const fromP = (ps, tag) => ps.flatMap(p => p.ex.filter(e => /[.?!]$/.test(e.py)).map((e, j) => ({id: p.id + ':' + p.ex.indexOf(e), e, hint: p.t, tag})));
-  const all = [...fromP(G.book.flatMap(u => u.points), 'book'), ...fromP(G.extra, 'extra'), ...fromP(G.up, 'up'), ...G.memo.flatMap(m => m.rows.map(r => ({id: r.id, e: r, hint: m.part, tag: 'memo'})))];
+  const all = [...fromP(G.book.flatMap(u => u.points), 'book'), ...fromP(G.book2.flatMap(u => u.points), 'book2'), ...fromP(G.extra, 'extra'), ...fromP(G.up, 'up'), ...G.memo.flatMap(m => m.rows.map(r => ({id: r.id, e: r, hint: m.part, tag: 'memo'})))];
   return st.src === 'wrong' ? all.filter(c => T.markState('grp', c.id) === 'wrong') : all.filter(c => c.tag === st.src);
 }
 let deck = [], dpos = 0;
@@ -202,12 +236,13 @@ function viewPractice(){
 const VIEWS = {book: viewBook, extra: viewExtra, up: viewUp, memo: viewMemo, practice: viewPractice};
 const render = () => VIEWS[st.tab]();
 view.addEventListener('click', e => {
+  const bk = e.target.closest('[data-book]'); if (bk) { st.book = bk.dataset.book; st.unit = 'all'; saveSt(); render(); return; }
   const u = e.target.closest('[data-unit]'); if (u) { st.unit = u.dataset.unit; saveSt(); render(); return; }
   const m = e.target.closest('[data-memo]'); if (m) { st.memo = m.dataset.memo; saveSt(); render(); return; }
   const s = e.target.closest('[data-src]'); if (s) { st.src = s.dataset.src; deck = []; saveSt(); render(); return; }
   if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; render(); }
 });
-T.onMark = () => { summary(); const el = $('#statcard'); if (el && st.tab !== 'memo') { const list = st.tab === 'book' ? G.book.flatMap(u => u.points) : st.tab === 'extra' ? G.extra : G.up; const d = prog.count(list.map(p => p.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / list.length * 100) + '%'; } };
+T.onMark = () => { summary(); const el = $('#statcard'); if (el && st.tab !== 'memo') { const list = st.tab === 'book' ? curBook().flatMap(u => u.points) : st.tab === 'extra' ? G.extra : G.up; const d = prog.count(list.map(p => p.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / list.length * 100) + '%'; } };
 
 const TABS = [['book', '교재 문법', '📘'], ['extra', '추가 문법', '➕'], ['up', '표현', '⬆️'], ['memo', '통암기', '💬'], ['practice', '연습', '🃏']];
 function go(t){ st.tab = t; onlyWrong = false; deck = []; saveSt(); T.tabs($('#tabs'), TABS, t, go); render(); scrollTo({top: 0}); }
