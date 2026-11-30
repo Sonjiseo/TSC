@@ -292,6 +292,14 @@ T.onMark = () => {
 };
 [...Object.values(W), ...Object.values(FAMILY), ...Object.values(COMPANIES), ...Object.values(DEPTS).filter(Boolean)].forEach(w => T.addLex(T.wordInfo(w)));
 T.addLexList([['Shǒu\'ěr Dàxué','서우|얼 다|쉬에','서울대학교'], ['sān','싼','3, 셋']]);
+/* shì … de: 이미 한 일(때·곳·방법)을 강조하는 틀. 문장 끝 de와 그 앞 shì는 이 뜻으로 */
+T.addLexList([['shì','슬','(shì … de) 강조: 언제·어디서 했는지'], ['de','더','(shì … de) 이미 한 일을 강조']]);
+T.lexPick = (key, list, c) => {
+  const endDe = c.keys.lastIndexOf('de'), endIt = endDe > -1 && endDe >= c.keys.length - 1;
+  if (key === 'de' && c.i === c.keys.length - 1 && c.keys.slice(0, c.i).includes('shì')) return list.find(x => x.ko.startsWith('(shì'));
+  if (key === 'shì' && endIt && c.keys[c.keys.length - 1] === 'de' && c.keys.indexOf('shì') === c.i && c.next !== 'yī') return list.find(x => x.ko.startsWith('(shì'));
+  return null;
+};
 T.exampleSource = () => [...QS.map(q => q.q), ...answers().filter(Boolean), ...QS.flatMap(q => q.more.map(([hz, py, ko]) => ({py, ko})))];
 summary();
 go(tab);

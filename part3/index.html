@@ -83,7 +83,25 @@ const WX = {yijing:['已经','yǐjīng','이|징',[3,1],'이미, 벌써'], haiM:
   guo:['过','guo','궈',[0],'~한 적 있다 (경험)'], zhongguo:['中国','Zhōngguó','중|궈',[1,2],'중국'], liang2:['两','liǎng','량',[3],'둘'], ci:['次','cì','츠',[4],'번, 회'],
   ruguo:['如果','rúguǒ','루|궈',[2,3],'만약 ~라면'], jiu:['就','jiù','지오우',[4],'(그러면) 바로'], jia:['家','jiā','자',[1],'집'], kong:['空','kòng','쿵',[4],'틈, 시간'], lai:['来','lái','라이',[2],'오다'],
   wanr:['玩儿','wánr','왈',[2],'놀다'], ranhou:['然后','ránhòu','란|허우',[2,4],'그다음에'], yinhang:['银行','yínháng','인|항',[2,2],'은행'], chaoshi:['超市','chāoshì','차오|슬',[1,4],'슈퍼마켓']};
-const S = (ko, ...keys) => { const s = T.sentence(keys.map(k => W[k] || WX[k] || k), ko); s.words = keys.filter(k => W[k] || WX[k]); s.keys = keys; return s; };
+/* 문맥 뜻: 단어 표의 뜻이 하나뿐인 le·kěyǐ를 문장 앞뒤로 골라 말풍선 뜻만 바꾼다 */
+const PUNC = /^[，。？！、/]$/;
+const ctxKo = (keys, i, w) => {
+  const py = j => { const x = W[keys[j]] || WX[keys[j]]; return x ? x[1].toLowerCase() : keys[j]; };
+  const me = py(i), next = py(i + 1), endIt = !next || PUNC.test(next) || ['ma', 'ne', 'ba'].includes(next);
+  const before = []; for (let j = i - 1; j >= 0 && !/^[。？！]$/.test(keys[j]); j--) before.push(py(j));
+  if (me === 'le' && endIt) {
+    if (before.slice(0, 4).includes('tài')) return '(tài … le) 너무 ~하다';
+    if (before.some(b => /^(kuài|kuài yào|jiù yào|yào)$/.test(b)) && !before.includes('de')) return '(곧 ~하게 되다) 변화';
+    if (before[0] === 'sǐ') return '(sǐ le) ~해 죽겠다';
+    if (before[0] === 'dāngrán') return '(말투를 강하게) 물론이지';
+    if (before.some(b => /^bié\b/.test(b))) return '(bié … le) 그만 ~해';
+    if (before.includes('bù') || before.includes('bú')) return '(변화) 이제 ~하게 되다';
+  }
+  if (me === 'kěyǐ') { const rest = keys.slice(i + 1); const q = rest.findIndex(k => /^[。？！]$/.test(k));
+    return rest.slice(0, q < 0 ? undefined : q).some((k, j) => py(i + 1 + j) === 'ma') ? '~해도 된다 (허락)' : '~할 수 있다'; }
+  return null;
+};
+const S = (ko, ...keys) => { const s = T.sentence(keys.map((k, i) => { const w = W[k] || WX[k]; if (!w) return k; const c = ctxKo(keys, i, w); return c ? [...w.slice(0, 4), c] : w; }), ko); s.words = keys.filter(k => W[k] || WX[k]); s.keys = keys; return s; };
 const joinS = (...ss) => S(ss.map(x => x.ko).join(' '), ...ss.flatMap(x => x.keys));
 /* 한 칸 안에서 문장마다 줄 바꿈: 。！？ 뒤에서 나눠 병음·한글을 문장별로 짝지어 보여 준다 */
 const splitCache = new WeakMap();

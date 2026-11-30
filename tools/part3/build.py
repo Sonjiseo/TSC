@@ -22,6 +22,12 @@ for k, hz, py, hg, tones, ko in dump['part3']:
 PUNCT = set('，。？！、')
 NEW = {}       # key -> [hz, py, hg, tones, ko]
 BYSPEC = {}    # (hz, py) -> ko (스펙 안에서 처음 정한 뜻)
+# 뜻이 여러 개인 단어: 스펙에 뜻을 안 적으면 아래 기본 뜻을 쓴다(처음 나온 특별한 뜻이 퍼지지 않게).
+# 특별한 뜻(동사 뒤 hǎo, 강조 de, 주문 lái 등)은 스펙 토큰에 직접 적는다.
+DEFAULT = {('好', 'hǎo'): '좋다', ('的', 'de'): '~의', ('来', 'lái'): '오다', ('打', 'dǎ'): '(공놀이를) 하다',
+  ('打算', 'dǎsuan'): '~할 계획이다', ('做', 'zuò'): '하다', ('到', 'dào'): '도착하다', ('新', 'xīn'): '새로운',
+  ('没', 'méi'): '없다', ('用', 'yòng'): '쓰다', ('过', 'guò'): '(시간·날을) 보내다', ('还', 'hái'): '또, 게다가',
+  ('送', 'sòng'): '선물하다, 주다', ('适合', 'shìhé'): '어울리다, 맞다'}
 NEWKEY = {}    # (hz, py, ko) -> key
 def plain(s):
     m = {'āáǎà': 'a', 'ēéěè': 'e', 'īíǐì': 'i', 'ōóǒò': 'o', 'ūúǔù': 'u', 'ǖǘǚǜü': 'v'}
@@ -34,7 +40,7 @@ def hg_of(py):
 errors = []
 def word_key(hz, py, ko):
     if ko is None:
-        ko = BYSPEC.get((hz, py))
+        ko = DEFAULT.get((hz, py)) or BYSPEC.get((hz, py))
         if ko is None:
             ex = EXIST.get((hz, py))
             if ex: return ex[0][0]

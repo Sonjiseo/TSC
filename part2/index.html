@@ -237,7 +237,7 @@ T.addLexList([
   ['diànyǐng','뎬|잉','영화'], ['shāngdiàn','샹|뎬','상점'], ['gōnggòng qìchē','궁|궁 치|처','버스'], ['bǐ','비','~보다 (비교)'], ['zěnmeyàng','전|머|양','어때?'],
   ['túshūguǎn','투|슈|관','도서관'], ['nánháizi','난|하이|즈','남자아이'], ['yéye','예|예','할아버지'], ['zuǒbian','쭤|볜','왼쪽'],
 ]);
-T.addLexList([['hào','하오','호 (방 번호)']]);
+T.addLexList([['hào','하오','호 (방 번호)'], ['li','리','(명사 뒤) ~안']]);
 T.addLexList(X.lex);
 /* 표준 표기(숫자 붙여 쓰기 등)로 바꾼 단어 */
 T.addLexList([['sìbǎi','쓰|바이','400'], ['wǔqiān','우|쳰','5000'], ['èrbǎi','얼|바이','200'], ['wǔbǎi','우|바이','500'], ['sānbǎi','싼|바이','300'], ['yìbǎi','이|바이','100'], ['yìqiān','이|쳰','1000'],
@@ -252,13 +252,14 @@ T.lexPick = (key, list, c) => {
   switch (key) {
     case 'kè': return c.keys[c.i - 2] === 'diǎn' ? by('15분') : by('그램');
     case 'zuò': return (['zhè','nà'].includes(c.prev) || ['shān','lóu'].includes(c.next)) ? by('건축물')
-      : (['chūzūchē','gōnggòngqìchē','chē'].includes(c.next) || (c.next === 'shénme' && c.next2 === 'qù')) ? by('타다') : by('하다');
+      : (['chūzūchē','gōnggòngqìchē','gōnggòng','chē','dìtiě','fēijī','huǒchē','chuán'].includes(c.next) || (c.next === 'shénme' && c.next2 === 'qù')) ? by('타다') : by('하다');
     case 'zhī': return ['yuánzhūbǐ','qiānbǐ','gāngbǐ'].includes(c.next) ? by('자루') : by('마리');
     case 'qián': return by('돈');
     case 'kuài': return ['gèng','hěn','zuì'].includes(c.prev) ? by('빠르') : by('위안');
     case 'fēn': return has('dé') ? by('점') : has('diǎn') ? by('분') : by('0.01');
     case 'lù': return c.next === 'shang' ? by('길') : by('번');
     case 'wǎn': return by('그릇');
+    case 'huà': return (['zhāng','fú'].includes(c.prev) || !c.next) ? (by('그림') || null) : by('그리다');
     case 'hào': return has('yuè') ? by('날짜') : has('zhù') ? by('호') : by('날짜');
     default: return null;
   }

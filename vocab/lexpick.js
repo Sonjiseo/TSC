@@ -35,8 +35,11 @@ window.VOC_LEXPICK = (key, list0, c) => {
     case 'duō': if (['cháng', 'gāo', 'zhòng', 'dà', 'yuǎn', 'jiǔ'].includes(c.next)) return by('얼마나');
       return ['chuān', 'chī', 'hē'].includes(c.next) ? by('더') : by('많다');
     case 'lái': return by('오다');
-    case 'qián': return (c.prev === 'duōshao' || c.prev === 'fù' || c.prev === 'huā') ? by('돈') : by('앞');
+    case 'qián': return (['duōshao', 'fù', 'huā', 'kuài', 'máo', 'yuán'].includes(c.prev)) ? by('돈') : by('앞');
     case 'xiǎng': return ['jiārén', 'jiā', 'nǐ', 'māma', 'bàba'].includes(c.next) ? by('그리워') : by('싶다');
+    case 'shàng': if (/^(dàxué|xué|bān|kè|xiǎoxué|zhōngxué|gāozhōng)$/.test(c.next || '')) return by('다니') || by('가다'); return by('위') || null;
+    case 'jiù': return (['hěn', 'tài', 'bǐjiào', 'fēicháng', 'yǒudiǎnr', 'zhème', 'tǐng', 'bù', 'bú'].includes(c.prev) || (c.next === 'de' && c.next2 !== undefined && !/^(shíhou)$/.test(c.next2))) ? by('낡') : (by('바로') || by('곧'));
+    case 'yòu': return (['wǎng', 'xiàng', 'zài', 'zuǒ'].includes(c.prev) || /^(bian|biān|miàn|guǎi)$/.test(c.next || '')) ? by('오른') : by('또');
     default: return null;
   }
 };
