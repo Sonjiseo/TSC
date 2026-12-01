@@ -410,17 +410,41 @@ const updateChapnav = () => {
   if (!el) { el = document.createElement('nav'); el.id = 'chapnav'; el.className = 'chapnav'; el.setAttribute('aria-label', '이전·다음 단원'); document.body.appendChild(el); }
   el.dataset.key = key; document.body.classList.add('has-chapnav');
   const btn = (b, dir) => b ? '<button type="button" data-dir="' + dir + '"><span class="cn-a">' + (dir === 'prev' ? '‹' : '') + '</span><span class="cn-t"><small>' + (dir === 'prev' ? '이전' : '다음') + '</small>' + esc(chipLabel(b)) + '</span><span class="cn-a">' + (dir === 'next' ? '›' : '') + '</span></button>' : '<span></span>';
-  el.innerHTML = btn(prev, 'prev') + btn(next, 'next');
-  el.onclick = e => { const d = e.target.closest('[data-dir]'); if (!d) return;
+  el.innerHTML = btn(prev, 'prev') + '<button type="button" class="cn-toc" data-toc aria-label="목차"><span aria-hidden="true">☰</span><small>목차</small></button>' + btn(next, 'next');
+  el.onclick = e => { if (e.target.closest('[data-toc]')) { openToc(attr); return; } const d = e.target.closest('[data-dir]'); if (!d) return;
     /* 화면이 다시 그려졌을 수 있으니 지금 있는 단원 버튼을 다시 찾는다 */
     const now = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
     const c = now.findIndex(b => b.getAttribute('aria-pressed') === 'true');
     const target = now[d.dataset.dir === 'prev' ? c - 1 : (c < 0 ? 0 : c + 1)];
     if (target) { target.click(); scrollTo({top: 0}); } };
 };
+/* 목차 시트: 단원 목록(단원 버튼) + 지금 화면 안의 항목(카드 제목·소제목)으로 바로 이동 */
+const openToc = attr => {
+  let sh = document.getElementById('tocsheet');
+  if (!sh) { sh = document.createElement('div'); sh.id = 'tocsheet'; sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', '목차'); document.body.append(sh);
+    sh.addEventListener('click', e => {
+      if (e.target === sh || e.target.closest('[data-close]')) { sh.classList.remove('open'); return; }
+      const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
+      if (u) { const b = [...document.querySelectorAll('#view .chips [' + sh.dataset.attr + ']')].find(x => x.getAttribute(sh.dataset.attr) === u.dataset.gotoUnit); sh.classList.remove('open'); if (b) { b.click(); scrollTo({top: 0}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - 70; navHold = Date.now() + 700; scrollTo({top}); } }
+    }); }
+  sh.dataset.attr = attr;
+  const chips = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
+  const items = tocItems();
+  sh.innerHTML = '<div class="panel toc-panel"><div class="row"><h3 style="margin:0">목차</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
+    (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
+    '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div></div>';
+  sh.classList.add('open');
+  const cur = sh.querySelector('.toc-i.cur'); if (cur && !items.length) cur.scrollIntoView({block: 'center'});
+};
+const tocItems = () => [...document.querySelectorAll('#view h2, #view article .card-head')].map(el => {
+  if (el.tagName === 'H2') return {el, text: el.textContent.trim(), n: ''};
+  const lab = el.querySelector('.label'), num = el.querySelector('.badge');
+  return {el, text: lab ? lab.textContent.trim() : '', n: num ? num.textContent.trim() : ''};
+}).filter(t => t.text);
 /* 아래로 읽어 내려갈 때는 숨기고, 위로 올리거나 맨 끝·맨 위에서는 보이기 (카드 버튼을 가리지 않게) */
-let lastY = 0;
-addEventListener('scroll', () => { const el = document.getElementById('chapnav'); if (!el) return; const y = scrollY, end = innerHeight + y >= document.documentElement.scrollHeight - 80;
+let lastY = 0, navHold = 0;
+addEventListener('scroll', () => { const el = document.getElementById('chapnav'); if (!el) return; if (Date.now() < navHold) { lastY = scrollY; el.classList.remove('hide'); return; } const y = scrollY, end = innerHeight + y >= document.documentElement.scrollHeight - 80;
   el.classList.toggle('hide', y > lastY + 4 && y > 120 && !end); if (y < lastY - 4 || end || y < 120) el.classList.remove('hide'); lastY = y; }, {passive: true});
 new MutationObserver(() => { if (!navTick) navTick = requestAnimationFrame(updateChapnav); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed']});
 /* ---------- 분류 버튼이 많으면 한 줄 선택 버튼으로 접기 ---------- */

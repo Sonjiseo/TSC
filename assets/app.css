@@ -277,7 +277,7 @@ img.photo{display:block;width:100%;border-radius:14px;margin-top:10px}
 .chapnav{position:fixed;left:12px;right:12px;bottom:16px;z-index:25;display:flex;justify-content:space-between;gap:10px;pointer-events:none;transition:transform .2s,opacity .2s}
 .chapnav.hide{transform:translateY(24px);opacity:0}
 .chapnav.hide button{pointer-events:none}
-.chapnav button{pointer-events:auto;display:flex;align-items:center;gap:6px;max-width:48%;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.14);font-weight:650;font-size:14px;text-align:left}
+.chapnav button{pointer-events:auto;display:flex;align-items:center;gap:6px;max-width:40%;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.14);font-weight:650;font-size:14px;text-align:left}
 .chapnav button[data-dir=next]{text-align:right;margin-left:auto}
 .chapnav .cn-a{font-size:20px;line-height:1;color:var(--brand-text)}
 .chapnav .cn-a:empty{display:none}
@@ -309,3 +309,15 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .cmp{display:flex;flex-direction:column;gap:6px}
 .cmp-r{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:baseline;font-size:14.5px;padding:6px 0;border-top:1px solid var(--line)}
 .cmp-r:first-child{border-top:0}
+
+/* 목차 버튼·시트 */
+.chapnav .cn-toc{flex-direction:column;justify-content:center;gap:0;min-width:52px;padding:4px 10px;margin:0 auto;font-size:18px;line-height:1.1;color:var(--brand-text)}
+.chapnav .cn-toc small{font-size:11px;font-weight:650;color:var(--muted)}
+.chapnav button[data-dir=next]{margin-left:0}
+.toc-panel{max-height:80vh;overflow-y:auto}
+.toc-h{font-size:12.5px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.toc-list{display:flex;flex-direction:column;gap:2px}
+.toc-i{display:flex;gap:8px;align-items:baseline;text-align:left;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.toc-i:hover{background:var(--brand-soft)}
+.toc-i.cur{background:var(--brand-soft);color:var(--brand-text);font-weight:700}
+.toc-n{flex:none;min-width:1.6em;font-size:12.5px;font-weight:700;color:var(--brand-text)}
