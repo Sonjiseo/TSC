@@ -6,7 +6,7 @@ const ROOT = 'file://' + path.resolve(__dirname, '..', '..') + '/';
 const SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
 const PAGES = [['index.html', []], ['part1/index.html', ['learn', 'me', 'words', 'exam']], ['part2/index.html', ['ex', 'vocab', 'pattern', 'appendix', 'quiz']],
   ['part3/index.html', ['learn', 'pattern', 'words', 'exam']], ['vocab/index.html', ['list', 'card', 'mw']],
-  ['grammar/index.html', ['book', 'extra', 'up', 'memo', 'practice']], ['grammar/summary.html', []]];
+  ['grammar/index.html', ['book', 'extra', 'up', 'conj', 'memo', 'practice']], ['grammar/summary.html', []]];
 (async () => {
   const b = await chromium.launch();
   const errs = [];

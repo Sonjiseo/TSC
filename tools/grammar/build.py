@@ -9,7 +9,8 @@ src = open(os.path.join(ROOT, 'tools', 'vocab', 'build.py')).read().split('\nout
 ns = {'__file__': os.path.join(ROOT, 'tools', 'vocab', 'build.py')}; exec(src, ns); render = ns['render']
 from data import BOOK, EXTRA, UP_BOOK, UP_EXTRA, MEMO, LEX
 from data2 import BOOK2, B1X, LEX2
-LEX = LEX + LEX2
+from data3 import CONJ, CMP, LEX3
+LEX = LEX + LEX2 + LEX3
 
 HZ = re.compile(r'[一-鿿]')
 def row(r):
@@ -38,6 +39,8 @@ out = {
  'extra': [point(p, 'x:' + str(i)) for i, p in enumerate(EXTRA)],
  'up': [point(p, 'u:' + str(i)) for i, p in enumerate(UP_BOOK)] + [dict(point(p, 'ux:' + str(i)), add=1) for i, p in enumerate(UP_EXTRA)],
  'memo': [{'id': 'm' + str(i), 'part': part, 'desc': desc, 'rows': [dict(row(r), id='m' + str(i) + ':' + str(j)) for j, r in enumerate(rows)]} for i, (part, desc, rows) in enumerate(MEMO)],
+ 'conj': [{'id': gid, 'name': name, 'desc': desc, 'points': [point(p, p['id']) for p in pts]} for gid, name, desc, pts in CONJ],
+ 'cmp': [{'t': t, 'rows': [list(r) for r in rows], 'sum': sm} for t, rows, sm in CMP],
  'lex': [[py, '|'.join(conv(x) for x in syllables(py)), ko] for py, ko in LEX],
 }
 with open(os.path.join(ROOT, 'grammar', 'data.js'), 'w', encoding='utf-8') as f:
@@ -53,7 +56,7 @@ keys = set()
 for c in load('vocab/data.js', 'VOC'):
     for w in c['words']: keys.add(norm(re.sub(r'\s*…\s*', ' ', w['py'])).replace('  ', ' ').strip())
 for py, _, _ in load('vocab/data.js', 'VOC_FUNC') + load('vocab/measure.js', 'MW')['lex'] + out['lex']: keys.add(norm(py))
-rows = [e for u in out['book'] + out['book2'] for p in u['points'] for e in p['ex']] + [e for p in out['extra'] + out['up'] for e in p['ex']] + [e for m in out['memo'] for e in m['rows']]
+rows = [e for u in out['book'] + out['book2'] + out['conj'] for p in u['points'] for e in p['ex']] + [e for p in out['extra'] + out['up'] for e in p['ex']] + [e for m in out['memo'] for e in m['rows']]
 miss = {}
 for e in rows:
     toks = [norm(t) for t in e['py'].split(' ') if t not in ('/', '…')]

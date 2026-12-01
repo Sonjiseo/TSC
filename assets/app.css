@@ -304,3 +304,8 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .gtoc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .gtoc-l{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13.5px;color:var(--muted)}
 .gtoc-i{line-height:1.4}
+
+/* 접속사 비교 */
+.cmp{display:flex;flex-direction:column;gap:6px}
+.cmp-r{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:baseline;font-size:14.5px;padding:6px 0;border-top:1px solid var(--line)}
+.cmp-r:first-child{border-top:0}
