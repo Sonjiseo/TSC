@@ -424,6 +424,7 @@ const openToc = attr => {
   if (!sh) { sh = document.createElement('div'); sh.id = 'tocsheet'; sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', '목차'); document.body.append(sh);
     sh.addEventListener('click', e => {
       if (e.target === sh || e.target.closest('[data-close]')) { sh.classList.remove('open'); return; }
+      const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); sh.classList.remove('open'); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const b = [...document.querySelectorAll('#view .chips [' + sh.dataset.attr + ']')].find(x => x.getAttribute(sh.dataset.attr) === u.dataset.gotoUnit); sh.classList.remove('open'); if (b) { b.click(); scrollTo({top: 0}); } }
       if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - 70; navHold = Date.now() + 700; scrollTo({top}); } }
@@ -432,6 +433,7 @@ const openToc = attr => {
   const chips = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
   const items = tocItems();
   sh.innerHTML = '<div class="panel toc-panel"><div class="row"><h3 style="margin:0">목차</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
+    (document.querySelector('#view .card.foldable') ? '<div class="row" style="gap:8px;margin-top:10px"><button class="btn soft" type="button" data-foldall="1" style="flex:1">모두 접기</button><button class="btn soft" type="button" data-foldall="0" style="flex:1">모두 펼치기</button></div>' : '') +
     (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
     '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div></div>';
   sh.classList.add('open');
@@ -462,4 +464,30 @@ const compactChips = el => {
 };
 new MutationObserver(() => document.querySelectorAll('.chips:not([data-cc])').forEach(compactChips)).observe(document.documentElement, {childList: true, subtree: true});
 
+
+/* ---------- 상자(카드) 접기: 제목 줄(.card-head)이 있는 카드는 제목을 눌러 접고 펼친다. 접힘 상태는 이 브라우저에 저장(tsc-fold) ---------- */
+const FOLD_KEY = 'tsc-fold';
+const foldKey = c => { const h = c.querySelector(':scope > .card-head'), lab = h.querySelector('.label'), bad = h.querySelector('.badge');
+  const tab = document.querySelector('#tabs [aria-selected="true"]');
+  return location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).slice(-1)[0] + '|' + (tab ? tab.dataset.id : '') + '|' + (c.dataset.id || c.dataset.q || '') + '|' + (bad ? bad.textContent.trim() : '') + '|' + (lab ? lab.textContent.trim() : ''); };
+const foldSet = (c, on) => { c.classList.toggle('folded', on); const b = c.querySelector(':scope > .card-head .fold-btn'); if (b) { b.setAttribute('aria-expanded', !on); b.setAttribute('aria-label', on ? '펼치기' : '접기'); } };
+const decorateFold = () => {
+  const saved = T.load(FOLD_KEY, {});
+  document.querySelectorAll('#view .card:not([data-fold])').forEach(c => {
+    const h = c.querySelector(':scope > .card-head'); c.dataset.fold = '1'; if (!h) return;
+    c.classList.add('foldable'); c.dataset.fk = foldKey(c);
+    h.insertAdjacentHTML('beforeend', '<button type="button" class="fold-btn" aria-expanded="true" aria-label="접기"><span aria-hidden="true">▾</span></button>');
+    foldSet(c, !!saved[c.dataset.fk]);
+  });
+};
+document.addEventListener('click', e => {
+  const h = e.target.closest('#view .card.foldable > .card-head'); if (!h) return;
+  if (!e.target.closest('.fold-btn') && e.target.closest('button, a, input, label, .tw, .marks')) return;
+  const c = h.parentElement, on = !c.classList.contains('folded'), saved = T.load(FOLD_KEY, {});
+  if (on) saved[c.dataset.fk] = 1; else delete saved[c.dataset.fk];
+  T.save(FOLD_KEY, saved); foldSet(c, on);
+});
+T.foldAll = on => { const saved = T.load(FOLD_KEY, {}); document.querySelectorAll('#view .card.foldable').forEach(c => { if (on) saved[c.dataset.fk] = 1; else delete saved[c.dataset.fk]; foldSet(c, on); }); T.save(FOLD_KEY, saved); };
+let foldTick = 0;
+new MutationObserver(() => { if (!foldTick) foldTick = requestAnimationFrame(() => { foldTick = 0; decorateFold(); }); }).observe(document.documentElement, {childList: true, subtree: true});
 })();

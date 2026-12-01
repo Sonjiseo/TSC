@@ -327,3 +327,12 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .negcard summary::-webkit-details-marker{display:none}
 .neg-r{padding:10px 0;border-top:1px solid var(--line)}
 .neg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+
+/* 상자 접기 */
+.card.foldable > .card-head{cursor:pointer}
+.fold-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:auto;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;transition:transform .15s}
+.card-head .marks + .fold-btn,.card-head .spacer ~ .fold-btn{margin-left:0}
+.card.folded > .fold-btn{transform:rotate(-90deg)}
+.card.folded > .card-head .fold-btn{transform:rotate(-90deg)}
+.card.folded > :not(.card-head){display:none !important}
+.card.folded > .card-head{margin-bottom:0}
