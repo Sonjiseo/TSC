@@ -286,7 +286,8 @@ document.addEventListener('click', e => {
   const c = e.target.closest('.reveal .cover');
   if (c) { c.parentElement.classList.add('open'); return; }
   const rv = e.target.closest('.reveal.open');
-  if (!rv || !settings.cover || e.target.closest('.tw, button, a, svg')) return;
+  /* 가리개(👀 눌러서 보기)가 없는 늘 보이는 문장은 다시 가리지 않는다(다시 열 방법이 없으므로) */
+  if (!rv || !settings.cover || !rv.querySelector(':scope > .cover') || e.target.closest('.tw, button, a, svg')) return;
   if (getSelection && String(getSelection()).length) return;
   if (!onText(rv, e.clientX, e.clientY)) rv.classList.remove('open');
 });
