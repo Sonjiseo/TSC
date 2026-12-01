@@ -336,3 +336,15 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .card.folded > .card-head .fold-btn{transform:rotate(-90deg)}
 .card.folded > :not(.card-head){display:none !important}
 .card.folded > .card-head{margin-bottom:0}
+
+/* 검색 */
+.search-sheet.open{align-items:flex-start}
+.search-sheet .panel{border-radius:0 0 22px 22px;max-height:88vh;overflow-y:auto;padding-top:calc(14px + env(safe-area-inset-top))}
+.sq{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.sres{margin-top:10px}
+.sr-h{font-size:13px;font-weight:750;color:var(--brand-text);margin:14px 0 4px}
+.sr-i{padding:8px 2px;border-top:1px solid var(--line)}
+.sr-py{font-weight:650;color:var(--ink)}
+.sr-ko{font-size:14.5px;color:var(--ink);margin-top:2px}
+.sr-src{display:inline-block;font-size:12px;color:var(--muted);margin-top:3px;text-decoration:none}
+@media (min-width:641px){.search-sheet.open{align-items:flex-start}.search-sheet .panel{border-radius:22px;margin-top:40px}}

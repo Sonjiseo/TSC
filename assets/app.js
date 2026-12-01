@@ -1,6 +1,8 @@
 /* TSC 학습 페이지 — 공통 기능 */
 (function(){
 const T = window.TSC = {};
+/* 사이트 맨 위 폴더 주소 (assets/app.js의 한 단계 위) — 검색 자료·링크에 쓴다 */
+const SITE = document.currentScript && document.currentScript.src ? new URL('..', document.currentScript.src).href : '';
 const esc = T.esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 T.$ = (s, r=document) => r.querySelector(s);
 T.$$ = (s, r=document) => [...r.querySelectorAll(s)];
@@ -325,6 +327,7 @@ T.toast = msg => {
 
 /* ---------- 아이콘 ---------- */
 const I = T.icon = {
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
@@ -356,13 +359,62 @@ document.addEventListener('click', e => {
   T.onMark && T.onMark(part, id, v);
 }, true);
 
+/* ---------- 사이트 검색: 한국어 뜻 또는 병음(성조 없이도)으로 단어·문법·문장 찾기 (자료 assets/search.js는 처음 열 때 불러온다) ---------- */
+const pyNorm = s => String(s || '').replace(/\s*\([^)]*\)/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ü|v/g, 'u').replace(/[^a-z]/g, '');
+const koNorm = s => String(s || '').replace(/\s+/g, '');
+let searchIdx = null;
+const loadSearch = () => new Promise(res => {
+  if (searchIdx) return res(searchIdx);
+  if (window.TSC_SEARCH) { searchIdx = window.TSC_SEARCH.map(r => ({k: r[0], py: r[1], ko: r[2], src: r[3], href: r[4], np: pyNorm(r[1]), nk: koNorm(r[2]), nt: koNorm(r[1]), ng: r[0] === 'g' ? pyNorm(r[1] + ' ' + r[2]) : ''})); return res(searchIdx); }
+  const sc = document.createElement('script'); sc.src = SITE + 'assets/search.js'; sc.onload = () => { window.TSC_SEARCH = window.TSC_SEARCH || []; loadSearch().then(res); }; sc.onerror = () => res([]); document.head.append(sc);
+});
+const KIND = {w: '단어', g: '문법', s: '문장'};
+const searchRun = q => {
+  const hasKo = /[가-힣]/.test(q), nq = hasKo ? koNorm(q) : pyNorm(q);
+  if (!nq || (!hasKo && nq.length < 2)) return null;
+  const hits = {w: [], g: [], s: []};
+  searchIdx.forEach(r => {
+    let score = -1;
+    if (hasKo) { if (r.nk === nq) score = 0; else if (r.nk.startsWith(nq)) score = 1; else if (r.nk.includes(nq) || (r.k === 'g' && r.nt.includes(nq))) score = 2; }
+    else { if (r.np === nq) score = 0; else if (r.np.startsWith(nq)) score = 1; else if (r.np.includes(nq) || (r.ng && r.ng.includes(nq))) score = 2; }
+    if (score >= 0) hits[r.k].push([score, r.np.length, r]);
+  });
+  Object.values(hits).forEach(a => a.sort((x, y) => x[0] - y[0] || x[1] - y[1]));
+  return hits;
+};
+const searchItem = r => '<div class="sr-i"><div class="sr-py">' + esc(r.k === 'g' ? r.py : r.py.replace(/ \/ /g, ' ')) + '</div><div class="sr-ko">' + esc(r.ko) + '</div>' +
+  '<a class="sr-src" href="' + esc(SITE + r.href) + '">' + esc(r.src) + ' ›</a></div>';
+const openSearch = () => {
+  let sh = document.getElementById('searchsheet');
+  if (!sh) {
+    sh = document.createElement('div'); sh.id = 'searchsheet'; sh.className = 'sheet search-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', '검색');
+    sh.innerHTML = '<div class="panel"><div class="row" style="gap:8px"><input type="search" id="sq" class="sq" placeholder="한국어 뜻 또는 병음 (예: 하지만, danshi)" autocomplete="off" enterkeyhint="search"><button class="btn ghost" type="button" data-close>닫기</button></div><div id="sres" class="sres"><p class="small muted">한국어 뜻(예: 병원, ~해 본 적)이나 병음(성조 없이: shuo de, meiyou)으로 찾아요. 단어·문법·문장을 함께 보여 줘요.</p></div></div>';
+    document.body.append(sh);
+    sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('[data-close]')) sh.classList.remove('open');
+      const more = e.target.closest('[data-more]'); if (more) { const k = more.dataset.more; more.outerHTML = (sh._hits[k] || []).slice(30).map(x => searchItem(x[2])).join(''); } });
+    let t = 0;
+    sh.querySelector('#sq').addEventListener('input', e => { clearTimeout(t); t = setTimeout(async () => {
+      const q = e.target.value.trim(), box = sh.querySelector('#sres');
+      if (!q) { box.innerHTML = ''; return; }
+      await loadSearch(); const hits = searchRun(q); sh._hits = hits;
+      if (!hits) { box.innerHTML = '<p class="small muted">조금 더 입력해 주세요.</p>'; return; }
+      const n = Object.values(hits).reduce((a, x) => a + x.length, 0);
+      box.innerHTML = !n ? '<p class="small muted">찾은 것이 없어요. 병음은 성조 없이(예: xihuan), 뜻은 짧게(예: 좋아하다) 넣어 보세요.</p>' :
+        ['w', 'g', 's'].filter(k => hits[k].length).map(k => '<div class="sr-h">' + KIND[k] + ' <span class="muted">' + hits[k].length + '</span></div>' + hits[k].slice(0, 30).map(x => searchItem(x[2])).join('') + (hits[k].length > 30 ? '<button class="btn soft" type="button" data-more="' + k + '" style="width:100%;margin-top:6px">' + KIND[k] + ' 더 보기 (' + (hits[k].length - 30) + ')</button>' : '')).join('');
+    }, 150); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') sh.classList.remove('open'); });
+  }
+  sh.classList.add('open'); loadSearch();
+  setTimeout(() => sh.querySelector('#sq').focus(), 50);
+};
+
 /* ---------- 상단 바 + 설정 시트 ---------- */
 T.topbar = ({title, sub, home = '../'}) => {
   const bar = document.createElement('header');
   bar.className = 'topbar';
   bar.innerHTML = '<div class="wrap">' + (home ? '<a class="icon-btn" href="' + home + '" aria-label="처음 화면">' + I.home + '</a>' : '') +
     '<div class="title">' + (sub ? '<small>' + esc(sub) + '</small>' : '') + esc(title) + '</div>' +
-    '<button class="icon-btn" type="button" id="open-settings" aria-label="보기 설정">' + I.gear + '</button></div>';
+    '<button class="icon-btn" type="button" id="open-search" aria-label="검색">' + I.search + '</button><button class="icon-btn" type="button" id="open-settings" aria-label="보기 설정">' + I.gear + '</button></div>';
   document.body.prepend(bar);
   const sheet = document.createElement('div');
   sheet.className = 'sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', '보기 설정');
@@ -375,6 +427,7 @@ T.topbar = ({title, sub, home = '../'}) => {
   document.body.append(sheet);
   const open = () => sheet.classList.add('open'), close = () => sheet.classList.remove('open');
   T.$('#open-settings').onclick = open;
+  T.$('#open-search').onclick = openSearch;
   sheet.addEventListener('click', e => {
     if (e.target === sheet || e.target.closest('[data-close]')) close();
     const tb = e.target.closest('[data-theme-seg] button');
