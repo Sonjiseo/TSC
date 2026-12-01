@@ -105,7 +105,7 @@ T.lexPick = (key, list, c) => {
   }
   return window.VOC_LEXPICK(key, list, c);
 };
-T.exampleSource = () => [...G.book.flatMap(u => u.points.flatMap(p => p.ex)), ...G.book2.flatMap(u => u.points.flatMap(p => p.ex)), ...G.extra.flatMap(p => p.ex), ...G.up.flatMap(p => p.ex), ...G.conj.flatMap(g => g.points).flatMap(p => p.ex), ...G.memo.flatMap(m => m.rows)];
+T.exampleSource = () => [...G.book.flatMap(u => u.points.flatMap(p => p.ex)), ...G.book2.flatMap(u => u.points.flatMap(p => p.ex)), ...G.extra.flatMap(p => p.ex), ...G.up.flatMap(p => p.ex), ...G.neg.rows, ...G.conj.flatMap(g => g.points).flatMap(p => p.ex), ...G.memo.flatMap(m => m.rows)];
 
 const view = $('#view');
 const ALLP = [...G.book.flatMap(u => u.points.map(p => Object.assign(p, {unit: u}))), ...G.book2.flatMap(u => u.points.map(p => Object.assign(p, {unit: u}))), ...G.extra, ...G.up, ...G.conj.flatMap(g => g.points)];
@@ -162,10 +162,20 @@ function statCard(list, label){
   return '<div class="card" id="statcard"><div class="stat"><b>' + d + '</b><span class="muted">/ ' + list.length + ' ' + label + '</span></div><div class="progress" style="margin-top:10px"><i style="width:' + (d / list.length * 100) + '%"></i></div></div>';
 }
 
+/* bù vs méi 한눈에 (접어 두는 카드, 교재 문법 탭 맨 위) */
+function negCard(){
+  const N = G.neg, grp = [['bù', 'bù를 쓰는 경우', '안 할 거다 · 습관 · 형용사 · shì · néng 앞'], ['méi', 'méi를 쓰는 경우', '없었던 일 · 없다 · 경험 · 진행'], ['etc', '그 밖의 부정', '']];
+  return '<details class="card negcard"' + (st.negOpen ? ' open' : '') + '><summary><b>📌 bù vs méi 한눈에</b><span class="small muted" style="margin-left:auto">부정 정리 ▾</span></summary>' +
+    '<div class="gkeybox" style="margin-top:12px"><b>이것만 기억</b><span>' + pyHi(N.sum) + '</span></div>' +
+    grp.map(([g, name, sub]) => '<div class="gsec">' + name + (sub ? ' <span class="muted" style="font-weight:500">· ' + esc(sub) + '</span>' : '') + '</div>' +
+      N.rows.filter(r => r.g === g).map(r => '<div class="neg-r"><div class="neg-h"><b>' + esc(r.t) + '</b><span class="small muted">' + esc(r.where) + '</span></div><div class="gf"><div class="gf-line"><span class="gf-box">' + pyHi(r.f) + '</span></div></div>' +
+        '<p class="ko" style="margin:6px 0 0;font-size:15px">' + T.koHTML(r) + '</p>' + T.sayHTML(r) +
+        (r.bad ? '<div class="gwrong" style="margin-top:6px"><div class="gw"><span class="gx">✗</span><s>' + esc(r.bad) + '</s></div></div>' : '') + '</div>').join('')).join('') + '</details>';
+}
 function viewBook(){
   const B = curBook(), all = B.flatMap(u => u.points);
   if (st.unit !== 'all' && !B.some(u => u.id === st.unit)) st.unit = 'all';
-  let h = '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>' +
+  let h = negCard() + '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>' +
     statCard(all, (st.book === 'b2' ? '심화' : '기초') + ' 문법 외움') +
     '<div class="chips">' + [['all', '전체'], ...B.map(u => [u.id, u.lesson])].map(([id, n]) => '<button class="chip" type="button" data-unit="' + id + '" aria-pressed="' + (st.unit === id) + '">' + esc(n) + '</button>').join('') + '</div><div class="chips">' + T.wrongToggle(onlyWrong, wrongN(all)) + '</div>';
   /* 전체: 목차만 (과를 누르면 그 과만 펼침) — 페이지가 너무 길어지지 않게 */
@@ -264,6 +274,7 @@ function viewPractice(){
 
 const VIEWS = {book: viewBook, extra: viewExtra, up: viewUp, conj: viewConj, memo: viewMemo, practice: viewPractice};
 const render = () => VIEWS[st.tab]();
+view.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('negcard')) { st.negOpen = e.target.open; saveSt(); } }, true);
 view.addEventListener('click', e => {
   const bk = e.target.closest('[data-book]'); if (bk) { st.book = bk.dataset.book; st.unit = 'all'; saveSt(); render(); return; }
   const u = e.target.closest('[data-unit]'); if (u) { const toc = u.classList.contains('gtoc'); st.unit = u.dataset.unit; saveSt(); render(); if (toc) { const c = view.querySelector('.chips'); if (c) c.scrollIntoView({block: 'start'}); } return; }
