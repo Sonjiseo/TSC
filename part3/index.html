@@ -380,7 +380,7 @@ async function runExam(){
     const x = QS5[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문항 ' + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       sayMulti(x.q) + '<p class="small muted" style="margin:4px 0 0">' + koS(x.q) + '</p>' +
-      '<div id="tm"></div><div class="exam-bar">' + T.pauseBtn() + T.skipBtn() + '</div>' +
+      '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       T.examAnswerHTML(x.a.map(a => '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
     view.querySelector('.exam-ans').addEventListener('toggle', () => { x.peeked = true; }, {once: true});
     T.skipNow = false;

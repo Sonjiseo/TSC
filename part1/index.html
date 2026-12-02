@@ -256,7 +256,7 @@ async function runExam(){
     const q = QS[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문제 ' + (i + 1) + ' / 4</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       T.sayHTML(q.q) + '<p class="small muted" style="margin:4px 0 0">' + T.koHTML(q.q) + '</p>' +
-      '<div id="tm"></div><div class="exam-bar">' + T.pauseBtn() + T.skipBtn() + '</div>' +
+      '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       (A[i] ? T.examAnswerHTML('<p class="ko" style="margin:0 0 4px">' + T.koHTML(A[i]) + '</p>' + T.sayHTML(A[i]), '내 답변') : '') + '</div>';
     T.skipNow = false;
     $('#quit').onclick = () => { cancelled = true; cd && cd.cancel(); };

@@ -331,7 +331,7 @@ document.addEventListener('click', e => {
 /* el 안에 원형 카운트다운. 반환: Promise (끝나면 true, 취소되면 false) */
 T.countdown = (el, seconds, label, kind = '') => {
   const R = 64, C = 2 * Math.PI * R;
-  el.innerHTML = '<div class="timer ' + kind + '"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="' + R + '"/><circle class="fg" cx="75" cy="75" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><div class="t"><span>' + esc(label) + '</span><b>' + seconds + '</b><span>초</span></div></div>';
+  el.innerHTML = '<div class="timer ' + kind + '" role="button" tabindex="0" aria-label="눌러서 일시정지·다시 시작"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="' + R + '"/><circle class="fg" cx="75" cy="75" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><div class="t"><span>' + esc(label) + '</span><b>' + seconds + '</b><span>초</span></div><span class="tm-tap">눌러서 멈춤</span></div>';
   const fg = el.querySelector('.fg'), num = el.querySelector('b'), box = el.querySelector('.timer');
   let t0 = performance.now(), spent = 0, stop = false, paused = false, done = null, tickFn = null;
   const ms = seconds * 1000;
@@ -358,10 +358,12 @@ T.countdown = (el, seconds, label, kind = '') => {
   T.curCd = p; syncPause();
   return p;
 };
-/* 실전 화면 ⏸ 일시정지 / ▶ 다시 시작 버튼 (지금 돌아가는 타이머 T.curCd를 멈춘다) */
-T.pauseBtn = () => '<button class="btn soft" type="button" data-pause>⏸ 일시정지</button>';
-const syncPause = () => T.$$('[data-pause]').forEach(b => { const on = !!(T.curCd && T.curCd.isPaused && T.curCd.isPaused()); b.textContent = on ? '▶ 다시 시작' : '⏸ 일시정지'; b.classList.toggle('primary', on); b.classList.toggle('soft', !on); });
-document.addEventListener('click', e => { if (!e.target.closest('[data-pause]') || !T.curCd) return; if (T.curCd.isPaused()) T.curCd.resume(); else T.curCd.pause(); });
+/* 타이머(원)를 누르면 일시정지 / 다시 시작 (지금 돌아가는 타이머 T.curCd). 버튼은 따로 두지 않는다(사용자 요청) */
+T.pauseBtn = () => '';
+const syncPause = () => T.$$('.timer').forEach(b => { const on = !!(T.curCd && T.curCd.isPaused && T.curCd.isPaused()); const tp = b.querySelector('.tm-tap'); if (tp) tp.textContent = on ? '▶ 눌러서 다시 시작' : '눌러서 멈춤'; });
+const togglePause = () => { if (!T.curCd) return; if (T.curCd.isPaused()) T.curCd.resume(); else T.curCd.pause(); };
+document.addEventListener('click', e => { if (e.target.closest('.timer')) togglePause(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.timer')) { e.preventDefault(); togglePause(); } });
 /* ⏭ 다음 문제: 타이머를 기다리지 않고 이 문제의 남은 시간(질문 읽기·준비·답변)을 모두 건너뛴다.
    페이지는 문제를 그릴 때 T.skipNow = false로 되돌린다 */
 T.skipBtn = (label = '⏭ 다음 문제') => '<button class="btn soft" type="button" data-skip>' + esc(label) + '</button>';

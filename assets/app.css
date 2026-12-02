@@ -368,6 +368,10 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 
 /* 실전 일시정지·답변 */
 .timer.paused .fg{opacity:.35}
+.timer{cursor:pointer;-webkit-tap-highlight-color:transparent;margin-bottom:26px}
+.timer .tm-tap{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--muted)}
+.timer.paused .tm-tap{color:var(--brand-text);font-weight:700}
+.timer.paused .t b{opacity:.45}
 .timer.paused .t b{color:var(--accent)}
 .exam-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .exam-ans{text-align:left;margin-top:12px}
