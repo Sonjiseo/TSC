@@ -358,12 +358,18 @@ function viewWords(){
 
 /* ===== 실전 ===== */
 const exam = {running: false, results: []};
-let examAll = false;
-const examPool = () => examAll ? ALL : ITEMS;
+/* 실전 범위: 단원 여러 개를 골라 섞기 (저장 tsc-p3-exam-units) */
+let examUnits = T.load('tsc-p3-exam-units', null);
+if (!Array.isArray(examUnits) || !examUnits.length) examUnits = [unit];
+examUnits = examUnits.filter(id => UNITS.some(u => u.id === id));
+const examPool = () => UNITS.filter(u => examUnits.includes(u.id)).flatMap(u => u.items);
 function viewExam(){
-  view.innerHTML = '<div class="chips" style="margin-top:14px">' + UNITS.map(u => '<button class="chip" type="button" data-unit="' + u.id + '" aria-pressed="' + (!examAll && u.id === unit) + '">' + esc(u.name) + '</button>').join('') + '<button class="chip" type="button" data-examall aria-pressed="' + examAll + '">전체 단원</button></div>' +
-    '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">실제 시험처럼 <b>' + (examAll ? '전체 단원' : esc(UNITS.find(u => u.id === unit).name)) + '</b>에서 <b>5문항</b>을 무작위로 골라요. 질문을 읽고 <b>준비 2초</b>, <b>15초 동안 답변</b>.</p>' +
-    '<button class="btn primary big" type="button" id="start" style="width:100%">시작하기</button></div>' + (exam.results.length ? resultsHTML() : '');
+  const pool = examPool();
+  view.innerHTML = '<div class="card" style="margin-top:14px"><div class="row"><b>출제 범위</b><span class="spacer"></span><span class="small muted">' + examUnits.length + '개 단원 · ' + pool.length + '문항</span></div>' +
+    '<div class="msel">' + UNITS.map(u => '<button type="button" class="msel-b" data-exu="' + u.id + '" aria-pressed="' + examUnits.includes(u.id) + '"><span class="msel-c" aria-hidden="true">' + (examUnits.includes(u.id) ? '✓' : '') + '</span>' + esc(u.name) + '</button>').join('') + '</div>' +
+    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn soft" type="button" data-exall="1" style="flex:1">전체 선택</button><button class="btn soft" type="button" data-exall="0" style="flex:1">모두 해제</button></div></div>' +
+    '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">고른 단원에서 <b>5문항</b>을 무작위로 골라요. 질문을 읽고 <b>준비 2초</b>, <b>15초 동안 답변</b>. 막히면 ⏸ 일시정지, 💡 힌트·👀 모범 답변을 볼 수 있어요.</p>' +
+    '<button class="btn primary big" type="button" id="start" style="width:100%"' + (pool.length ? '' : ' disabled') + '>시작하기</button></div>' + (exam.results.length ? resultsHTML() : '');
   $('#start').onclick = runExam; bindResults();
 }
 async function runExam(){
@@ -374,14 +380,16 @@ async function runExam(){
     const x = QS5[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문항 ' + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       sayMulti(x.q) + '<p class="small muted" style="margin:4px 0 0">' + koS(x.q) + '</p>' +
-      '<div id="tm"></div></div>';
+      '<div id="tm"></div><div class="exam-bar">' + T.pauseBtn() + '</div>' +
+      T.examAnswerHTML(x.a.map(a => '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
+    view.querySelector('.exam-ans').addEventListener('toggle', () => { x.peeked = true; }, {once: true});
     $('#quit').onclick = () => { cancelled = true; cd && cd.cancel(); };
     cd = T.countdown($('#tm'), 4, '질문 읽기', 'prep'); if (!(await cd)) { cancelled = true; break; }
     cd = T.countdown($('#tm'), 2, '준비', 'prep'); if (!(await cd)) { cancelled = true; break; }
     cd = T.countdown($('#tm'), 15, '답변');
     const ok = await cd;
     if (!ok) { cancelled = true; break; }
-    exam.results.push({x});
+    exam.results.push({x, peeked: !!x.peeked}); delete x.peeked;
   }
   exam.running = false;
   if (cancelled) { exam.results = []; viewExam(); return; }
@@ -389,8 +397,8 @@ async function runExam(){
   bindResults(); $('#restart').onclick = runExam;
 }
 function resultsHTML(){
-  return '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ‘외웠어요’로 표시하세요.</p>' + exam.results.map(({x}, i) =>
-    '<article class="card" data-q="' + x.id + '"><div class="card-head"><span class="badge">문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p3', x.id) + '</div>' +
+  return '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ‘외웠어요’로 표시하세요.</p>' + exam.results.map(({x, peeked}, i) =>
+    '<article class="card" data-q="' + x.id + '"><div class="card-head"><span class="badge">문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + (peeked ? ' <span class="badge accent" style="font-size:11px">힌트 봄</span>' : '') + '</span>' + T.markBtns('p3', x.id) + '</div>' +
     '<p class="ko" style="margin:0">' + koS(x.q) + '</p>' + '<div class="reveal open">' + sayMulti(x.q) + '</div>' +
     x.a.map((a, k) => sayBlock(a, x.a.length > 1 ? '모범 답변 ' + (k ? '②' : '①') : '모범 답변', true)).join('') + '</article>').join('');
 }
@@ -404,7 +412,11 @@ function go(t){
   if (exam.running) { T.toast('실전 연습 중이에요. ‘그만하기’를 먼저 눌러 주세요.'); T.tabs($('#tabs'), TABS, tab, go); return; }
   tab = t; T.save('tsc-p3-tab', t); T.tabs($('#tabs'), TABS, t, go); VIEWS[t]();
 }
-view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; VIEWS[tab](); return; } if (e.target.closest('[data-examall]')) { examAll = true; exam.results = []; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { examAll = false; exam.results = []; unit = ub.dataset.unit; T.save('tsc-p3-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
+view.addEventListener('click', e => {
+  const eu = e.target.closest('[data-exu]'); if (eu) { const id = eu.dataset.exu; examUnits = examUnits.includes(id) ? examUnits.filter(x => x !== id) : [...examUnits, id]; T.save('tsc-p3-exam-units', examUnits); exam.results = []; viewExam(); return; }
+  const ea = e.target.closest('[data-exall]'); if (ea) { examUnits = ea.dataset.exall === '1' ? UNITS.map(u => u.id) : []; T.save('tsc-p3-exam-units', examUnits); exam.results = []; viewExam(); return; }
+}, true);
+view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { exam.results = []; unit = ub.dataset.unit; T.save('tsc-p3-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
 document.addEventListener('tsc:settings', () => { if (tab !== 'exam') VIEWS[tab](); });
 T.onMark = () => {
   summary();

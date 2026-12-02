@@ -312,23 +312,37 @@ document.addEventListener('click', e => {
 T.countdown = (el, seconds, label, kind = '') => {
   const R = 64, C = 2 * Math.PI * R;
   el.innerHTML = '<div class="timer ' + kind + '"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="' + R + '"/><circle class="fg" cx="75" cy="75" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><div class="t"><span>' + esc(label) + '</span><b>' + seconds + '</b><span>초</span></div></div>';
-  const fg = el.querySelector('.fg'), num = el.querySelector('b');
-  const t0 = performance.now(), ms = seconds * 1000;
-  let stop = false;
+  const fg = el.querySelector('.fg'), num = el.querySelector('b'), box = el.querySelector('.timer');
+  let t0 = performance.now(), spent = 0, stop = false, paused = false, done = null, tickFn = null;
+  const ms = seconds * 1000;
   const p = new Promise(res => {
+    done = res;
     const tick = now => {
       if (stop) return res(false);
-      const left = Math.max(0, ms - (now - t0));
+      if (paused) return;
+      const left = Math.max(0, ms - (spent + now - t0));
       fg.style.strokeDashoffset = String(C * (1 - left / ms));
       num.textContent = Math.ceil(left / 1000);
-      if (left <= 0) return res(true);
+      if (left <= 0) { if (T.curCd === p) T.curCd = null; syncPause(); return res(true); }
       requestAnimationFrame(tick);
     };
+    tickFn = tick;
     if (seconds <= 0) res(true); else requestAnimationFrame(tick);
   });
-  p.cancel = () => { stop = true; };
+  /* 일시정지·다시 시작 (실전 화면의 ⏸ 버튼이 T.curCd를 쓴다) */
+  p.pause = () => { if (paused || stop) return; paused = true; spent += performance.now() - t0; box.classList.add('paused'); syncPause(); };
+  p.resume = () => { if (!paused || stop) return; paused = false; t0 = performance.now(); box.classList.remove('paused'); syncPause(); requestAnimationFrame(tickFn); };
+  p.isPaused = () => paused;
+  p.cancel = () => { stop = true; if (paused) done(false); };
+  T.curCd = p; syncPause();
   return p;
 };
+/* 실전 화면 ⏸ 일시정지 / ▶ 다시 시작 버튼 (지금 돌아가는 타이머 T.curCd를 멈춘다) */
+T.pauseBtn = () => '<button class="btn soft" type="button" data-pause>⏸ 일시정지</button>';
+const syncPause = () => T.$$('[data-pause]').forEach(b => { const on = !!(T.curCd && T.curCd.isPaused && T.curCd.isPaused()); b.textContent = on ? '▶ 다시 시작' : '⏸ 일시정지'; b.classList.toggle('primary', on); b.classList.toggle('soft', !on); });
+document.addEventListener('click', e => { if (!e.target.closest('[data-pause]') || !T.curCd) return; if (T.curCd.isPaused()) T.curCd.resume(); else T.curCd.pause(); });
+/* 실전 중 막히면: 모범 답변을 가린 채로 펼쳐 보고(💡 힌트 단계) 눌러서 확인 */
+T.examAnswerHTML = (inner, label = '모범 답변') => '<details class="more exam-ans"><summary>💡 힌트 · 👀 ' + esc(label) + ' 보기</summary>' + T.revealHTML(inner) + '</details>';
 
 /* ---------- 토스트 ---------- */
 T.toast = msg => {

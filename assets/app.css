@@ -362,3 +362,16 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .mybox-h{font-weight:750;color:var(--brand-text)}
 .mybox .reveal{background:var(--surface)}
 .mybox .reveal .cover{background:var(--surface)}
+
+/* 실전 일시정지·답변 */
+.timer.paused .fg{opacity:.35}
+.timer.paused .t b{color:var(--accent)}
+.exam-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.exam-ans{text-align:left;margin-top:12px}
+
+/* 여러 개 고르기 (실전 범위) */
+.msel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.msel-b{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.msel-b[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text);font-weight:650}
+.msel-c{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;font-size:12px;font-weight:800}
+.msel-b[aria-pressed=true] .msel-c{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
