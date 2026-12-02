@@ -129,7 +129,7 @@ function formulaHTML(f){
   }).join('');
 }
 const descHTML = d => { d = d.replace(/\s*\(HSK [^)]*\)/, ''); const ss = d.split(/(?<=\.)\s+(?=\S)/); return ss.length > 1 ? '<ul class="gd">' + ss.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="gd1">' + esc(d) + '</p>'; };
-const tipHTML = t => '<div class="tip small"><span>💡</span><span>' + (t.includes(' · ') ? t.split(' · ').map(esc).join('<br>') : esc(t)) + '</span></div>';
+const tipHTML = t => T.tipHTML(t, {sep: ' · ', label: '팁'});
 const keysOf = f => [...new Set((f.match(/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǚü']{2,}/gi) || []).map(x => x.toLowerCase()))];
 function pcard(p, n){
   const s = T.markState('gr', p.id);

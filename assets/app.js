@@ -344,6 +344,20 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-pause]') 
 /* 실전 중 막히면: 모범 답변을 가린 채로 펼쳐 보고(💡 힌트 단계) 눌러서 확인 */
 T.examAnswerHTML = (inner, label = '모범 답변') => '<details class="more exam-ans"><summary>💡 힌트 · 👀 ' + esc(label) + ' 보기</summary>' + T.revealHTML(inner) + '</details>';
 
+/* ---------- 팁 상자: 문장마다 한 줄, 'A = 뜻'은 A를 굵게, 교재 표기 메모는 맨 아래 작게 ---------- */
+const TIP_PY = /([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'][A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'…]*(?:\s+(?:[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'…]+|\+|…))*)/g;
+const tipPy = t => esc(t).replace(TIP_PY, m => /[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]{2,}|^[A-Z]$/.test(m) && !/^(TIP|TSC|HSK|A|B|C)$/.test(m) ? '<b class="tp">' + m + '</b>' : m);
+T.tipHTML = (text, opt = {}) => {
+  if (!text) return '';
+  let items = String(text).split(/(?<=[.!?。])\s+(?=\S)/).map(x => x.trim()).filter(Boolean);
+  if (opt.sep) items = items.flatMap(x => x.split(opt.sep)).map(x => x.trim()).filter(Boolean);
+  const fix = items.filter(x => /^교재[:는 ]/.test(x)), main = items.filter(x => !/^교재[:는 ]/.test(x));
+  const row = x => { const m = x.match(/^(.{1,60}?)\s=\s(.+)$/);
+    return '<li>' + (m ? '<span class="tk">' + tipPy(m[1]) + '</span><span class="te">=</span><span class="tv">' + tipPy(m[2].replace(/^‘(.*)’\.?$/, '$1').replace(/^‘(.*?)’(.*)$/, '$1$2')) + '</span>' : tipPy(x)) + '</li>'; };
+  return '<div class="tip2' + (opt.cls ? ' ' + opt.cls : '') + '"><div class="tip2-h">💡 ' + esc(opt.label || 'TIP') + '</div><ul>' + main.map(row).join('') + '</ul>' +
+    (fix.length ? '<p class="tip2-fix">✏️ ' + fix.map(esc).join(' ') + '</p>' : '') + '</div>';
+};
+
 /* ---------- 토스트 ---------- */
 T.toast = msg => {
   let t = T.$('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }

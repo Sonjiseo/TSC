@@ -375,3 +375,14 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .msel-b[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text);font-weight:650}
 .msel-c{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;font-size:12px;font-weight:800}
 .msel-b[aria-pressed=true] .msel-c{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+
+/* 팁 상자 (T.tipHTML) */
+.tip2{margin-top:10px;padding:10px 12px 10px 14px;border-left:3px solid var(--accent);border-radius:10px;background:var(--surface-2);font-size:14.5px;line-height:1.55}
+.tip2-h{font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin-bottom:4px}
+.tip2 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tip2 li{position:relative;padding-left:12px}
+.tip2 li::before{content:'';position:absolute;left:0;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+.tip2 .tk{font-weight:700}
+.tip2 .te{margin:0 6px;color:var(--muted)}
+.tip2 .tp{font-weight:700;color:var(--brand-text)}
+.tip2-fix{margin:8px 0 0;font-size:12.5px;color:var(--muted)}

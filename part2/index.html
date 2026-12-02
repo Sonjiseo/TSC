@@ -52,14 +52,14 @@ function studyNote(x){
   const [title, grammar, tip] = D.rules[n[0]];
   return '<details class="more"><summary>단어 · 풀이 팁</summary><div class="words">' + n[1].map(glossHTML).join('') + '</div>' +
     (grammar ? '<div class="tip" style="background:var(--brand-soft)"><b style="color:var(--brand-text)">' + esc(title) + '</b><span>' + esc(grammar) + '</span></div>' : '') +
-    '<div class="tip"><b>TIP</b><span>' + esc(n[2] || tip) + '</span></div></details>';
+    T.tipHTML(n[2] || tip) + '</details>';
 }
 const pairInner = x => '<p class="small muted" style="margin:4px 0 0">질문</p><p class="ko" style="margin:0">' + koR(x[0]) + '</p>' + sayRow(x[0]) +
   '<p class="small muted" style="margin:12px 0 0">답변</p><p class="ko" style="margin:0">' + koR(x[1]) + '</p>' + sayRow(x[1]) + studyNote(x);
 const pairCard = (x, id, label, extra = '') => '<article class="card' + (prog.has(id) ? ' done' : '') + '" data-id="' + id + '"><div class="card-head"><span class="badge">' + esc(label) + '</span><span class="label"></span>' + T.markBtns('p2', id) + '</div>' + extra + pairInner(x) + '</article>';
 function rowCard(r, id, note, word){
   return '<div class="card' + (prog.has(id) ? ' done' : '') + '" data-id="' + id + '" style="padding:14px 16px;margin:8px 0"><div class="row"><span class="ko" style="flex:1">' + koR(r) + '</span>' + (word ? '<button class="mark" type="button" aria-label="단어 자세히" title="단어 자세히" data-w="' + esc(JSON.stringify({py: r[1], hg: r[2], parts: r[3], ko: r[0]})) + '">' + T.icon.info + '</button>' : '') + T.markBtns('p2', id) + '</div>' + sayRow(r) +
-    (note ? '<div class="tip"><b>TIP</b><span>' + esc(note) + '</span></div>' : '') + '</div>';
+    (note ? T.tipHTML(note) : '') + '</div>';
 }
 let lastProg = null, onlyWrong = false;
 const isWrong = id => T.markState('p2', id) === 'wrong';
