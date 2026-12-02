@@ -296,15 +296,15 @@ T.sayHTML = (row, opt = {}) => {
   if (row.hg) lines.push('<div class="line hg">' + T.brk(row.tones ? T.toneHTML(row.hg, row.tones) : esc(row.hg)) + '</div>');
   return '<div class="say">' + lines.join('') + '</div>';
 };
-T.revealHTML = (inner, open) => '<div class="reveal' + (open || !settings.cover ? ' open' : '') + '">' + inner + '<button class="cover" type="button">👀 눌러서 보기</button>' + (inner.includes('class="say"') ? '<div class="hintbox" aria-live="polite"></div><div class="hintbar"><button class="hintbtn hg-only" type="button" aria-label="한글 발음만 보기">가 한글만</button><button class="hintbtn step" type="button" aria-label="힌트">💡 힌트</button></div>' : '') + '</div>';
+T.revealHTML = (inner, open) => '<div class="reveal' + (open || !settings.cover ? ' open' : '') + '">' + inner + '<button class="cover" type="button">👀 눌러서 보기</button>' + (inner.includes('class="say"') ? '<div class="hintbox" aria-live="polite"></div><div class="hintbar">' + (inner.includes('class="ko"') ? '<button class="hintbtn ko-only" type="button" aria-label="한국어 뜻만 보기">가 뜻만</button>' : '') + '<button class="hintbtn step" type="button" aria-label="힌트">💡 힌트</button></div>' : '') + '</div>';
 /* 힌트 단계: 1) 문장마다 첫 두 단어 2) 모든 단어의 첫 글자 3) 전체 보기 — 스스로 떠올리게 조금씩 연다 */
 const hintLines = rv => [...rv.querySelectorAll('.say .line.py')].map(l => l.textContent.replace(/\s*\([^)]*\)/g, '').replace(/\s\/\s/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
 const hintText = (line, lv) => { const ws = line.split(' ');
   if (lv === 1) return ws.slice(0, 2).join(' ') + (ws.length > 2 ? ' …' : '');
   return ws.map(w => { const m = w.match(/^([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'])(.*?)([,.?!…]*)$/); return m ? m[1] + (m[2] ? '__' : '') + m[3] : w; }).join(' '); };
-/* 가 한글만: 병음은 가리고 한글 발음 줄만 보여 준다 */
-const showHg = rv => { const hs = [...rv.querySelectorAll('.say .line.hg')]; if (!hs.length) { rv.classList.add('open'); return; }
-  rv.classList.add('hinted'); rv.querySelector('.hintbox').innerHTML = '<span class="small muted">한글 발음만</span>' + hs.map(h => '<div class="line hg hint-hg">' + h.innerHTML + '</div>').join(''); };
+/* 가 뜻만: 가린 답(실전 모범 답변 등)의 한국어 뜻만 먼저 보여 준다 — 무슨 말을 할지 떠올리기용 */
+const showKo = rv => { const ks = [...rv.querySelectorAll('.ko')]; if (!ks.length) { rv.classList.add('open'); return; }
+  rv.classList.add('hinted'); rv.querySelector('.hintbox').innerHTML = '<span class="small muted">한국어 뜻만</span>' + ks.map(k => '<div class="hint-ko">' + k.innerHTML + '</div>').join(''); };
 const showHint = rv => { const lv = (+rv.dataset.hint || 0) + 1, lines = hintLines(rv);
   if (lv >= 3 || !lines.length) { rv.classList.add('open'); return; }
   rv.dataset.hint = lv; rv.classList.add('hinted');
@@ -315,7 +315,7 @@ const onText = (el, x, y) => { const r = document.createRange(); const w = docum
   while (w.nextNode()) { if (!w.currentNode.textContent.trim()) continue; r.selectNodeContents(w.currentNode); for (const b of r.getClientRects()) if (x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 2 && y <= b.bottom + 2) return true; }
   return false; };
 document.addEventListener('click', e => {
-  const hb = e.target.closest('.reveal .hintbtn'); if (hb) { const rv0 = hb.closest('.reveal'); if (hb.classList.contains('hg-only')) showHg(rv0); else showHint(rv0); return; }
+  const hb = e.target.closest('.reveal .hintbtn'); if (hb) { const rv0 = hb.closest('.reveal'); if (hb.classList.contains('ko-only')) showKo(rv0); else showHint(rv0); return; }
   const c = e.target.closest('.reveal .cover');
   if (c) { c.parentElement.classList.add('open'); return; }
   const rv = e.target.closest('.reveal.open');
