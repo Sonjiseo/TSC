@@ -296,30 +296,33 @@ T.sayHTML = (row, opt = {}) => {
   if (row.hg) lines.push('<div class="line hg">' + T.brk(row.tones ? T.toneHTML(row.hg, row.tones) : esc(row.hg)) + '</div>');
   return '<div class="say">' + lines.join('') + '</div>';
 };
-T.revealHTML = (inner, open) => '<div class="reveal' + (open || !settings.cover ? ' open' : '') + '">' + inner + '<button class="cover" type="button">👀 눌러서 보기</button>' + (inner.includes('class="say"') ? '<div class="hintbox" aria-live="polite"></div><button class="hintbtn" type="button" aria-label="힌트">💡 힌트</button>' : '') + '</div>';
+T.revealHTML = (inner, open) => '<div class="reveal' + (open || !settings.cover ? ' open' : '') + '">' + inner + '<button class="cover" type="button">👀 눌러서 보기</button>' + (inner.includes('class="say"') ? '<div class="hintbox" aria-live="polite"></div><div class="hintbar"><button class="hintbtn hg-only" type="button" aria-label="한글 발음만 보기">가 한글만</button><button class="hintbtn step" type="button" aria-label="힌트">💡 힌트</button></div>' : '') + '</div>';
 /* 힌트 단계: 1) 문장마다 첫 두 단어 2) 모든 단어의 첫 글자 3) 전체 보기 — 스스로 떠올리게 조금씩 연다 */
 const hintLines = rv => [...rv.querySelectorAll('.say .line.py')].map(l => l.textContent.replace(/\s*\([^)]*\)/g, '').replace(/\s\/\s/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
 const hintText = (line, lv) => { const ws = line.split(' ');
   if (lv === 1) return ws.slice(0, 2).join(' ') + (ws.length > 2 ? ' …' : '');
   return ws.map(w => { const m = w.match(/^([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'])(.*?)([,.?!…]*)$/); return m ? m[1] + (m[2] ? '__' : '') + m[3] : w; }).join(' '); };
+/* 가 한글만: 병음은 가리고 한글 발음 줄만 보여 준다 */
+const showHg = rv => { const hs = [...rv.querySelectorAll('.say .line.hg')]; if (!hs.length) { rv.classList.add('open'); return; }
+  rv.classList.add('hinted'); rv.querySelector('.hintbox').innerHTML = '<span class="small muted">한글 발음만</span>' + hs.map(h => '<div class="line hg hint-hg">' + h.innerHTML + '</div>').join(''); };
 const showHint = rv => { const lv = (+rv.dataset.hint || 0) + 1, lines = hintLines(rv);
   if (lv >= 3 || !lines.length) { rv.classList.add('open'); return; }
   rv.dataset.hint = lv; rv.classList.add('hinted');
   rv.querySelector('.hintbox').innerHTML = '<span class="small muted">힌트 ' + lv + '/2 · ' + (lv === 1 ? '첫 마디' : '단어 첫 글자') + '</span>' + lines.map(l => '<div class="hint-l">' + esc(hintText(l, lv)) + '</div>').join('');
-  rv.querySelector('.hintbtn').textContent = lv === 1 ? '💡 힌트 더' : '👀 전체 보기'; };
+  rv.querySelector('.hintbtn.step').textContent = lv === 1 ? '💡 힌트 더' : '👀 전체 보기'; };
 /* 열린 답에서 글자가 없는 빈 곳을 누르면 다시 가리기 (단어·버튼·글자를 누른 경우는 그대로) */
 const onText = (el, x, y) => { const r = document.createRange(); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { if (!w.currentNode.textContent.trim()) continue; r.selectNodeContents(w.currentNode); for (const b of r.getClientRects()) if (x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 2 && y <= b.bottom + 2) return true; }
   return false; };
 document.addEventListener('click', e => {
-  const hb = e.target.closest('.reveal .hintbtn'); if (hb) { showHint(hb.parentElement); return; }
+  const hb = e.target.closest('.reveal .hintbtn'); if (hb) { const rv0 = hb.closest('.reveal'); if (hb.classList.contains('hg-only')) showHg(rv0); else showHint(rv0); return; }
   const c = e.target.closest('.reveal .cover');
   if (c) { c.parentElement.classList.add('open'); return; }
   const rv = e.target.closest('.reveal.open');
   /* 가리개(👀 눌러서 보기)가 없는 늘 보이는 문장은 다시 가리지 않는다(다시 열 방법이 없으므로) */
   if (!rv || !settings.cover || !rv.querySelector(':scope > .cover') || e.target.closest('.tw, button, a, svg')) return;
   if (getSelection && String(getSelection()).length) return;
-  if (!onText(rv, e.clientX, e.clientY)) { rv.classList.remove('open', 'hinted'); delete rv.dataset.hint; const hb2 = rv.querySelector('.hintbtn'); if (hb2) hb2.textContent = '💡 힌트'; }
+  if (!onText(rv, e.clientX, e.clientY)) { rv.classList.remove('open', 'hinted'); delete rv.dataset.hint; const hb2 = rv.querySelector('.hintbtn.step'); if (hb2) hb2.textContent = '💡 힌트'; }
 });
 
 /* 듣기(음성) 기능은 사용하지 않음 — 사용자 요청 */
@@ -344,12 +347,13 @@ T.countdown = (el, seconds, label, kind = '') => {
       requestAnimationFrame(tick);
     };
     tickFn = tick;
-    if (seconds <= 0) res(true); else requestAnimationFrame(tick);
+    if (seconds <= 0 || T.skipNow) res(true); else requestAnimationFrame(tick);
   });
   /* 일시정지·다시 시작 (실전 화면의 ⏸ 버튼이 T.curCd를 쓴다) */
   p.pause = () => { if (paused || stop) return; paused = true; spent += performance.now() - t0; box.classList.add('paused'); syncPause(); };
   p.resume = () => { if (!paused || stop) return; paused = false; t0 = performance.now(); box.classList.remove('paused'); syncPause(); requestAnimationFrame(tickFn); };
   p.isPaused = () => paused;
+  p.finish = () => { if (stop) return; stop = true; if (T.curCd === p) T.curCd = null; syncPause(); done(true); };
   p.cancel = () => { stop = true; if (paused) done(false); };
   T.curCd = p; syncPause();
   return p;
@@ -358,6 +362,10 @@ T.countdown = (el, seconds, label, kind = '') => {
 T.pauseBtn = () => '<button class="btn soft" type="button" data-pause>⏸ 일시정지</button>';
 const syncPause = () => T.$$('[data-pause]').forEach(b => { const on = !!(T.curCd && T.curCd.isPaused && T.curCd.isPaused()); b.textContent = on ? '▶ 다시 시작' : '⏸ 일시정지'; b.classList.toggle('primary', on); b.classList.toggle('soft', !on); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-pause]') || !T.curCd) return; if (T.curCd.isPaused()) T.curCd.resume(); else T.curCd.pause(); });
+/* ⏭ 다음 문제: 타이머를 기다리지 않고 이 문제의 남은 시간(질문 읽기·준비·답변)을 모두 건너뛴다.
+   페이지는 문제를 그릴 때 T.skipNow = false로 되돌린다 */
+T.skipBtn = (label = '⏭ 다음 문제') => '<button class="btn soft" type="button" data-skip>' + esc(label) + '</button>';
+document.addEventListener('click', e => { if (!e.target.closest('[data-skip]')) return; T.skipNow = true; if (T.curCd) { T.curCd.resume && T.curCd.isPaused() && T.curCd.resume(); T.curCd.finish(); } });
 /* 실전 중 막히면: 모범 답변을 가린 채로 펼쳐 보고(💡 힌트 단계) 눌러서 확인 */
 T.examAnswerHTML = (inner, label = '모범 답변') => '<details class="more exam-ans"><summary>💡 힌트 · 👀 ' + esc(label) + ' 보기</summary>' + T.revealHTML(inner) + '</details>';
 
