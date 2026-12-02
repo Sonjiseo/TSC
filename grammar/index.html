@@ -71,7 +71,7 @@ T.lexPick = (key, list, c) => {
   const RES = /^(liǎo|wán|xiàlai|xiàqu|dào|jí|lái|qù|jiàn|dǒng|qǐlai|hǎo|zhù)$/;
   const endLike = !c.next || ['ma', 'méiyǒu', 'ne', 'ba'].includes(c.next);
   switch (key) {
-    case 'bu': if (RES.test(c.next || '')) return by('할 수 없다'); break;
+    case 'bu': if (c.prev && c.prev === c.next) return by('질문'); if (RES.test(c.next || '')) return by('할 수 없다'); break;
     case 'jiàn': if (['lǐwù', 'yīfu', 'máoyī', 'shì'].includes(c.next)) return list.find(x => x.ko.startsWith('양사'));
       if (['de', 'bu', 'tīng', 'kàn'].includes(c.prev)) return by('보이다'); break;
     case 'dài': if (['háizi', 'tā', 'nǐ', 'wǒ'].includes(c.next)) return by('데리'); if (['yǔsǎn', 'sǎn', 'zuòyè', 'hùzhào'].includes(c.next)) return by('챙기'); break;
@@ -91,9 +91,14 @@ T.lexPick = (key, list, c) => {
     case 'kuài': if (after.includes('le') && !NUM.test(c.prev || '') && !['hěn', 'tài'].includes(c.prev)) return by('곧');
       if (['xiàlai', 'pǎo', 'qù', 'lái', 'huí'].includes(c.next)) return by('빨리'); break;
     case 'jiù': if (c.keys.some(k => /^(rúguǒ|yàoshi|zhǐyào|dehuà)$/.test(k)) && c.keys.indexOf('jiù') === c.i) return by('그러면'); break;
+    case 'liàng': if (c.prev === 'tiān' || c.next === 'le') return by('밝다'); break;
+    case 'jìn': if (['hěn', 'tài', 'bǐjiào', 'fēicháng', 'bù', 'bú', 'tǐng'].includes(c.prev) || !c.next || c.next === '/') return by('가깝다'); return by('들어가다');
+    case 'dào': if (['bu', 'de'].includes(c.prev)) return by('해 내다'); break;
     case 'nà': if (c.i === 0 && /^(wǒmen|wǒ|nǐ|zánmen|jiù|nǐmen)$/.test(c.next || '')) return by('그럼'); return list.find(x => !x.ko.includes('그럼')) || null;
     case 'jiào': if (c.prev === 'zài') return by('짖다'); break;
-    case 'shí': if (/^(wǒ|nǐ|tā|wǒmen|tāmen)$/.test(c.next || '')) return by('때'); return by('10');
+    case 'shí': { const nx = c.next === '/' ? c.next2 : c.next;
+      if (/^(fēnzhōng|fēn|kuài|suì|ge|mǐ|nián|hào|yuè|tiān|diǎn|rén|duō|wàn|bēi|běn|jīn|gōngjīn|límǐ|gōnglǐ|cì|biàn|dù|èr|yī|sān|sì|wǔ|liù|qī|bā|jiǔ)$/.test(nx || '') || !c.prev || NUM.test(c.prev)) return by('10');
+      return by('때'); }
     case 'hào': if (c.keys.includes('fángjiān')) return by('호') || by('번호'); break;
     case 'le': { const near = c.keys.slice(Math.max(0, c.i - 3), c.i);
       if (near.includes('tài')) return by('너무');

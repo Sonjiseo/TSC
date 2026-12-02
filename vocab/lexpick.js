@@ -22,7 +22,8 @@ window.VOC_LEXPICK = (key, list0, c) => {
     case 'kuài': if (['qù', 'lái', 'huí'].includes(c.next)) return by('빨리');
       return (c.next === 'máo' || /^(yí|liǎng|sān|sì|wǔ|liù|qī|bā|jiǔ|shí|sānshí|shíwǔ|èrshí)/.test(c.prev || '')) ? by('위안') : by('빠르');
     case 'fēn': return has('diǎn') ? by('분') : by('0.01');
-    case 'zuò': return (c.keys.slice(c.i + 1, c.i + 6).some(k => /^(dìtiě|chē|gōnggòng|chūzūchē|fēijī)/.test(k)) || (c.next === 'shénme' && c.next2 === 'qù')) ? by('타다') : by('하다');
+    case 'zuò': if ((c.keys.some(k => /^(cài|kǎoròu|dàngāo|jiǎozi|zǎofàn|wǔfàn|wǎnfàn|miàntiáo)$/.test(k)) || (c.next === 'de' && c.keys.includes('shì') && c.i === c.keys.length - 2)) && !c.keys.includes('dìtiě')) return by('만들다') || by('하다');
+      return (c.keys.slice(c.i + 1, c.i + 6).some(k => /^(dìtiě|chē|gōnggòng|chūzūchē|fēijī)/.test(k)) || (c.next === 'shénme' && c.next2 === 'qù')) ? by('타다') : by('하다');
     case 'zhù': return c.i === 0 ? by('기원') : by('살다');
     case 'nán': return by('어렵');
     case 'dài': return c.next === 'sǎn' ? by('챙기') : by('쓰다');
@@ -30,12 +31,13 @@ window.VOC_LEXPICK = (key, list0, c) => {
     case 'zài': return ['shuō', 'lái', 'yě', 'jiàn'].includes(c.next) ? by('다시') : by('~에서');
     case 'shì': return c.prev === 'jiàn' ? by('일') : by('이다');
     case 'lù': return c.prev === 'tiáo' ? by('길') : by('노선');
-    case 'kè': return ['mén', 'shàng', 'xià'].includes(c.prev) ? by('수업') : by('그램');
+    case 'kè': return /^(yī|yí|yì|liǎng|èr|sān|sì|wǔ|liù|qī|bā|jiǔ|shí|jǐ|[a-zǎāáàěēéèǐīíìǒōóòǔūúù]*(shí|bǎi|qiān))$/.test(c.prev || '') && !['diǎn'].includes(c.keys[c.i - 2]) ? by('그램') : by('수업');
     case 'hào': return c.next === 'fángjiān' ? by('호') : by('날짜');
     case 'duō': if (['cháng', 'gāo', 'zhòng', 'dà', 'yuǎn', 'jiǔ'].includes(c.next)) return by('얼마나');
       return ['chuān', 'chī', 'hē'].includes(c.next) ? by('더') : by('많다');
     case 'lái': return by('오다');
-    case 'qián': return (['duōshao', 'fù', 'huā', 'kuài', 'máo', 'yuán'].includes(c.prev)) ? by('돈') : by('앞');
+    case 'qián': /* 앞(前)은 wǎng·xiàng·yǐ·zhī 뒤나 bian·miàn 앞일 때만, 그 밖에는 돈(钱) */
+      return (['wǎng', 'xiàng', 'yǐ', 'zhī', 'cóng', 'mén'].includes(c.prev) || /^(bian|biān|miàn)$/.test(c.next || '')) ? by('앞') : by('돈');
     case 'xiǎng': return ['jiārén', 'jiā', 'nǐ', 'māma', 'bàba'].includes(c.next) ? by('그리워') : by('싶다');
     case 'shàng': if (/^(dàxué|xué|bān|kè|xiǎoxué|zhōngxué|gāozhōng)$/.test(c.next || '')) return by('다니') || by('가다'); return by('위') || null;
     case 'jiù': return (['hěn', 'tài', 'bǐjiào', 'fēicháng', 'yǒudiǎnr', 'zhème', 'tǐng', 'bù', 'bú'].includes(c.prev) || (c.next === 'de' && c.next2 !== undefined && !/^(shíhou)$/.test(c.next2))) ? by('낡') : (by('바로') || by('곧'));
