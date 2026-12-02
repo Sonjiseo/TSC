@@ -242,10 +242,12 @@ function viewWords(){
 
 /* ===== 화면: 실전 ===== */
 const exam = {running: false, results: []};
+let examTimed = T.load('tsc-p1-exam-timed', true);
 function viewExam(){
   view.innerHTML = '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">실제 시험과 같아요: 4문항 · 질문을 읽고 <b>준비 0초</b>, 바로 <b>10초 동안 답변</b>.</p>' +
+    '<label class="check" style="margin:4px 0 12px"><input type="checkbox" id="timed"' + (examTimed ? ' checked' : '') + '> 시험 타이머 쓰기 (질문 읽기 3초 + 답변 10초)</label>' +
     '<button class="btn primary big" type="button" id="start" style="width:100%">시작하기</button></div>' + (exam.results.length ? resultsHTML() : '');
-  $('#start').onclick = runExam;
+  $('#start').onclick = runExam; $('#timed').onchange = e => { examTimed = e.target.checked; T.save('tsc-p1-exam-timed', examTimed); };
   bindResults();
 }
 async function runExam(){
@@ -259,7 +261,8 @@ async function runExam(){
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       (A[i] ? T.examAnswerHTML('<p class="ko" style="margin:0 0 4px">' + T.koHTML(A[i]) + '</p>' + T.sayHTML(A[i]), '내 답변') : '') + '</div>';
     T.skipNow = false;
-    $('#quit').onclick = () => { cancelled = true; cd && cd.cancel(); };
+    $('#quit').onclick = () => { cancelled = true; cd && cd.cancel(); T.onSkip && T.onSkip(false); };
+    if (!examTimed) { cd = null; if (!(await T.waitNext()) || cancelled) { cancelled = true; break; } exam.results.push({q, a: A[i]}); continue; }
     cd = T.countdown($('#tm'), 3, '질문 읽기', 'prep'); if (!(await cd)) { cancelled = true; break; }
     cd = T.countdown($('#tm'), 10, '답변');
     const ok = await cd;

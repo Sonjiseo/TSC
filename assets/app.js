@@ -373,9 +373,22 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cnt]
 /* ⏭ 다음 문제: 타이머를 기다리지 않고 이 문제의 남은 시간(질문 읽기·준비·답변)을 모두 건너뛴다.
    페이지는 문제를 그릴 때 T.skipNow = false로 되돌린다 */
 T.skipBtn = (label = '⏭ 다음 문제') => '<button class="btn soft" type="button" data-skip>' + esc(label) + '</button>';
-document.addEventListener('click', e => { if (!e.target.closest('[data-skip]')) return; T.skipNow = true; if (T.curCd) { T.curCd.resume && T.curCd.isPaused() && T.curCd.resume(); T.curCd.finish(); } });
-/* 실전 중 막히면: 모범 답변을 가린 채로 펼쳐 보고(💡 힌트 단계) 눌러서 확인 */
-T.examAnswerHTML = (inner, label = '모범 답변') => '<details class="more exam-ans"><summary>💡 힌트 · 👀 ' + esc(label) + ' 보기</summary>' + T.revealHTML(inner) + '</details>';
+document.addEventListener('click', e => { if (!e.target.closest('[data-skip]')) return; T.skipNow = true; if (T.onSkip) { const f = T.onSkip; T.onSkip = null; f(true); } if (T.curCd) { T.curCd.resume && T.curCd.isPaused() && T.curCd.resume(); T.curCd.finish(); } });
+/* 실전 답변 상자: 처음부터 보이지만 가린 상태. 누를 때마다 가림 → 한국어 뜻만 → 정답 → 다시 가림 (사용자 요청) */
+T.examAnswerHTML = (inner, label = '모범 답변') => { const hasKo = inner.includes('class="ko"');
+  return '<div class="exam-ans"><p class="small muted exam-ans-h">👀 ' + esc(label) + ' · 누를 때마다 ' + (hasKo ? '뜻 → 정답 → 가리기' : '정답 → 가리기') + '</p>' +
+    '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div></div>'; };
+const cycStep = rv => { const st = +rv.dataset.cyc || 0, next = st === 0 ? (rv.dataset.ko ? 1 : 2) : st === 1 ? 2 : 0;
+  rv.dataset.cyc = next; rv.classList.remove('open', 'hinted');
+  if (next === 1) showKo(rv); else if (next === 2) rv.classList.add('open');
+  const c = rv.querySelector(':scope > .cover'); if (c) c.textContent = next === 1 ? '👀 눌러서 정답 보기' : '👀 눌러서 ' + (rv.dataset.ko ? '한국어 뜻 보기' : '정답 보기');
+  T.onCyc && T.onCyc(rv, next); };
+document.addEventListener('click', e => { const rv = e.target.closest('.reveal.cyc'); if (!rv) return;
+  if (rv.classList.contains('open') && e.target.closest('.tw, .bm, a')) return;
+  e.stopPropagation(); e.preventDefault(); cycStep(rv); }, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.reveal.cyc')) { e.preventDefault(); cycStep(e.target); } });
+/* 타이머 없이 풀 때: ⏭ 다음 문제를 누를 때까지 기다린다 */
+T.waitNext = () => new Promise(r => { T.onSkip = r; });
 
 /* ---------- 팁 상자: 문장마다 한 줄, 'A = 뜻'은 A를 굵게, 교재 표기 메모는 맨 아래 작게 ---------- */
 const TIP_PY = /([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'][A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'…]*(?:\s+(?:[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'…]+|\+|…))*)/g;

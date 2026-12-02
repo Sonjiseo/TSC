@@ -445,3 +445,9 @@ body.pitch .say .hg{line-height:2.2em;background-image:linear-gradient(to bottom
 .cnt-step b{font-size:24px;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
 .cnt-step span{color:var(--muted);font-size:14px;margin-left:-4px}
 .cnt .chips{margin:0}
+
+/* 실전 답변 상자 (누를 때마다 뜻 → 정답 → 가림) */
+.exam-ans{border-top:1px dashed var(--line);padding-top:10px}
+.exam-ans-h{margin:0 0 6px}
+.reveal.cyc{cursor:pointer;min-height:64px}
+.reveal.cyc .hintbox{right:12px}
