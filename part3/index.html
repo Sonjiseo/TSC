@@ -297,7 +297,7 @@ let onlyWrong = false, wordsWrong = false;
 function viewLearn(){
   const done = prog.count(ITEMS.map(x => x.id));
   let h = '<div class="card" id="statcard"><div class="row"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + ITEMS.length + '문항 외움</span></div><span class="spacer"></span><button class="btn soft" type="button" data-go="exam">⏱ 실전 연습</button></div><div class="progress" style="margin-top:10px"><i style="width:' + (done / ITEMS.length * 100) + '%"></i></div>' +
-    '<!--wrong--><div class="tip" style="background:var(--brand-soft)"><b style="color:var(--brand-text)">답변 공식</b><span>① 반응 한마디(hǎo de / duìbuqǐ / bù zhīdào) + ② 구체적인 정보 한두 문장(시간·장소·이유). 15초면 두 문장이 딱 좋아요.</span></div></div>';
+    '<!--wrong-->' + T.tipHTML('① 반응 한마디(hǎo de / duìbuqǐ / bù zhīdào) + ② 구체적인 정보 한두 문장(시간·장소·이유). 15초면 두 문장이 딱 좋아요.', {label: '답변 공식', cls: 'brand', icon: '📌'}) + '</div>';
   const wrongN = ALL.filter(x => T.markState('p3', x.id) === 'wrong').length;
   h = h.replace('<!--wrong-->', '<div class="row" style="margin-top:10px">' + T.wrongToggle(onlyWrong, wrongN) + '</div>');
   h = '<div class="chips" style="margin-top:14px">' + UNITS.map(u => '<button class="chip" type="button" data-unit="' + u.id + '" aria-pressed="' + (u.id === unit && !onlyWrong) + '">' + esc(u.name) + '<span class="n">' + prog.count(u.items.map(x => x.id)) + '/' + u.items.length + '</span></button>').join('') + '</div>' + h;

@@ -349,12 +349,19 @@ const TIP_PY = /([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'][A-Z
 const tipPy = t => esc(t).replace(TIP_PY, m => /[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]{2,}|^[A-Z]$/.test(m) && !/^(TIP|TSC|HSK|A|B|C)$/.test(m) ? '<b class="tp">' + m + '</b>' : m);
 T.tipHTML = (text, opt = {}) => {
   if (!text) return '';
-  let items = String(text).split(/(?<=[.!?。])\s+(?=\S)/).map(x => x.trim()).filter(Boolean);
+  /* 마침표 뒤에서 나누고, ?·!는 한국어 문장 끝이거나 이미 'A = 뜻'이 나온 뒤에만 나눈다('= 뜻'·'→' 앞에서는 안 나눔) */
+  const cut = [], src = String(text); let st = 0;
+  src.replace(/([.!?。])\s+(?=\S)/g, (m, ch, i) => { const seg = src.slice(st, i + 1), nx = src.slice(i + m.length);
+    if (/^[=→—]/.test(nx)) return m;
+    if (ch === '.' || ch === '。' || /[가-힣][’']?[?!]$/.test(seg) || / = /.test(seg)) { cut.push(seg); st = i + m.length; } return m; });
+  cut.push(src.slice(st));
+  let items = cut.map(x => x.trim()).filter(Boolean);
   if (opt.sep) items = items.flatMap(x => x.split(opt.sep)).map(x => x.trim()).filter(Boolean);
-  const fix = items.filter(x => /^교재[:는 ]/.test(x)), main = items.filter(x => !/^교재[:는 ]/.test(x));
+  const isFix = x => /^교재(:|는|에는)/.test(x), fix = items.filter(isFix), main = items.filter(x => !isFix(x));
   const row = x => { const m = x.match(/^(.{1,60}?)\s=\s(.+)$/);
-    return '<li>' + (m ? '<span class="tk">' + tipPy(m[1]) + '</span><span class="te">=</span><span class="tv">' + tipPy(m[2].replace(/^‘(.*)’\.?$/, '$1').replace(/^‘(.*?)’(.*)$/, '$1$2')) + '</span>' : tipPy(x)) + '</li>'; };
-  return '<div class="tip2' + (opt.cls ? ' ' + opt.cls : '') + '"><div class="tip2-h">💡 ' + esc(opt.label || 'TIP') + '</div><ul>' + main.map(row).join('') + '</ul>' +
+    const pre = m && m[1].includes(': ') ? m[1].slice(0, m[1].lastIndexOf(': ') + 1) + ' ' : '', key = m ? m[1].slice(pre ? pre.length - 1 : 0) : '';
+    return '<li>' + (m ? (pre ? tipPy(pre) : '') + '<span class="tk">' + tipPy(key.trim()) + '</span><span class="te">=</span><span class="tv">' + tipPy(m[2].replace(/^‘(.*)’\.?$/, '$1').replace(/^‘(.*?)’(.*)$/, '$1$2')) + '</span>' : tipPy(x)) + '</li>'; };
+  return '<div class="tip2' + (opt.cls ? ' ' + opt.cls : '') + '"><div class="tip2-h">' + (opt.icon || '💡') + ' ' + esc(opt.label || 'TIP') + '</div><ul>' + main.map(row).join('') + '</ul>' +
     (fix.length ? '<p class="tip2-fix">✏️ ' + fix.map(esc).join(' ') + '</p>' : '') + '</div>';
 };
 
