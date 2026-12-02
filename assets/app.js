@@ -44,7 +44,7 @@ T.setMark = (part, id, v) => { T.progress(part).set(id, v === 'done'); T.progres
 
 /* ---------- 성조 ---------- */
 const tonePaths = T.tonePaths = ['', 'M5 12H95', 'M5 88L95 12', 'M5 30L45 90L95 55', 'M5 12L95 88'];
-/* hangul: "니 쟈오", parts: [["니",3],["쟈오",4]] → 성조선이 겹쳐진 HTML */
+/* hangul: "니 지아오", parts: [["니",3],["지아오",4]] → 성조선이 겹쳐진 HTML */
 /* b·d·g·j·z·zh 소리: 1·4성은 된소리(ㅃㄸㄲㅉ), 2·3성·경성은 예사소리(ㅂㄷㄱㅈ) */
 const LAX_TENSE = [[0, 1], [3, 4], [7, 8], [12, 13]];
 T.tenseByTone = (sound, tone) => {
