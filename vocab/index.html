@@ -56,7 +56,7 @@ function wordRow(w){
       '<div class="line hg">' + T.toneHTML(w.hg, w.parts) + '</div></div></div>' +
     '<div class="vk">' + esc(w.ko) + (w.note ? '<small>💡 ' + esc(w.note) + '</small>' : '') +
       (w.ex ? '<button class="vexbtn" type="button" data-ex aria-expanded="false">예문 ' + w.ex.length + '</button>' : '') + '</div>' +
-    T.markBtns('voc', w.id) +
+    T.bmBtn({k: 'w', py: w.py, hg: w.hg, parts: w.parts, ko: w.ko}) + T.markBtns('voc', w.id) +
     (w.ex ? '<div class="vex" hidden>' + w.ex.map(exRow).join('') + '</div>' : '') +
     '</div>';
 }

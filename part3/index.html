@@ -318,7 +318,7 @@ function viewLearn(){
 
 /* ===== 패턴 ===== */
 function viewPattern(){
-  const card = (p, i) => '<article class="card"><div class="card-head"><span class="badge">' + (i + 1) + '</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(p.t) + '</span></div>' +
+  const card = (p, i) => '<article class="card"><div class="card-head"><span class="badge">' + (i + 1) + '</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(p.t) + '</span>' + T.bmBtn({k: 'p', t: p.t, f: p.f, d: p.d, ex: p.ex.slice(0, 2).map(s => ({py: s.py, hg: s.hg, tones: s.tones, ko: s.ko}))}) + '</div>' +
       '<p style="font-size:18px;font-weight:650;margin:0 0 4px;color:var(--brand-text)">' + esc(p.f) + '</p><p class="small muted" style="margin:0">' + esc(p.d) + '</p>' +
       p.ex.map(s => '<div style="margin-top:10px"><p class="ko" style="margin:0;font-size:15px">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s)) + '</div>').join('') + '</article>';
   const base = PATTERNS.filter(p => !p.tag), extra = PATTERNS.filter(p => p.tag);
@@ -405,7 +405,7 @@ function resultsHTML(){
 function bindResults(){}
 
 /* ===== 탭 ===== */
-const TABS = [['learn','학습','📖'],['pattern','패턴','🧩'],['words','월','🔤'],['exam','실전','⏱']];
+const TABS = [['learn','학습','📖'],['pattern','패턴','🧩'],['words','단어','🔤'],['exam','실전','⏱']];
 const VIEWS = {learn: viewLearn, pattern: viewPattern, words: viewWords, exam: viewExam};
 let tab = T.load('tsc-p3-tab', 'learn'); if (!VIEWS[tab]) tab = 'learn';
 function go(t){

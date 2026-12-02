@@ -281,7 +281,7 @@ function bindResults(){}
 
 /* ===== 탭 ===== */
 const view = $('#view');
-const TABS = [['learn','학습','📖'],['me','내 답변','✏️'],['words','월','🔤'],['exam','실전','⏱']];
+const TABS = [['learn','학습','📖'],['me','내 답변','✏️'],['words','단어','🔤'],['exam','실전','⏱']];
 const VIEWS = {learn: viewLearn, me: viewMe, words: viewWords, exam: viewExam};
 let tab = T.load('tsc-p1-tab', 'learn'); if (!VIEWS[tab]) tab = 'learn';
 function go(t){ if (exam.running) { T.toast('실전 연습 중이에요. ‘그만하기’를 먼저 눌러 주세요.'); T.tabs($('#tabs'), TABS, tab, go); return; } view.oninput = view.onchange = null; tab = t; T.save('tsc-p1-tab', t); T.tabs($('#tabs'), TABS, t, go); VIEWS[t](); }

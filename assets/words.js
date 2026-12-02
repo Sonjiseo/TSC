@@ -183,7 +183,7 @@ T.openWord = info => {
   const r = T.relOf(info) || {};
   const ex = T.findExamples(info.py, T.exampleSource());
   const sec = (title, items) => items && items.length ? '<h3>' + title + '</h3><div class="words">' + items.map(relItem).join('') + '</div>' : '';
-  sheet.innerHTML = '<div class="panel" style="max-height:85vh;overflow:auto"><div class="row"><span class="badge">단어</span><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
+  sheet.innerHTML = '<div class="panel" style="max-height:85vh;overflow:auto"><div class="row"><span class="badge">단어</span><span class="spacer"></span>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '<button class="btn ghost" type="button" data-close>닫기</button></div>' +
     '<div class="say" style="margin-top:8px"><div class="line py" style="font-size:26px">' + esc(T.pinyinWithExpanded(info.py)) + '</div><div class="line hg" style="font-size:19px">' + T.toneHTML(info.hg, info.parts) + '</div></div>' +
     '<p class="ko" style="margin:6px 0 0">' + esc(info.ko) + '</p>' +
     sec('유의어 (비슷한 말)', r.syn) + sec('반의어 (반대말)', r.ant) + sec('함께 알면 좋은 말', r.rel) +

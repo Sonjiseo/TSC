@@ -284,6 +284,8 @@ T.splitRow = row => {
 T.koLines = row => { const sp = T.splitRow(row); if (sp.length < 2) return [row.ko || '']; if (sp.every(r => r.koLine != null)) return sp.map(r => r.koLine); return (row.ko || '').split(/(?<=[.?!])\s+/); };
 T.koHTML = row => T.koLines(row).map(esc).join('<br>');
 T.sayHTML = (row, opt = {}) => {
+  /* 문장마다 🔖 책갈피(오른쪽 위). 여러 줄 문장은 묶어서 하나 */
+  if (!opt.one && !opt.noBm && row && row.py && row.ko) return '<div class="saywrap">' + T.bmBtn({k: 's', py: row.py, hg: row.hg || '', tones: row.tones || null, ko: row.ko}) + T.sayHTML(row, Object.assign({}, opt, {noBm: true})) + '</div>';
   if (!opt.one) { const sp = T.splitRow(row); if (sp.length > 1) return sp.map(r => T.sayHTML(r, Object.assign({}, opt, {one: true}))).join(''); }
   const lines = [];
   /* 한자는 화면에 보이지 않음. 병음 단어를 누르면 뜻이 나온다 */
@@ -468,6 +470,30 @@ const openSearch = () => {
   sh.classList.add('open'); loadSearch();
   setTimeout(() => sh.querySelector('#sq').focus(), 50);
 };
+
+/* ---------- 🔖 책갈피(내 모음): 단어(w)·패턴(p)·문장(s)을 표시해 첫 화면 '내 모음'에서 모아 본다. 저장 tsc-bm ---------- */
+const BM_KEY = 'tsc-bm';
+T.bmAll = () => T.load(BM_KEY, {});
+const bmId = it => it.k === 's' ? 's:' + it.py : it.k === 'w' ? 'w:' + it.py + '|' + it.ko : 'p:' + it.t + '|' + (it.f || '');
+const BM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+T.bmBtn = it => { const id = bmId(it), on = !!T.bmAll()[id];
+  return '<span class="bm" role="button" tabindex="0" aria-label="내 모음에 담기" aria-pressed="' + on + '" data-bmid="' + esc(id) + '" data-bm="' + esc(JSON.stringify(it)) + '">' + BM_SVG + '</span>'; };
+const bmWhere = () => { const tt = document.querySelector('.topbar .title'), tab = document.querySelector('#tabs [aria-selected="true"]');
+  const title = tt ? tt.lastChild.textContent.trim() : document.title;
+  return title + (tab ? ' · ' + tab.lastChild.textContent.trim() : ''); };
+const bmHref = () => { const here = location.href.split(/[?#]/)[0]; return SITE && here.startsWith(SITE) ? here.slice(SITE.length).replace(/index\.html$/, '') : ''; };
+document.addEventListener('click', e => {
+  const b = e.target.closest('.bm[data-bmid]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const all = T.bmAll(), id = b.dataset.bmid;
+  if (all[id]) delete all[id];
+  else { const it = JSON.parse(b.dataset.bm); all[id] = Object.assign(it, {src: it.src || bmWhere(), href: it.href ?? bmHref(), at: Date.now()}); }
+  T.save(BM_KEY, all);
+  T.$$('.bm[data-bmid]').forEach(x => { if (x.dataset.bmid === id) x.setAttribute('aria-pressed', String(!!all[id])); });
+  T.toast && T.toast(all[id] ? '🔖 내 모음에 담았어요' : '내 모음에서 뺐어요');
+  T.onBm && T.onBm();
+}, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bm[data-bmid]')) { e.preventDefault(); e.target.click(); } });
 
 /* ---------- 상단 바 + 설정 시트 ---------- */
 T.topbar = ({title, sub, home = '../'}) => {

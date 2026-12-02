@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 모음</title>
+<meta name="description" content="🔖로 담아 둔 단어·패턴·문장을 한곳에서 복습">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js"></script>
+<script src="assets/words.js"></script>
+<style>
+.mm-src{display:inline-block;margin-top:4px;font-size:12px;color:var(--muted);text-decoration:none}
+.mm-w{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.mm-w:first-child{border-top:0}
+.mm-w .say{flex:1;margin:0;min-width:0}
+.mm-w .say .py{font-size:17px}
+.mm-w .vk{font-size:14.5px;font-weight:650;min-width:0;flex:1}
+.mm-f{font-size:17px;font-weight:650;margin:0 0 4px;color:var(--brand-text)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">🔖 내 모음</div>
+    <h1>내가 담은 단어·패턴·문장</h1>
+    <p>페이지 곳곳의 🔖 버튼을 누르면 여기에 모여요. 다시 누르면 빠져요.</p>
+  </section>
+  <div id="view"></div>
+  <p class="foot">내 모음은 이 기기 브라우저에만 저장돼요.</p>
+</main>
+<script>
+const T = TSC, {esc, $} = T;
+T.topbar({title: '내 모음', sub: 'TSC 중국어 말하기', home: ''});
+const view = $('#view');
+let kind = T.load('tsc-bm-view', 'all');
+const KINDS = [['all', '전체'], ['w', '단어'], ['p', '패턴'], ['s', '문장']];
+const items = () => Object.entries(T.bmAll()).map(([id, it]) => Object.assign({id}, it)).sort((a, b) => (b.at || 0) - (a.at || 0));
+/* 단어를 눌렀을 때 예문은 내가 담은 문장에서 찾는다 */
+T.exampleSource = () => items().filter(it => it.k === 's');
+const src = it => it.href != null ? '<a class="mm-src" href="' + esc(it.href || './') + '">' + esc(it.src || '') + ' ›</a>' : '<span class="mm-src">' + esc(it.src || '') + '</span>';
+const sentRow = r => ({py: r.py, hg: r.hg, tones: r.tones || undefined, ko: r.ko});
+function wordHTML(it){
+  return '<div class="mm-w"><div class="say" data-w="' + esc(JSON.stringify({py: it.py, hg: it.hg, parts: it.parts, ko: it.ko})) + '" role="button" tabindex="0" style="cursor:pointer"><div class="line py">' + esc(T.pinyinWithExpanded(it.py)) + '</div>' +
+    (it.hg ? '<div class="line hg">' + T.toneHTML(it.hg, it.parts || []) + '</div>' : '') + '</div><div class="vk">' + esc(it.ko) + '<br>' + src(it) + '</div>' + T.bmBtn(it) + '</div>';
+}
+function patHTML(it){
+  return '<article class="card"><div class="card-head"><span class="badge">패턴</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(it.t) + '</span>' + T.bmBtn(it) + '</div>' +
+    (it.f ? '<p class="mm-f">' + esc(it.f) + '</p>' : '') + (it.d ? '<p class="small muted" style="margin:0">' + esc(it.d) + '</p>' : '') +
+    (it.ex || []).map(r => '<div style="margin-top:10px"><p class="ko" style="margin:0;font-size:15px">' + T.koHTML(sentRow(r)) + '</p>' + T.revealHTML(T.sayHTML(sentRow(r), {noBm: true})) + '</div>').join('') + src(it) + '</article>';
+}
+function sentHTML(it){
+  return '<div class="card" style="padding:12px 14px;margin:8px 0"><div class="row" style="align-items:flex-start"><p class="ko" style="margin:0;flex:1">' + T.koHTML(sentRow(it)) + '</p>' + T.bmBtn(it) + '</div>' +
+    T.revealHTML(T.sayHTML(sentRow(it), {noBm: true})) + src(it) + '</div>';
+}
+function render(){
+  const all = items(), n = k => all.filter(it => it.k === k).length;
+  let h = '<div class="chips" style="margin-top:14px">' + KINDS.map(([k, l]) => '<button class="chip" type="button" data-kind="' + k + '" aria-pressed="' + (kind === k) + '">' + l + ' <span class="n">' + (k === 'all' ? all.length : n(k)) + '</span></button>').join('') + '</div>';
+  if (!all.length) h += '<div class="card center"><h3 style="margin-top:0">아직 담은 것이 없어요</h3><p class="muted small">단어 상세 창·단어장 목록, 2·3부분 패턴 카드, 문장 오른쪽 위의 🔖를 눌러 담아 보세요.</p></div>';
+  const show = k => (kind === 'all' || kind === k) && n(k);
+  if (show('w')) h += '<h2 style="margin-top:18px">단어 <span class="small muted">' + n('w') + '</span></h2><div class="card" style="padding:4px 14px">' + all.filter(it => it.k === 'w').map(wordHTML).join('') + '</div>';
+  if (show('p')) h += '<h2 style="margin-top:18px">패턴 <span class="small muted">' + n('p') + '</span></h2>' + all.filter(it => it.k === 'p').map(patHTML).join('');
+  if (show('s')) h += '<h2 style="margin-top:18px">문장 <span class="small muted">' + n('s') + '</span> <span class="small muted" style="font-weight:500">· 한국어를 보고 먼저 말해 보세요</span></h2>' + all.filter(it => it.k === 's').map(sentHTML).join('');
+  view.innerHTML = h;
+}
+view.addEventListener('click', e => { const c = e.target.closest('[data-kind]'); if (c) { kind = c.dataset.kind; T.save('tsc-bm-view', kind); render(); } });
+T.onBm = () => setTimeout(render, 250);
+render();
+</script>
+</body>
+</html>
