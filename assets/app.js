@@ -57,16 +57,23 @@ T.tenseByTone = (sound, tone) => {
   return String.fromCharCode(0xAC00 + want * 588 + rest) + sound.slice(1);
 };
 T.toneHTML = (hangul, parts) => {
-  let off = 0;
-  return parts.map(([sound0, tone]) => {
+  /* 띄어쓰기 사이 한 단어(음절들)는 .hw로 묶어 줄 끝에서 갈라지지 않게 한다 */
+  let off = 0, open = false;
+  const body = parts.map(([sound0, tone]) => {
     const start = hangul.indexOf(sound0, off);
     if (start < 0) return '';
     const gap = hangul.slice(off, start);
     off = start + sound0.length;
     const sound = T.tenseByTone(sound0, tone);
     const line = tone ? '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="' + tonePaths[tone] + '"/></svg>' : '';
-    return esc(gap) + '<span class="tone" data-t="' + tone + '">' + esc(sound) + line + '</span>';
-  }).join('') + esc(hangul.slice(off));
+    let pre = '';
+    if (!open) { pre = esc(gap) + '<span class="hw">'; open = true; }
+    else if (/\s/.test(gap)) { const lead = gap.match(/^\S*/)[0]; pre = esc(lead) + '</span>' + esc(gap.slice(lead.length)) + '<span class="hw">'; }
+    else pre = esc(gap);
+    return pre + '<span class="tone" data-t="' + tone + '">' + esc(sound) + line + '</span>';
+  }).join('');
+  const tail = hangul.slice(off), m = tail.match(/^[^\s]*/)[0];
+  return body + esc(m) + (open ? '</span>' : '') + esc(tail.slice(m.length));
 };
 /* 3성 연속 → 앞의 것을 2성으로 (실제 읽는 성조) */
 T.sandhi = tones => {
