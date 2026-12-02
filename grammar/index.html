@@ -38,7 +38,6 @@
 .gx{color:var(--accent);font-weight:800}
 .go{color:var(--brand-text);font-weight:800}
 .gw+.gw:nth-child(odd){margin-top:6px}
-.tw.gkey{background:var(--brand-soft);box-shadow:inset 0 -2px 0 var(--brand);border-radius:4px 4px 0 0;padding:0 3px;font-weight:700}
 </style>
 </head>
 <body class="has-bottom">
@@ -149,17 +148,8 @@ function pcard(p, n){
     (p.wrong && p.wrong.length ? '<div class="gsec">자주 틀리는 문장</div><div class="gwrong">' + p.wrong.map(([b, g]) => '<div class="gw"><span class="gx">✗</span><s>' + esc(b) + '</s></div><div class="gw"><span class="go">○</span><b>' + esc(g) + '</b></div>').join('') + '</div>' : '') +
     (p.fix ? '<p class="small muted" style="margin:12px 0 0">✏️ 사전 표기로 고침 — ' + esc(p.fix) + '</p>' : '') + '</article>';
 }
-/* 예문 속 공식 단어(핵심어)를 파란 바탕으로 */
-const SUFFIX = ['guo', 'le', 'men', 'de'];
-function markKeys(){
-  view.querySelectorAll('.gcard').forEach(c => {
-    const keys = (c.dataset.keys || '').split(' ').filter(Boolean); if (!keys.length) return;
-    c.querySelectorAll('.say .py .tw').forEach(t => {
-      const w = t.textContent.toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[,.?!]/g, '').trim();
-      if (keys.includes(w) || w.split(' ').some(x => keys.includes(x)) || keys.some(k => SUFFIX.includes(k) && w.length > k.length && w.endsWith(k) && k !== 'de')) t.classList.add('gkey');
-    });
-  });
-}
+/* 예문 속 공식 단어(핵심어)를 파란 글자로 (app.js T.markKeys) */
+const markKeys = () => T.markKeys(view);
 const wrongN = list => list.filter(p => T.markState('gr', p.id) === 'wrong').length;
 const filt = list => onlyWrong ? list.filter(p => T.markState('gr', p.id) === 'wrong') : list;
 function statCard(list, label){

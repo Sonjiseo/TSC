@@ -44,7 +44,7 @@ function wordHTML(it){
     (it.hg ? '<div class="line hg">' + T.toneHTML(it.hg, it.parts || []) + '</div>' : '') + '</div><div class="vk">' + esc(it.ko) + '<br>' + src(it) + '</div>' + T.bmBtn(it) + '</div>';
 }
 function patHTML(it){
-  return '<article class="card"><div class="card-head"><span class="badge">패턴</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(it.t) + '</span>' + T.bmBtn(it) + '</div>' +
+  return '<article class="card" data-keys="' + esc(T.keysOf(it.f, 1).join(' ')) + '"><div class="card-head"><span class="badge">패턴</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(it.t) + '</span>' + T.bmBtn(it) + '</div>' +
     (it.f ? '<p class="mm-f">' + esc(it.f) + '</p>' : '') + (it.d ? '<p class="small muted" style="margin:0">' + esc(it.d) + '</p>' : '') +
     (it.ex || []).map(r => '<div style="margin-top:10px"><p class="ko" style="margin:0;font-size:15px">' + T.koHTML(sentRow(r)) + '</p>' + T.revealHTML(T.sayHTML(sentRow(r), {noBm: true})) + '</div>').join('') + src(it) + '</article>';
 }
@@ -60,7 +60,7 @@ function render(){
   if (show('w')) h += '<h2 style="margin-top:18px">단어 <span class="small muted">' + n('w') + '</span></h2><div class="card" style="padding:4px 14px">' + all.filter(it => it.k === 'w').map(wordHTML).join('') + '</div>';
   if (show('p')) h += '<h2 style="margin-top:18px">패턴 <span class="small muted">' + n('p') + '</span></h2>' + all.filter(it => it.k === 'p').map(patHTML).join('');
   if (show('s')) h += '<h2 style="margin-top:18px">문장 <span class="small muted">' + n('s') + '</span> <span class="small muted" style="font-weight:500">· 한국어를 보고 먼저 말해 보세요</span></h2>' + all.filter(it => it.k === 's').map(sentHTML).join('');
-  view.innerHTML = h;
+  view.innerHTML = h; T.markKeys(view);
 }
 view.addEventListener('click', e => { const c = e.target.closest('[data-kind]'); if (c) { kind = c.dataset.kind; T.save('tsc-bm-view', kind); render(); } });
 T.onBm = () => setTimeout(render, 250);

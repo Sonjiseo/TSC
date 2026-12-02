@@ -495,6 +495,18 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bm[data-bmid]')) { e.preventDefault(); e.target.click(); } });
 
+/* ---------- 예문 속 핵심어(공식에 나온 병음 단어)를 색으로: 문법·표현·패턴 카드 ---------- */
+const KEY_SUFFIX = ['guo', 'le', 'men'];
+const KEY_STOP = ['wǒ', 'nǐ', 'tā', 'wǒmen', 'nǐmen', 'tāmen'];
+T.keysOf = (f, stop) => [...new Set(((f || '').match(/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǚü']{2,}/gi) || []).map(x => x.toLowerCase()))].filter(k => !(stop && KEY_STOP.includes(k)));
+T.markKeys = root => (root || document).querySelectorAll('[data-keys]').forEach(c => {
+  const keys = (c.dataset.keys || '').split(' ').filter(Boolean); if (!keys.length) return;
+  c.querySelectorAll('.say .py .tw').forEach(t => {
+    const w = t.textContent.toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[,.?!]/g, '').trim();
+    if (keys.includes(w) || w.split(' ').some(x => keys.includes(x)) || keys.some(k => KEY_SUFFIX.includes(k) && w.length > k.length && w.endsWith(k))) t.classList.add('gkey');
+  });
+});
+
 /* ---------- 상단 바 + 설정 시트 ---------- */
 T.topbar = ({title, sub, home = '../'}) => {
   const bar = document.createElement('header');

@@ -229,6 +229,7 @@ img.photo{display:block;width:100%;border-radius:14px;margin-top:10px}
 /* 문장 속 단어: 누르면 뜻 말풍선 */
 .tw{cursor:pointer;border-radius:4px;text-decoration:underline dotted color-mix(in srgb,var(--brand-text) 45%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}
 .tw:hover,.tw.on{background:var(--brand-soft)}
+.tw.gkey{color:var(--accent);background:var(--accent-soft);font-weight:800;text-decoration:none;padding:0 2px}
 .tw-tip{position:fixed;z-index:70;max-width:min(300px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(16,24,40,.16);padding:10px 14px}
 .tw-tip .w-py{font-size:18px;color:var(--brand-text);font-weight:650}
 .tw-tip .tw-ko{font-weight:700;margin-top:2px}
