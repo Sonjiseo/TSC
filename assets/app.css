@@ -407,8 +407,10 @@ body.pitch .vrow .say .hg{line-height:2}
 
 /* 2성 늘여 쓰기: 성조 표시 켬일 때만 */
 .tone .rise{display:none}
-body.pitch .tone[data-t="2"] .rise-o{display:none}
-body.pitch .tone[data-t="2"] .rise{display:inline}
+body.pitch .tone:is([data-t="2"],[data-t="4"]) .rise-o{display:none}
+body.pitch .tone:is([data-t="2"],[data-t="4"]) .rise{display:inline}
 body.pitch .tone[data-t="2"]{font-size:1em}
-body.pitch .tone[data-t="2"] .rz{font-size:calc(.72em + .45em * var(--k));vertical-align:baseline}
-body.pitch .tone[data-t="2"] .rz.last{font-weight:650}
+body.pitch .tone:is([data-t="2"],[data-t="4"]) .rz{font-size:calc(.72em + .45em * var(--k));vertical-align:baseline}
+body.pitch .tone:is([data-t="2"],[data-t="4"]) .rz.last{font-weight:650}
+body.pitch .tone[data-t="4"] .rz{font-size:calc(.6em + .4em * var(--k));font-weight:400}
+body.pitch .tone[data-t="4"] .rz.last{font-weight:650}

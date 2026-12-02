@@ -56,12 +56,13 @@ T.tenseByTone = (sound, tone) => {
   const want = (tone === 1 || tone === 4) ? pair[1] : pair[0];
   return String.fromCharCode(0xAC00 + want * 588 + rest) + sound.slice(1);
 };
-/* 2성(올라가는 소리): 성조 표시를 켜면 한 글자 음절은 두 글자로 늘여(완 → 와안) 앞은 작게·뒤는 크게, 여러 글자 음절은 점점 크게 */
+/* 2성(올라가는 소리)·4성(내려가는 소리): 4성은 여러 글자 음절만 앞이 크고 뒤가 작게(한 글자는 그대로 크게). 2성은 한 글자 음절은 두 글자로 늘여(완 → 와안) 앞은 작게·뒤는 크게, 여러 글자 음절은 점점 크게 */
 const V2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(v => ({2: 0, 3: 1, 6: 4, 7: 5, 9: 0, 10: 1, 11: 5, 12: 8, 14: 4, 15: 5, 16: 20, 17: 13, 19: 20})[v] ?? v);
 const riseSplit = ch => { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return [ch]; const L = Math.floor(c / 588), V = Math.floor(c % 588 / 28), F = c % 28;
   return [String.fromCharCode(0xAC00 + L * 588 + V * 28), String.fromCharCode(0xAC00 + 11 * 588 + V2[V] * 28 + F)]; };
-const riseHTML = sound => { const cs = [...sound], parts = cs.length === 1 ? riseSplit(cs[0]) : cs;
-  return '<span class="rise-o">' + esc(sound) + '</span><span class="rise" aria-hidden="true">' + parts.map((c, i) => '<span class="rz' + (i === parts.length - 1 ? ' last' : '') + '" style="--k:' + (parts.length > 1 ? i / (parts.length - 1) : 1) + '">' + esc(c) + '</span>').join('') + '</span>'; };
+const riseHTML = (sound, fall) => { const cs = [...sound]; if (fall && cs.length === 1) return esc(sound); /* 4성 한 글자는 늘이지 않음 */
+  const parts = cs.length === 1 ? riseSplit(cs[0]) : cs;
+  return '<span class="rise-o">' + esc(sound) + '</span><span class="rise" aria-hidden="true">' + parts.map((c, i) => '<span class="rz' + (i === (fall ? 0 : parts.length - 1) ? ' last' : '') + '" style="--k:' + (parts.length > 1 ? (fall ? 1 - i / (parts.length - 1) : i / (parts.length - 1)) : 1) + '">' + esc(c) + '</span>').join('') + '</span>'; };
 T.toneHTML = (hangul, parts) => {
   /* 띄어쓰기 사이 한 단어(음절들)는 .hw로 묶어 줄 끝에서 갈라지지 않게 한다 */
   let off = 0, open = false;
@@ -76,7 +77,7 @@ T.toneHTML = (hangul, parts) => {
     if (!open) { pre = esc(gap) + '<span class="hw">'; open = true; }
     else if (/\s/.test(gap)) { const lead = gap.match(/^\S*/)[0]; pre = esc(lead) + '</span>' + esc(gap.slice(lead.length)) + '<span class="hw">'; }
     else pre = esc(gap);
-    return pre + '<span class="tone" data-t="' + tone + '">' + (tone === 2 ? riseHTML(sound) : esc(sound)) + line + '</span>';
+    return pre + '<span class="tone" data-t="' + tone + '">' + (tone === 2 || tone === 4 ? riseHTML(sound, tone === 4) : esc(sound)) + line + '</span>';
   }).join('');
   const tail = hangul.slice(off), m = tail.match(/^[^\s]*/)[0];
   return body + esc(m) + (open ? '</span>' : '') + esc(tail.slice(m.length));
