@@ -475,7 +475,7 @@ T.topbar = ({title, sub, home = '../'}) => {
   const tg = (k, label, hint) => '<label class="toggle"><span>' + label + (hint ? '<br><span class="small muted">' + hint + '</span>' : '') + '</span><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '></label>';
   sheet.innerHTML = '<div class="panel"><div class="row"><h3 style="margin:0">보기 설정</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
     tg('cover', '답을 가리고 시작', '눌러야 중국어가 보여요. 스스로 말해 본 뒤 확인하세요.') +
-    tg('py', '병음 보기') + tg('pitch', '성조 높낮이 표시', '한글 글자 높이로 성조를 보여 줘요: 1성 높게, 2성 올라가게, 3성 낮게, 4성 내려가게, 경성은 작게.') + tg('brk', '끊어 읽기 표시', '/ 표시에서 잠깐 쉬어 읽어요.') + tg('hg', '한글 발음 보기', '한글 위의 선이 성조예요. ─1성 ／2성 ⌄3성 ＼4성') +
+    tg('py', '병음 보기') + tg('pitch', '성조 높낮이 표시', '한글 글자 크기·높이로 성조를 보여 줘요: 4성 가장 크게, 1성 크고 높게, 2성 보통, 3성 작고 낮게, 경성 가장 작게.') + tg('brk', '끊어 읽기 표시', '/ 표시에서 잠깐 쉬어 읽어요.') + tg('hg', '한글 발음 보기', '한글 위의 선이 성조예요. ─1성 ／2성 ⌄3성 ＼4성') +
     '<div class="toggle"><span>화면 테마</span><span class="seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</span></div>' +
     '</div>';
   document.body.append(sheet);

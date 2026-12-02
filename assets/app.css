@@ -393,15 +393,14 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 
 /* 성조 높낮이 표시 (보기 설정 '성조 높낮이 표시', body.pitch) — 2026-12-02 사용자 인터뷰:
    1성 높게 · 2성 오른쪽 위로 기울임 · 3성 낮게(반3성) · 4성 오른쪽 아래로 기울임 · 경성 작고 흐리게, 주황 선은 그대로 */
-body.pitch .say .hg{line-height:2.2;padding:.15em 0 .25em;word-spacing:.7em}
+body.pitch .say .hg{line-height:2.2;padding:.15em 0 .25em;word-spacing:.5em}
 body.pitch .say .hg .brk{word-spacing:0}
-body.pitch .tone{transition:none;transform-origin:50% 60%}
-body.pitch .tone[data-t="1"]{transform:translateY(-.38em)}
-body.pitch .tone[data-t="2"]{transform:translateY(-.1em) rotate(-9deg)}
-body.pitch .tone[data-t="3"]{transform:translateY(.36em)}
-body.pitch .tone[data-t="4"]{transform:translateY(-.14em) rotate(9deg)}
-body.pitch .tone[data-t="0"]{font-size:.8em;opacity:.55}
-body.pitch .tone[data-t="2"] svg{transform:rotate(9deg)}
-body.pitch .tone[data-t="4"] svg{transform:rotate(-9deg)}
+body.pitch .tone{transition:none}
+/* 2026-12-02 사용자 결정: 기울기 대신 글자 크기(소리 힘 기준, 가장 큰 4성 : 가장 작은 경성 = 1.6배) + 높낮이 */
+body.pitch .tone[data-t="4"]{font-size:1.2em;font-weight:650;transform:translateY(-.08em)}
+body.pitch .tone[data-t="1"]{font-size:1.1em;transform:translateY(-.32em)}
+body.pitch .tone[data-t="2"]{font-size:.95em}
+body.pitch .tone[data-t="3"]{font-size:.85em;transform:translateY(.36em)}
+body.pitch .tone[data-t="0"]{font-size:.75em;opacity:.55}
 body.pitch .vrow .say .hg{line-height:2}
 .hw{white-space:nowrap}

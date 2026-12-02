@@ -84,9 +84,10 @@ function sentence(items, ko){ return T.sentence(items, ko); }
 
 /* ===== 내 정보 ===== */
 const josa = (word, a, b) => { const c = (word || '').trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
-const DEFAULT_ME = {name:{hz:'孙智舒', py:'Sūn Zhìshū', hg:'쑤언 즈 슈', ko:'손지서'}, y:1991, m:6, d:7, family:['airen'], job:'work', company:'samsung', co:{hz:'', py:'', hg:'', ko:''}, dept:'jishu', school:{hz:'首尔大学', py:'Shǒu\'ěr Dàxué', hg:'서우 얼 다 쉬에', ko:'서울대학교'}};
+const DEFAULT_ME = {name:{hz:'孙智舒', py:'Sūn Zhìshū', hg:'쑤언 즐 슈', ko:'손지서'}, y:1991, m:6, d:7, family:['airen'], job:'work', company:'samsung', co:{hz:'', py:'', hg:'', ko:''}, dept:'jishu', school:{hz:'首尔大学', py:'Shǒu\'ěr Dàxué', hg:'서우 얼 다 쉬에', ko:'서울대학교'}};
 let me = Object.assign(structuredClone(DEFAULT_ME), T.load('tsc-p1-me', {}));
 /* 예전 기본값(李明·1995)이 저장돼 있으면 새 기본값으로 */
+if (me.name && me.name.hg === '쑤언 즈 슈') me.name.hg = '쑤언 즐 슈'; /* zhi → 즐 규칙에 맞춤 */
 if (me.name && me.name.hz === '李明') { me.name = structuredClone(DEFAULT_ME.name); me.y = 1991; me.m = 6; me.d = 7; }
 const saveMe = () => T.save('tsc-p1-me', me);
 
@@ -173,7 +174,7 @@ function viewMe(){
     '<label class="field"><span>한글 발음 (음절마다 띄어 쓰기)</span><input class="input" data-k="' + key + '.hg" value="' + esc(me[key].hg) + '" placeholder="' + ex[2] + '"></label></div><p class="small muted" data-warn="' + key + '"></p>';
   view.innerHTML =
     '<div class="card"><h3 style="margin-top:0">✏️ 내 답변 만들기</h3><p class="small muted" style="margin:0">입력하면 ‘학습’과 ‘실전’의 모범 답변이 바로 바뀌어요. 이 기기에만 저장돼요.</p></div>' +
-    '<div class="card"><div class="card-head"><span class="badge">문제 1</span><span class="label">이름</span></div>' + cw('name', '이름', ['','Sūn Zhìshū','쑤언 즈 슈','손지서','sun1 zhi4 shu1']) + '<div id="pv1"></div></div>' +
+    '<div class="card"><div class="card-head"><span class="badge">문제 1</span><span class="label">이름</span></div>' + cw('name', '이름', ['','Sūn Zhìshū','쑤언 즐 슈','손지서','sun1 zhi4 shu1']) + '<div id="pv1"></div></div>' +
     '<div class="card"><div class="card-head"><span class="badge">문제 2</span><span class="label">생년월일</span></div><div class="grid3">' +
       '<label class="field"><span>년</span><select class="input" data-k="y">' + range(1950, 2015).reverse().map(y => opt(y, me.y, y + '년')).join('') + '</select></label>' +
       '<label class="field"><span>월</span><select class="input" data-k="m">' + range(1, 12).map(m => opt(m, me.m, m + '월')).join('') + '</select></label>' +
