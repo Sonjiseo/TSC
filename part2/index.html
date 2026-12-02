@@ -152,20 +152,21 @@ const CATS = [
   ['app', '응용문제', () => D.app.map((r, i) => ({id: 'app:' + i, row: r}))],
   ['ap', '부록', () => D.appendix.map((x, i) => ({id: 'ap:' + i, pair: x}))],
 ];
-const quiz = Object.assign({cats: ['ex', 'ap'], timed: true, onlyTodo: false, onlyWrong: false}, T.load('tsc-p2-quiz', {}), {deck: [], pos: 0, running: false, cd: null});
-const saveQuiz = () => T.save('tsc-p2-quiz', {cats: quiz.cats, timed: quiz.timed, onlyTodo: quiz.onlyTodo, onlyWrong: quiz.onlyWrong});
+const quiz = Object.assign({cats: ['ex', 'ap'], timed: true, onlyTodo: false, onlyWrong: false, n: 10}, T.load('tsc-p2-quiz', {}), {deck: [], pos: 0, running: false, cd: null});
+const saveQuiz = () => T.save('tsc-p2-quiz', {cats: quiz.cats, timed: quiz.timed, onlyTodo: quiz.onlyTodo, onlyWrong: quiz.onlyWrong, n: quiz.n});
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startQuiz(){
   let sets = CATS.filter(c => quiz.cats.includes(c[0])).map(c => shuffle(c[2]().filter(it => (!quiz.onlyTodo || !prog.has(it.id)) && (!quiz.onlyWrong || isWrong(it.id)))));
   const deck = [];
-  while (deck.length < 10 && sets.some(s => s.length)) for (const s of shuffle(sets.filter(s => s.length))) if (deck.length < 10) deck.push(s.pop());
+  while (deck.length < quiz.n && sets.some(s => s.length)) for (const s of shuffle(sets.filter(s => s.length))) if (deck.length < quiz.n) deck.push(s.pop());
   quiz.deck = shuffle(deck); quiz.pos = 0; quiz.known = 0; quizStep();
 }
 function viewQuiz(){
-  view.innerHTML = '<div class="card"><h3 style="margin-top:0">⏱ 실전 퀴즈 10문제</h3><p class="small muted">고른 유형을 골고루 섞어 출제해요. 타이머를 켜면 실제 시험처럼 <b>준비 3초 · 답변 6초</b>가 흘러요.</p>' +
+  view.innerHTML = '<div class="card"><h3 style="margin-top:0">⏱ 실전 퀴즈 ' + quiz.n + '문제</h3><p class="small muted">고른 유형을 골고루 섞어 출제해요. 타이머를 켜면 실제 시험처럼 <b>준비 3초 · 답변 6초</b>가 흘러요.</p>' +
     '<p class="small muted" style="margin:10px 0 4px">출제 범위</p><div class="row">' + CATS.map(([k, l]) => '<label class="check"><input type="checkbox" data-cat="' + k + '"' + (quiz.cats.includes(k) ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>' +
-    '<p class="small muted" style="margin:12px 0 4px">방식</p><div class="row"><label class="check"><input type="checkbox" id="timed"' + (quiz.timed ? ' checked' : '') + '> 시험 타이머 (3초 + 6초)</label><label class="check"><input type="checkbox" id="todo"' + (quiz.onlyTodo ? ' checked' : '') + '> 아직 못 외운 것만</label><label class="check"><input type="checkbox" id="wrongq"' + (quiz.onlyWrong ? ' checked' : '') + '> ✗ 틀린 것만</label></div>' +
-    '<button class="btn primary big" type="button" id="start" style="width:100%;margin-top:14px"' + (quiz.cats.length ? '' : ' disabled') + '>10문제 시작</button></div>';
+    '<p class="small muted" style="margin:12px 0 0">문항 수</p>' + T.countHTML(quiz.n, 100, [5, 10, 20, 30]) + '<p class="small muted" style="margin:12px 0 4px">방식</p><div class="row"><label class="check"><input type="checkbox" id="timed"' + (quiz.timed ? ' checked' : '') + '> 시험 타이머 (3초 + 6초)</label><label class="check"><input type="checkbox" id="todo"' + (quiz.onlyTodo ? ' checked' : '') + '> 아직 못 외운 것만</label><label class="check"><input type="checkbox" id="wrongq"' + (quiz.onlyWrong ? ' checked' : '') + '> ✗ 틀린 것만</label></div>' +
+    '<button class="btn primary big" type="button" id="start" style="width:100%;margin-top:14px"' + (quiz.cats.length ? '' : ' disabled') + '>' + quiz.n + '문제 시작</button></div>';
+  T.onCount = n => { quiz.n = n; saveQuiz(); viewQuiz(); };
   view.onchange = e => {
     if (e.target.dataset.cat) quiz.cats = CATS.map(c => c[0]).filter(k => $('[data-cat="' + k + '"]').checked);
     if (e.target.id === 'timed') quiz.timed = e.target.checked;
@@ -179,7 +180,7 @@ async function quizStep(){
   const it = quiz.deck[quiz.pos];
   if (!it) {
     quiz.running = false;
-    view.innerHTML = '<div class="card center"><h3>' + (quiz.deck.length ? '10문제 끝! 👏' : '출제할 문제가 없어요') + '</h3>' + (quiz.deck.length ? '<p class="muted">‘알아요’ ' + quiz.known + ' / ' + quiz.deck.length + '</p>' : '<p class="muted">범위를 넓히거나 ‘아직 못 외운 것만’을 꺼 주세요.</p>') +
+    view.innerHTML = '<div class="card center"><h3>' + (quiz.deck.length ? quiz.deck.length + '문제 끝! 👏' : '출제할 문제가 없어요') + '</h3>' + (quiz.deck.length ? '<p class="muted">‘알아요’ ' + quiz.known + ' / ' + quiz.deck.length + '</p>' : '<p class="muted">범위를 넓히거나 ‘아직 못 외운 것만’을 꺼 주세요.</p>') +
       '<div class="row" style="justify-content:center">' + (quiz.deck.length ? '<button class="btn" type="button" id="same">같은 문제 다시</button>' : '') + '<button class="btn primary" type="button" id="new">새 10문제</button><button class="btn ghost" type="button" id="setup">범위 바꾸기</button></div></div>';
     $('#same') && ($('#same').onclick = () => { quiz.pos = 0; quiz.known = 0; quizStep(); });
     $('#new').onclick = startQuiz; $('#setup').onclick = viewQuiz;

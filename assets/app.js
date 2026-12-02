@@ -364,6 +364,12 @@ const syncPause = () => T.$$('.timer').forEach(b => { const on = !!(T.curCd && T
 const togglePause = () => { if (!T.curCd) return; if (T.curCd.isPaused()) T.curCd.resume(); else T.curCd.pause(); };
 document.addEventListener('click', e => { if (e.target.closest('.timer')) togglePause(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.timer')) { e.preventDefault(); togglePause(); } });
+/* 실전 문항 수 고르기: − N + 와 빠른 선택 칩. 누르면 T.onCount(n) 호출(페이지가 정함) */
+T.countHTML = (n, max, quick = [5, 10, 15, 20]) => { n = Math.max(1, Math.min(n, max || 1));
+  return '<div class="cnt"><div class="cnt-step"><button class="btn soft" type="button" data-cnt="' + (n - 1) + '"' + (n <= 1 ? ' disabled' : '') + ' aria-label="한 문항 빼기">−</button><b>' + n + '</b><span>문항</span><button class="btn soft" type="button" data-cnt="' + (n + 1) + '"' + (n >= max ? ' disabled' : '') + ' aria-label="한 문항 더하기">+</button></div>' +
+    '<div class="chips">' + quick.filter(q => q < max).concat([max]).map(q => '<button class="chip" type="button" data-cnt="' + q + '" aria-pressed="' + (q === n) + '">' + (q === max ? '전체 ' + q : q) + '</button>').join('') + '</div></div>'; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-cnt]'); if (!b || b.disabled || !T.onCount) return; T.onCount(+b.dataset.cnt); });
+
 /* ⏭ 다음 문제: 타이머를 기다리지 않고 이 문제의 남은 시간(질문 읽기·준비·답변)을 모두 건너뛴다.
    페이지는 문제를 그릴 때 T.skipNow = false로 되돌린다 */
 T.skipBtn = (label = '⏭ 다음 문제') => '<button class="btn soft" type="button" data-skip>' + esc(label) + '</button>';
