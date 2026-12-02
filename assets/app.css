@@ -390,3 +390,16 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .tip2.brand{border-left-color:var(--brand);background:var(--brand-soft)}
 .tip2.brand .tip2-h{color:var(--brand-text)}
 .tip2.brand li::before{background:var(--brand)}
+
+/* 성조 높낮이 표시 (보기 설정 '성조 높낮이 표시', body.pitch) — 2026-12-02 사용자 인터뷰:
+   1성 높게 · 2성 오른쪽 위로 기울임 · 3성 낮게(반3성) · 4성 오른쪽 아래로 기울임 · 경성 작고 흐리게, 주황 선은 그대로 */
+body.pitch .say .hg{line-height:2.2;padding:.15em 0 .25em}
+body.pitch .tone{transition:none;transform-origin:50% 60%}
+body.pitch .tone[data-t="1"]{transform:translateY(-.38em)}
+body.pitch .tone[data-t="2"]{transform:translateY(-.1em) rotate(-14deg)}
+body.pitch .tone[data-t="3"]{transform:translateY(.36em)}
+body.pitch .tone[data-t="4"]{transform:translateY(-.14em) rotate(14deg)}
+body.pitch .tone[data-t="0"]{font-size:.8em;opacity:.55}
+body.pitch .tone[data-t="2"] svg{transform:rotate(14deg)}
+body.pitch .tone[data-t="4"] svg{transform:rotate(-14deg)}
+body.pitch .vrow .say .hg{line-height:2}
