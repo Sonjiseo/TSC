@@ -411,6 +411,9 @@ body.pitch .tone:is([data-t="2"],[data-t="4"]) .rise-o{display:none}
 body.pitch .tone:is([data-t="2"],[data-t="4"]) .rise{display:inline}
 body.pitch .tone[data-t="2"]{font-size:1em}
 body.pitch .tone:is([data-t="2"],[data-t="4"]) .rz{font-size:calc(.72em + .45em * var(--k));vertical-align:baseline}
-body.pitch .tone:is([data-t="2"],[data-t="4"]) .rz.last{font-weight:650}
+body.pitch .tone[data-t="2"] .rz.last{font-weight:400}
 body.pitch .tone[data-t="4"] .rz{font-size:calc(.6em + .4em * var(--k));font-weight:400}
 body.pitch .tone[data-t="4"] .rz.last{font-weight:650}
+
+/* 기준선(2026-12-02 사용자 결정): 한글 발음 줄마다 아주 연한 가로선 — 높낮이를 비교하는 기준 */
+body.pitch .say .hg{line-height:2.2em;background-image:linear-gradient(to bottom,transparent calc(var(--bl,1.42em) - 1px),var(--baseline,color-mix(in srgb,var(--muted) 20%,transparent)) calc(var(--bl,1.42em) - 1px),var(--baseline,color-mix(in srgb,var(--muted) 20%,transparent)) var(--bl,1.42em),transparent var(--bl,1.42em));background-size:100% 2.2em;background-repeat:repeat-y;background-origin:content-box}
