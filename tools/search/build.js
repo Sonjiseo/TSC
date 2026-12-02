@@ -20,7 +20,7 @@ const PAGES = {
     Object.values(W).forEach(w => o.push(['w', w[1], w[4], '3부분 단어']));
     const uname = {}; UNITS.forEach(u => (u.items || []).forEach(it => uname[it.id] = u.name));
     ALL.forEach(x => { const src = '3부분 · ' + (uname[x.id] || '') + ' · ' + x.title;
-      [x.q, ...x.a, ...(x.alt || []).map(a => a.s)].forEach(s => s && o.push(['s', s.py, s.ko, src])); });
+      [x.q, ...x.a, ...(x.alt || []).map(a => a.s)].forEach(s => s && o.push(['s', s.py, s.ko, src])); (x.my || []).forEach(a => o.push(['s', a.s.py, a.s.ko, src + ' · 내 답변'])); });
     PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '3부분 패턴']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '3부분 패턴 · ' + pt.t])); });
     return o; })()`,
   vocab: `(() => { const o = [];

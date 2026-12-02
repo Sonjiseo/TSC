@@ -130,7 +130,7 @@ const koS = s => T.koHTML(s);
 /* 추가 단원 단어(more.js, tools/part3/build.py로 생성) */
 Object.assign(W, window.P3MORE.W);
 const fromSpec = it => { const mk = ([ko, keys]) => S(ko, ...keys);
-  return Object.assign({id: it.id, title: it.title, q: mk(it.q), a: it.a.map(mk), note: it.note}, it.alt ? {alt: it.alt.map(a => ({s: mk(a.s), why: a.why}))} : {}); };
+  return Object.assign({id: it.id, title: it.title, q: mk(it.q), a: it.a.map(mk), note: it.note}, it.alt ? {alt: it.alt.map(a => ({s: mk(a.s), why: a.why}))} : {}, it.my ? {my: it.my.map(a => ({s: mk(a.s), why: a.why}))} : {}); };
 const MORE = Object.fromEntries(window.P3MORE.units.map(u => [u.id, u]));
 
 /* ===== 문항 (교재 23쪽) ===== */
@@ -308,6 +308,7 @@ function viewLearn(){
     h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' · ')[0].split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p3', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
       x.a.map((a, k) => sayBlock(a, x.a.length > 1 ? (k ? '답변 ② 이어서' : '답변 ① 반응') : '모범 답변')).join('') +
+      (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map(a => '<p class="ko" style="margin:6px 0 0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +
       '<div class="tip"><b>TIP</b><span>' + esc(x.note) + '</span></div>' +
       (x.alt ? '<details class="more"><summary>더 자연스러운 표현 (추천)</summary><p class="small muted" style="margin:6px 0 0">교재 문장이 기본이에요. 아래는 회화에서 더 자연스럽게 쓰는 말이에요.</p>' + x.alt.map(a => '<div style="margin-top:10px"><p class="ko" style="margin:0">' + koS(a.s) + '</p><div class="reveal open" style="margin-top:4px">' + sayMulti(a.s) + '</div><p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p></div>').join('') + '</details>' : '') +
       (() => { const ks = [...new Set([x.q, ...x.a].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
@@ -410,7 +411,7 @@ T.onMark = () => {
   if (tab === 'learn') { const el = $('#statcard'); if (el) { const d = prog.count(ITEMS.map(x => x.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / ITEMS.length * 100) + '%'; } }
   if (tab === 'words' && wmode === 'list') viewWords();
 };
-T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a, ...(x.alt || []).map(a => a.s)]), ...Object.values(NEW), ...Object.values(NX)];
+T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a, ...(x.alt || []).map(a => a.s), ...(x.my || []).map(a => a.s)]), ...Object.values(NEW), ...Object.values(NX)];
 summary();
 go(tab);
 </script>
