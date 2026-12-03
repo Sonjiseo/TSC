@@ -203,6 +203,38 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-w], [data-tw]')) { e.preventDefault(); e.target.click(); }
   if (e.key === 'Escape') closeTip();
 });
+/* 바꿔 쓸 수 있는 말 (말풍선 아래, 2026-12-03): scale = 약한 → 강한 순서, 아니면 느낌이 다른 말 목록.
+   keys: 이 묶음을 보여 줄 단어(병음), ko: 그 단어 뜻에 이 말이 있을 때만 */
+const SCALES = [
+  {t: '정도 · 약한 → 강한 (대략)', scale: true, keys: ['yǒudiǎnr', 'bǐjiào', 'hěn', 'zhēn', 'tèbié', 'fēicháng', 'tài', 'jí'], ko: /조금|비교적|매우|정말|특히|아주|너무|극히/,
+    w: [['yǒudiǎnr', '조금 (마음에 안 들 때)'], ['bǐjiào', '비교적'], ['hěn', '매우 (가장 기본)'], ['zhēn', '정말 (감탄)'], ['tèbié', '특히, 아주'], ['fēicháng', '대단히, 아주'], ['tài … le', '너무 ~하다'], ['… jí le', '극히, 엄청']],
+    note: 'hěn은 습관처럼 붙여서 뜻이 약해요. yǒudiǎnr은 불만, tài … le는 지나침·감탄에 써요.'},
+  {t: '얼마나 자주 · 가끔 → 늘', scale: true, keys: ['yǒushíhou', 'chángcháng', 'cháng', 'jīngcháng', 'zǒngshì'], ko: /가끔|자주|늘/,
+    w: [['yǒushíhou', '가끔'], ['chángcháng', '자주'], ['jīngcháng', '자주 (말·글 모두)'], ['zǒngshì', '늘, 언제나']]},
+  {t: '좋다 · 약한 → 강한', scale: true, keys: ['búcuò', 'hǎo', 'bàng'], ko: /좋다|괜찮다|훌륭/,
+    w: [['hái kěyǐ', '그럭저럭 괜찮다'], ['búcuò', '괜찮다, 좋다'], ['hǎo', '좋다'], ['bàng', '훌륭하다, 최고다']]},
+  {t: '하지만 · 느낌 차이', keys: ['dànshì', 'kěshì', 'búguò', 'què'], ko: /그러나|하지만|그런데|오히려/,
+    w: [['dànshì', '그러나 (기본)'], ['kěshì', '하지만 (말할 때 많이)'], ['búguò', '그런데 (부드럽게)'], ['què', '오히려 (주어 뒤에)']]},
+  {t: '하고 싶다 · 약한 → 강한', scale: true, keys: ['xiǎng', 'yào', 'dǎsuan'], ko: /싶다|하려고|원하다|계획/,
+    w: [['xiǎng', '~하고 싶다 (바람)'], ['dǎsuan', '~할 계획이다'], ['yào', '~하려고 하다 (뜻이 강함)']]},
+  {t: '해야 한다 · 약한 → 강한', scale: true, keys: ['yīnggāi', 'děi', 'yào'], ko: /해야/,
+    w: [['yīnggāi', '~하는 게 맞다, 마땅히'], ['děi', '~해야 해 (말할 때)'], ['yào', '~해야 한다']]},
+  {t: '할 수 있다 · 뜻이 달라요', keys: ['huì', 'néng', 'kěyǐ'], ko: /할 수|할 줄|해도/,
+    w: [['huì', '배워서 할 줄 안다'], ['néng', '능력·조건이 돼서 할 수 있다'], ['kěyǐ', '해도 된다 (허락)']],
+    note: '바꿔 쓰면 뜻이 달라질 수 있어요. 예: Wǒ huì yóuyǒng (수영할 줄 알아요).'},
+  {t: '아마 · 느낌 차이', keys: ['kěnéng', 'dàgài', 'kǒngpà'], ko: /아마/,
+    w: [['kěnéng', '아마 (그럴 수도)'], ['dàgài', '아마, 대략'], ['kǒngpà', '아마 ~일 것 같다 (걱정)']]},
+  {t: '또는 · 쓰는 곳이 달라요', keys: ['huòzhě', 'háishi'], ko: /또는|아니면|혹은/,
+    w: [['huòzhě', '또는 (말하는 문장)'], ['háishi', '아니면 (묻는 문장)']], note: '질문에는 háishi, 보통 문장에는 huòzhě를 써요.'},
+  {t: '곧 · 느낌 차이', keys: ['mǎshàng', 'kuàiyào', 'kuài', 'zhèngyào'], ko: /곧|막/,
+    w: [['mǎshàng', '곧, 바로 (지금 당장)'], ['kuài(yào) … le', '곧 ~하게 된다'], ['zhèngyào', '막 ~하려 하다']]},
+];
+const sk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’…·.,?!-]/g, '');
+T.scaleOf = info => SCALES.find(g => g.keys.some(k => sk(k) === sk(info.py)) && (!g.ko || g.ko.test(info.ko || '')));
+const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바꿔 쓸 수 있는 말 · ' + esc(g.t) + '</div><div class="tw-sl">' +
+  g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || (base === 'kuài' && me.startsWith('kuài'));
+    return '<span class="tw-si' + (cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>'; }).join(g.scale ? '<span class="tw-sa">›</span>' : '') +
+  '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>';
 /* 문장 속 단어 → 뜻 말풍선 */
 let tip = null, tipFor = null;
 const closeTip = () => { if (tip) tip.remove(); tip = null; if (tipFor) tipFor.classList.remove('on'); tipFor = null; };
@@ -223,6 +255,8 @@ document.addEventListener('click', e => {
   const pairs = r && (r.syn || r.ant || r.rel);
   tip.innerHTML = '<div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
     (r && r.note ? '<div class="small muted" style="margin-top:4px">💡 ' + esc(r.note) + '</div>' : '') +
+    (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">📐 패턴 ' + esc(x) + '</div>').join('') : '') +
+    (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
     '<button type="button" class="tw-more" data-more>' + (pairs ? '예문 · 비슷한 말 · 반대말' : '예문 보기') + ' ›</button>';
   document.body.append(tip);
   const b = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;

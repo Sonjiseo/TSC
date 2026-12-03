@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -22,8 +22,9 @@ T.applySettings = () => {
     document.body.classList.toggle('hide-hz', !settings.hz);
     document.body.classList.toggle('hide-brk', !settings.brk);
     document.body.classList.toggle('pitch', settings.pitch !== false);
-    ['V', 'A', 'N', 'F'].forEach(x => document.body.classList.toggle('pos' + x, !!settings['pos' + x]));
-    document.body.classList.toggle('posc', ['V', 'A', 'N', 'F'].some(x => settings['pos' + x]));
+    ['V', 'A', 'N', 'F', 'E'].forEach(x => document.body.classList.toggle('pos' + x, !!settings['pos' + x]));
+    document.body.classList.toggle('posc', ['V', 'A', 'N', 'F', 'E'].some(x => settings['pos' + x]));
+    document.body.classList.toggle('patu', settings.pat !== false);
   }
 };
 T.setSetting = (k, v) => { settings[k] = v; T.save('tsc-settings', settings); T.applySettings(); document.dispatchEvent(new CustomEvent('tsc:settings')); };
@@ -196,6 +197,67 @@ T.posOf = info => { if (!info || !info.ko) return 'o'; const t = T.POS[info.py +
   const k = info.ko.trim(); if (k.startsWith('~')) return 'f'; const c = k.replace(/^\([^)]*\)\s*/, ''); if (!c) return 'f';
   return /다$/.test(c.split(',')[0].split('/')[0].trim().replace(/\s*\([^)]*\)$/, '')) ? 'v' : 'n'; };
 const twSpan = (text, info) => '<span class="tw p-' + T.posOf(info) + '" role="button" tabindex="0" data-tw="' + esc(JSON.stringify(info)) + '">' + text + '</span>';
+/* ---------- 통째 표현·패턴 찾기 (2026-12-03): 화면에 그려진 병음 줄(.say .py)을 훑어 표시 ----------
+   통째 표현: 단어 2~4개를 붙인 병음(성조 그대로)이 목록에 있으면 p-e (2 = 쉼표·마침표로 끊긴 한 덩어리일 때만)
+   패턴: 한 문장(. ? ! 까지) 안에 틀의 단어가 순서대로 모두 있으면 .pat + data-pat(이름 = 뜻) */
+const nkey = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’,.?!…·-]/g, '');
+T.EXPR = {'méiwèntí': 1, 'bùhǎoyìsi': 1, 'hǎojiǔbújiàn': 1, 'kěbúshìma': 1, 'biétíle': 1, 'shēngrìkuàilè': 1, 'bújiànbúsàn': 1, 'méihuàshuō': 1, 'méiguānxi': 1,
+  'búkèqi': 1, 'zěnmebàn': 1, 'yìjǔliǎngdé': 1, 'duìbuqǐ': 1, 'xièxie': 1, 'qǐngwèn': 1, 'jiāyóu': 1, 'zàijiàn': 1, 'hǎode': 2, 'shìde': 2, 'duìle': 2, 'búshì': 2, 'zěnmeyàng': 2};
+const K = (...a) => ({k: a}), KO = (re, ...a) => ({k: a, ko: re}), ADJ = (...a) => ({k: a, adj: true});
+T.PATS = [
+  ['yǐjīng … le', '이미 ~했다', K('yǐjīng'), K('le')],
+  ['hái méi … ne', '아직 ~ 안 했다', K('hái'), ADJ('méi'), K('ne')],
+  ['shì … de', '(이미 한 일의 때·곳·방법) 강조', K('shì'), KO(/강조/, 'de')],
+  ['tài … le', '너무 ~하다', K('tài'), K('le')],
+  ['bié … le', '~하지 마', K('bié'), K('le')],
+  ['yīnwèi … suǒyǐ', '~때문에 그래서', K('yīnwèi'), K('suǒyǐ')],
+  ['suīrán … dànshì', '비록 ~지만', K('suīrán'), K('dànshì', 'kěshì', 'búguò', 'què', 'háishi')],
+  ['rúguǒ … jiù', '만약 ~하면 (곧)', K('rúguǒ'), K('jiù')],
+  ['rúguǒ … de huà', '만약 ~라면', K('rúguǒ'), K('dehuà')],
+  ['xiān … ránhòu', '먼저 ~하고 그다음에', K('xiān'), K('ránhòu', 'zài')],
+  ['yìbiān … yìbiān', '~하면서 ~하다', K('yìbiān'), K('yìbiān')],
+  ['yòu … yòu', '~하기도 하고 ~하기도 하다', K('yòu'), K('yòu')],
+  ['búdàn … érqiě', '~뿐만 아니라 게다가', K('búdàn', 'bùjǐn'), K('érqiě', 'hái', 'yě')],
+  ['gēn … yíyàng', '~와 같다', K('gēn', 'hé'), K('yíyàng')],
+  ['zhèngzài … ne', '지금 ~하는 중', K('zhèngzài', 'zhèng', 'zài'), K('ne')],
+  ['kuài(yào) … le', '곧 ~하게 된다', KO(/곧/, 'kuài', 'kuàiyào', 'yào', 'jiùyào'), K('le')],
+  ['yī … jiù', '~하자마자, ~하기만 하면', KO(/하기만|하자마자/, 'yī', 'yí', 'yì'), K('jiù')],
+  ['cóng … dào', '~부터 ~까지', K('cóng'), K('dào')],
+  ['zhǐyào … jiù', '~하기만 하면', K('zhǐyào'), K('jiù')],
+  ['zhǐyǒu … cái', '~해야만 비로소', K('zhǐyǒu'), K('cái')],
+  ['búguǎn … dōu', '~든지 다', K('búguǎn', 'bùguǎn', 'wúlùn'), K('dōu', 'yě')],
+  ['chúle … yǐwài', '~ 말고(외에)', K('chúle'), K('yǐwài', 'zhīwài')],
+  ['duì … lái shuō', '~에게 있어서', K('duì'), K('lái', 'láishuō'), K('shuō')],
+  ['… de shíhou', '~할 때', K('de'), ADJ('shíhou')],
+].map(([n, m, ...parts]) => ({n, m, parts}));
+const markLine = py => {
+  py.dataset.mk = 1;
+  const tok = [...py.querySelectorAll('.tw')].map(el => { let i = {}; try { i = JSON.parse(el.dataset.tw); } catch {}
+    const nx = el.nextSibling, tx = nx && nx.nodeType === 3 ? nx.textContent : '';
+    return {el, k: nkey(i.py), ko: i.ko || '', end: /^[,.?!，。？！]/.test(tx), stop: /^[.?!。？！]/.test(tx)}; });
+  for (let i = 0; i < tok.length; i++) for (let n = Math.min(4, tok.length - i); n >= 2; n--) {
+    const g = tok.slice(i, i + n); if (g.slice(0, -1).some(t => t.end)) continue;
+    const e = T.EXPR[g.map(t => t.k).join('')]; if (!e) continue;
+    if (e === 2 && !((i === 0 || tok[i - 1].end) && g[n - 1].end)) continue;
+    g.forEach(t => { t.el.className = t.el.className.replace(/\bp-\w\b/, 'p-e'); }); i += n - 1; break;
+  }
+  let seg = []; const segs = [seg]; tok.forEach(t => { seg.push(t); if (t.stop) segs.push(seg = []); });
+  segs.forEach(sg => T.PATS.forEach(p => {
+    let from = 0; const hit = [];
+    for (const part of p.parts) {
+      let j = -1;
+      for (let x = from; x < sg.length; x++) if (part.k.some(k => nkey(k) === sg[x].k) && (!part.ko || part.ko.test(sg[x].ko))) { j = x; break; }
+      if (j < 0 || (part.adj && hit.length && j !== from)) return;
+      hit.push(sg[j]); from = j + 1;
+    }
+    hit.forEach(t => { t.el.classList.add('pat'); const v = p.n + ' = ' + p.m, o = t.el.dataset.pat; if (!o || !o.split('|').includes(v)) t.el.dataset.pat = o ? o + '|' + v : v; });
+  }));
+};
+T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(markLine);
+let mkTimer = 0;
+const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; T.markChunks(); }); });
+const mkStart = () => { T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
+if (document.body) mkStart(); else document.addEventListener('DOMContentLoaded', mkStart);
 /* 단어 사전 (2부분처럼 문자열 문장용): 정규화한 병음 → [정보, ...] */
 T.LEX = {};
 const lexKey = s => (s || '').replace(/\s*\([^)]*\)/g, '').replace(/[’]/g, "'").replace(/[,.?!:;]/g, '').trim().toLowerCase();
@@ -555,14 +617,15 @@ T.topbar = ({title, sub, home = '../'}) => {
   sheet.className = 'sheet set-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', '보기 설정');
   const tg = (k, label, hint) => '<label class="toggle"><span>' + label + (hint ? '<br><span class="small muted">' + hint + '</span>' : '') + '</span><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '></label>';
   const sec = t => '<div class="set-h">' + t + '</div>';
-  const pos = [['posV', 'v', '동사', 'qù · chī'], ['posA', 'a', '형용사', 'hǎo · máng'], ['posN', 'n', '명사', 'gōngsī · shū'], ['posF', 'f', '기능어', 'le · de · hěn']];
+  const pos = [['posV', 'v', '동사', 'qù · chī'], ['posA', 'a', '형용사', 'hǎo · máng'], ['posN', 'n', '명사', 'gōngsī · shū'], ['posF', 'f', '기능어', 'le · de · hěn'], ['posE', 'e', '통째 표현 (인사·맞장구)', 'méi wèntí · bù hǎoyìsi']];
   sheet.innerHTML = '<div class="panel"><div class="set-top"><h3>보기 설정</h3><button class="btn ghost" type="button" data-close>닫기</button></div>' +
     sec('공부 방식') + tg('cover', '답을 가리고 시작', '먼저 말해 본 뒤 눌러서 확인해요.') +
     sec('보이는 글자') + tg('py', '병음 보기') + tg('hg', '한글 발음 보기', '위의 선이 성조: ─1성 ／2성 ⌄3성 ＼4성') +
     tg('pitch', '성조 높낮이 표시', '한글 크기·높이로 성조 표시 (4성 크게·3성 작게)') + tg('brk', '끊어 읽기 표시', '/ 에서 잠깐 쉬어 읽어요.') +
     sec('병음 단어 색 <span class="muted">종류마다 켜고 끄기</span>') +
     '<div class="pos-grid">' + pos.map(([k, c, l, ex]) => '<label class="pos-chip p-' + c + '"><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '><span><b>' + l + '</b><small>' + ex + '</small></span></label>').join('') + '</div>' +
-    '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말·인사말은 색이 없어요.</p>' +
+    '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말은 색이 없어요.</p>' +
+    tg('pat', '패턴 밑줄', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 보라 밑줄. 누르면 뜻이 나와요.') +
     sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
   document.body.append(sheet);

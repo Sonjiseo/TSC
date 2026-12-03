@@ -1,6 +1,6 @@
 /* TSC 학습 페이지 — 공통 디자인 */
 :root{
-  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#636a77;--pos-v:#1f5fd1;--pos-a:#0c7a63;--pos-n:#8a5a00;--pos-f:#5f6672;--line:#e6e8ec;--line-strong:#c4c9d2;--bad:#c92a2a;--bad-soft:#fff0f0;--hl:#6741d9;--hl-soft:#f1edff;
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#636a77;--pos-v:#1f5fd1;--pos-a:#0c7a63;--pos-n:#8a5a00;--pos-f:#5f6672;--pos-e:#b02a6b;--line:#e6e8ec;--line-strong:#c4c9d2;--bad:#c92a2a;--bad-soft:#fff0f0;--hl:#6741d9;--hl-soft:#f1edff;
   --brand:#3b5bdb;--brand-ink:#ffffff;--brand-soft:#edf1ff;--brand-text:#2f4ac0;
   --accent:#e8590c;--accent-text:#b8460c;--accent-soft:#fff4ec;--good:#237a35;--good-soft:#ebf8ee;--warn:#c2410c;
   --tone:#e8590c;--shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.04);
@@ -8,12 +8,12 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
+  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--pos-e:#f49ac1;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
   --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
+  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--pos-e:#f49ac1;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
   --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}
@@ -495,3 +495,19 @@ body.posF .tw.p-f:not(.gkey){color:var(--pos-f);font-weight:600}
 .set-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 .set-seg{display:flex;width:100%;margin-top:8px}
 .set-seg button{flex:1;min-height:40px}
+
+/* 통째 표현(인사·맞장구) 색 · 패턴 밑줄 (2026-12-03) */
+body.posE .tw.p-e:not(.gkey){color:var(--pos-e);font-weight:700}
+.pos-chip.p-e b,.pos-chip.p-e small{color:var(--pos-e)}.pos-chip.p-e:has(input:checked){border-color:var(--pos-e)}
+.pos-grid .pos-chip:nth-child(5){grid-column:1 / -1}
+body.patu .say .tw.pat:not(.gkey){text-decoration:underline solid var(--hl);text-decoration-thickness:2.5px;text-underline-offset:5px}
+.tw-pat{margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--hl-soft);color:var(--hl);font-size:13px;font-weight:650;line-height:1.4}
+.tw-sc{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.tw-sh{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.tw-sl{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tw-si{display:inline-flex;flex-direction:column;padding:3px 7px;border-radius:8px;background:var(--surface-2);line-height:1.2}
+.tw-si b{font-size:13.5px;color:var(--brand-text)}
+.tw-si small{font-size:12px;color:var(--muted)}
+.tw-si.cur{background:var(--brand-soft);outline:1.5px solid var(--brand)}
+.tw-sa{color:var(--muted);font-size:12px}
+.tw-sn{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}

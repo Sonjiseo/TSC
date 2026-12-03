@@ -1,5 +1,5 @@
 # 병음 단어 종류(품사) 색칠용 표 만들기 → assets/pos.js
-# 종류: v 동사 · a 형용사 · n 명사 · f 기능어(조사·부사·접속사·전치사·조동사 등) · o 색 없음(대명사·숫자·양사·인사말 같은 통째 표현)
+# 종류: v 동사 · a 형용사 · n 명사 · f 기능어(조사·부사·접속사·전치사·조동사 등) · e 통째 표현(인사·맞장구) · o 색 없음(대명사·숫자·양사)
 # 실행: node tools/pos/dump.js  →  python3 tools/pos/build.py
 # 화면(app.js)은 뜻 글자로 먼저 짐작하고(guess: '~'로 시작 → f, 첫 뜻이 '다'로 끝남 → v, 나머지 → n),
 # 짐작과 다른 단어만 이 표(TSC.POS)에 넣는다. 새 단어가 생기면 dump → build를 다시 돌린다.
@@ -16,7 +16,9 @@ def guess(ko):
     return 'v' if first.endswith('다') else 'n'
 
 S = lambda s: set(x.strip() for x in s.split(';') if x.strip())
-# 통째 표현·인사말 (색 없음)
+# 통째 표현: 인사·맞장구 (e, 사용자 결정 2026-12-03)
+EXPR = S('bù hǎoyìsi; duìbuqǐ; xièxie; hǎo de; shì de; jiāyóu; qǐngwèn; duì le; bié tí le; kě bú shì ma; hǎo jiǔ bú jiàn; shēngrì kuàilè; bú jiàn bú sàn; méi huà shuō; méi wèntí; zěnme bàn; méi guānxi; bú kèqi; zàijiàn; zěnmeyàng; bú shì; yì jǔ liǎng dé')
+# 그 밖의 덩어리 (색 없음)
 PHRASE = S('bù hǎoyìsi; duìbuqǐ; xièxie; hǎo de; shì de; jiāyóu; hāhā; qǐngwèn; duì le; bié tí le; kě bú shì ma; hǎo jiǔ bú jiàn; shēngrì kuàilè; bú jiàn bú sàn; bú shì; nán bu nán; yígòng duōshao qián; duōshao qián; zěnme bàn; méi huà shuō; méi wèntí; yì jǔ liǎng dé; zài jiā; yǒu yì tiān; zěnmeyàng')
 # 대명사·의문사·지시어·수량 (색 없음)
 PRON = S('nà; wǒ; wǒmen; nǐ; nǐmen; tā; tāmen; nín; zánmen; dàjiā; zìjǐ; biérén; shéi; shénme; nǎ; nǎge; nǎr; nàge; nàli; nàlǐ; nàr; nàxiē; zhè; zhège; zhèlǐ; zhèr; zhèxiē; zhème; zhèyàng; shénmeyàng; zěnme; duōshao; jǐ; wèi shénme; shénme shíhou; duō cháng shíjiān; duō gāo; duō zhòng; nǎ nián; nǎ zhǒng; qítā; měi; diǎnr; yìdiǎnr; yìxiē; zhège yuè; zhè cì')
@@ -49,6 +51,7 @@ def has(ko, w):
 
 def classify(py, ko):
     g = guess(ko)
+    if py in EXPR: return 'e'
     if py in PHRASE: return 'o'
     if py in ADJ and (ADJ[py] is None or has(ko, ADJ[py])) and not ko.startswith('(동사'): return 'a'
     if py in VERB and (py not in VERB_EXC or VERB_EXC[py] in ko): return 'v'
