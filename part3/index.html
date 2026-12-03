@@ -96,7 +96,10 @@ const ctxKo = (keys, i, w) => {
     if (before[0] === 'sǐ') return '(sǐ le) ~해 죽겠다';
     if (before[0] === 'dāngrán') return '(말투를 강하게) 물론이지';
     if (before.some(b => /^bié\b/.test(b))) return '(bié … le) 그만 ~해';
-    if (before.includes('bù') || before.includes('bú')) return '(변화) 이제 ~하게 되다';
+    if (before[0] === 'zěnme') return '(zěnme le) 왜 그래? 무슨 일이야?';
+    if (before[0] === 'dào' && before.includes('jiù')) return '(jiù … le) 금방 ~하게 되다';
+    if (before.includes('duō cháng shíjiān') || before[0] === 'lìshǐ') return '(지금까지) ~이 되다';
+    if (before.some(b => /(^|\s)(bù|bú)$/.test(b))) return '(변화) 이제 ~하게 되다';
   }
   if (me === 'kěyǐ') { const rest = keys.slice(i + 1); const q = rest.findIndex(k => /^[。？！]$/.test(k));
     return rest.slice(0, q < 0 ? undefined : q).some((k, j) => py(i + 1 + j) === 'ma') ? '~해도 된다 (허락)' : '~할 수 있다'; }
@@ -286,6 +289,53 @@ const PATTERNS = [
   {t:'먼저 ~하고 그다음에', f:'xiān A, ránhòu B', d:'두 가지 일을 순서대로 말할 때. 계획 질문에 답이 길어져요. (HSK 3급 문법)', ex:[NX.xian1, NX.xian2], tag:'추가'},
 ];
 
+/* ===== 문장별 📘 문법 버튼 (2026-12-03): 패턴(형광펜) → 3부분 교재 패턴 → 단어 팁 2개, 문법 페이지 바로 가기 ===== */
+const PG = {'부탁하기': 'u:3', '제안하기': 'u:2', '한번 ~해 보다': 'x:10', '좀 ~하다': 'x:10', '~하는 중': 'b13:0', '~을 …에 놓다': 'c13:0', '~했어?': 'c03:2',
+  '다 ~하고 나서': 'c08:3', '~할 계획이야': 'c05:5', '왜냐하면': 'cj:yinwei', '~하면서 ~하다': 'c02:0', '~뿐만 아니라 ~도': 'c02:7', 'A하고 B하다 (두 가지 장점)': 'c02:1',
+  'A야, 아니면 B야?': 'cj:haishi', '언제(어디서) ~했어? — 지난 일': 'b14:1', '~해 보이다': 'c09:3', '~하지 마': 'c03:9', '가깝다 — 걸어서 ~이면 도착': 'b10:1', '~하기만 하면 바로': 'c02:14',
+  '벌써 ~했어 / 아직 안 했어': 'c03:7', '~해 본 적 있다': 'b12:0', '만약 ~하면': 'c02:8', '먼저 ~하고 그다음에': 'c02:13'};
+const GPRI = ['bǐ', 'guo', 'yǒudiǎnr', 'yìdiǎnr', 'jiù', 'méi', 'bù', 'bú', 'èr', 'liǎng', 'jǐ', 'yě', 'zài', 'yǒu', 'ma', 'le', 'hěn', 'de'];
+const GS = [];
+const gslot = s => { GS.push(s); return '<div class="gram-slot" data-gs="' + (GS.length - 1) + '"></div>'; };
+const glink = id => id ? ' <a class="gram-a" href="../grammar/#' + encodeURIComponent(id) + '">문법 페이지에서 보기 ›</a>' : '';
+const pkeys = n => n.split(/\s*…\s*/).map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean);
+/* 팁이 그 문장 쓰임과 안 맞는 경우는 뺀다: 통째 표현 속 단어(méi wèntí) · 동사 바로 뒤 zài(fàng zài = 결과) ·
+   yǒu는 장소·명사 뒤(곳 + yǒu)일 때만 · hěn yǒu … 은 빼기 · jiù는 시간 뒤(10분이면 바로)일 때만 */
+const skipTip = (toks, j) => { const t = toks[j], prev = toks[j - 1], next = toks[j + 1], py = t.i.py, pc = c => prev && prev.el.classList.contains(c);
+  if (t.el.classList.contains('p-e')) return true;
+  if (py === 'zài' && pc('p-v')) return true;
+  if (py === 'yǒu' && (!pc('p-n') || /^\s*[,.?!]/.test((prev.el.nextSibling || {}).textContent || ''))) return true;
+  if (py === 'hěn' && next && next.i.py === 'yǒu') return true;
+  if (py === 'jiù' && !(prev && /fēnzhōng|diǎn|xiǎoshí|tiān|nián|yuè|zǎoshang|wǎnshang/.test(prev.i.py))) return true;
+  return false; };
+function gramFill(){
+  T.markChunks(view);
+  view.querySelectorAll('.gram-slot[data-gs]').forEach(slot => {
+    const s = GS[+slot.dataset.gs], rv = slot.previousElementSibling, pys = rv ? [...rv.querySelectorAll('.say .py')] : [];
+    slot.removeAttribute('data-gs'); if (!pys.length) { slot.remove(); return; }
+    const toks = pys.flatMap(py => [...py.querySelectorAll('.tw')]).map(el => { let i = {}; try { i = JSON.parse(el.dataset.tw); } catch {} return {el, i}; });
+    /* ① 문장에 칠해진 패턴 */
+    const auto = []; toks.forEach(t => (t.el.dataset.pat || '').split('|').filter(Boolean).forEach(v => { if (!auto.includes(v)) auto.push(v); }));
+    /* ② 이 문장이 예문인 3부분 패턴 — 같은 틀의 ①은 합침 */
+    const book = PATTERNS.filter(p => p.ex.includes(s)).map(p => {
+      const hit = auto.find(v => pkeys(v.split(' = ')[0]).every(k => p.f.includes(k)));
+      if (hit) auto.splice(auto.indexOf(hit), 1);
+      return {p, g: PG[p.t] || (hit && T.PATG[hit.split(' = ')[0]])};
+    });
+    /* ③ 단어 팁 (드문 것부터 2개) */
+    const tips = [];
+    toks.map((t, j) => ({t, r: !skipTip(toks, j) && T.gtipRow(t.i)})).filter(x => x.r)
+      .sort((a, b) => { const r = x => { const k = GPRI.indexOf(x.t.i.py.replace(/\s*\(.*$/, '').toLowerCase()); return k < 0 ? 99 : k; }; return r(a) - r(b); })
+      .forEach(x => { if (tips.length < 2 && !tips.some(y => y.r === x.r)) tips.push(x); });
+    const n = auto.length + book.length + tips.length;
+    if (!n) { slot.remove(); return; }
+    slot.outerHTML = '<details class="more gram"><summary>📘 문법 <span class="small muted">' + n + '</span></summary>' +
+      auto.map(v => { const [nm, m] = v.split(' = '); return '<div class="gram-i"><div class="gram-k">📐 문장 패턴</div><b class="gram-py">' + esc(nm) + '</b> = ' + esc(m) + glink(T.PATG[nm]) + '</div>'; }).join('') +
+      book.map(({p, g}) => '<div class="gram-i"><div class="gram-k">📘 3부분 패턴' + (p.tag ? ' (교재 밖)' : '') + '</div><b>' + esc(p.t) + '</b><div class="gram-py">' + esc(p.f) + '</div>' + glink(g) + '</div>').join('') +
+      tips.map(({t, r}) => '<div class="gram-i"><div class="gram-k">💡 <b class="gram-py">' + esc(t.i.py.replace(/\s*\(.*$/, '')) + '</b></div>' + esc(r[2]) + glink(r[3]) + '</div>').join('') + '</details>';
+  });
+}
+
 const prog = T.progress('p3'), wprog = T.progress('p3w');
 const WORDS = Object.entries(W).filter(([k]) => !['haoC'].includes(k));
 function summary(){ const s = T.load('tsc-summary', {}); s.p3 = {done: prog.count(ALL.map(x => x.id)) + wprog.count(WORDS.map(x => 'w:' + x[0])), total: ALL.length + WORDS.length}; T.save('tsc-summary', s); }
@@ -308,13 +358,13 @@ function viewLearn(){
     const on = prog.has(x.id);
     h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' · ')[0].split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p3', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
-      x.a.map((a, k) => sayBlock(a, x.a.length > 1 ? (k ? '답변 ② 이어서' : '답변 ① 반응') : '모범 답변')).join('') +
-      (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map(a => '<p class="ko" style="margin:6px 0 0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +
+      x.a.map((a, k) => sayBlock(a, x.a.length > 1 ? (k ? '답변 ② 이어서' : '답변 ① 반응') : '모범 답변') + gslot(a)).join('') +
+      (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map(a => '<p class="ko" style="margin:6px 0 0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + gslot(a.s) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +
       T.tipHTML(x.note) +
       (x.alt ? '<details class="more"><summary>더 자연스러운 표현 (추천)</summary><p class="small muted" style="margin:6px 0 0">교재 문장이 기본이에요. 아래는 회화에서 더 자연스럽게 쓰는 말이에요.</p>' + x.alt.map(a => '<div style="margin-top:10px"><p class="ko" style="margin:0">' + koS(a.s) + '</p><div class="reveal open" style="margin-top:4px">' + sayMulti(a.s) + '</div><p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p></div>').join('') + '</details>' : '') +
       (() => { const ks = [...new Set([x.q, ...x.a].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
   });
-  view.innerHTML = h;
+  view.innerHTML = h; gramFill(); GS.length = 0;
 }
 
 /* ===== 패턴 ===== */

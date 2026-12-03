@@ -518,3 +518,14 @@ body.patu .say .tw.pat:not(.gkey){background:var(--pat-bg);border-radius:4px;box
 .wd-extra{margin-top:6px}
 .tw-gt{margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--accent-soft);font-size:12.5px;line-height:1.5;color:var(--ink)}
 .tw-gt b{color:var(--accent-text)}
+/* 바로 가기로 연 카드 잠깐 강조 */
+.card.flash-in{animation:flashin 2.4s ease-out}
+@keyframes flashin{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:var(--shadow)}}
+@media (prefers-reduced-motion:reduce){.card.flash-in{animation:none;box-shadow:0 0 0 3px var(--brand)}}
+/* 3부분 문장별 📘 문법 (2026-12-03) */
+details.more.gram{margin-top:4px;border-top:0;padding-top:4px}
+details.more.gram summary{color:var(--brand-text);font-size:13px;min-height:34px;display:flex;align-items:center;gap:6px}
+.gram-i{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px;line-height:1.6}
+.gram-k{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.gram-py{color:var(--brand-text);font-weight:650}
+.gram-a{display:inline-flex;align-items:center;min-height:34px;font-size:13px;font-weight:600;color:var(--brand-text);text-decoration:none}

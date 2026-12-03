@@ -283,9 +283,24 @@ T.onMark = () => { summary(); const el = $('#statcard'); if (el && st.tab !== 'm
 
 const TABS = [['book', '교재 문법', '📘'], ['extra', '추가 문법', '➕'], ['up', '표현', '⬆️'], ['conj', '접속사', '🔗'], ['memo', '통암기', '💬'], ['practice', '연습', '🃏']];
 function go(t){ st.tab = t; onlyWrong = false; deck = []; saveSt(); T.tabs($('#tabs'), TABS, t, go); render(); scrollTo({top: 0}); }
+/* 바로 가기: grammar/#항목id (3부분 문장별 문법 버튼에서 연결) — 그 탭·책·과를 열고 카드로 이동 */
+function openHash(){
+  const id = decodeURIComponent(location.hash.slice(1)); if (!id) return false;
+  let ok = false;
+  for (const [b, B] of Object.entries(BOOKS)) { const u = B.find(x => x.points.some(p => p.id === id)); if (u) { st.tab = 'book'; st.book = b; st.unit = u.id; ok = true; break; } }
+  if (!ok && G.extra.some(p => p.id === id)) { st.tab = 'extra'; ok = true; }
+  if (!ok && G.up.some(p => p.id === id)) { st.tab = 'up'; ok = true; }
+  if (!ok) { const g = G.conj.find(x => x.points.some(p => p.id === id)); if (g) { st.tab = 'conj'; st.cj = g.id; ok = true; } }
+  if (!ok) return false;
+  onlyWrong = false; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render();
+  const el = view.querySelector('[data-id="' + CSS.escape(id) + '"]');
+  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, -64); el.classList.add('flash-in'); }, 80);
+  return true;
+}
 T.tabs($('#tabs'), TABS, st.tab, go);
 summary();
-render();
+if (!openHash()) render();
+addEventListener('hashchange', openHash);
 </script>
 </body>
 </html>

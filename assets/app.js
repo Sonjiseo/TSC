@@ -230,6 +230,11 @@ T.PATS = [
   ['duì … lái shuō', '~에게 있어서', K('duì'), K('lái', 'láishuō'), K('shuō')],
   ['… de shíhou', '~할 때', K('de'), ADJ('shíhou')],
 ].map(([n, m, ...parts]) => ({n, m, parts}));
+/* 패턴 → 문법 페이지 항목 id (grammar/#id, 3부분 문장별 문법 버튼의 바로 가기) */
+T.PATG = {'hái méi … ne': 'c03:7', 'shì … de': 'b14:1', 'tài … le': 'c03:6', 'bié … le': 'c03:9', 'yīnwèi … suǒyǐ': 'c02:5', 'suīrán … dànshì': 'c02:3',
+  'rúguǒ … jiù': 'c02:8', 'rúguǒ … de huà': 'c02:8', 'xiān … ránhòu': 'c02:13', 'yìbiān … yìbiān': 'c02:0', 'yòu … yòu': 'c02:1', 'búdàn … érqiě': 'c02:7',
+  'gēn … yíyàng': 'c07:5', 'zhèngzài … ne': 'b13:0', 'kuài(yào) … le': 'c03:8', 'yī … jiù': 'c02:14', 'cóng … dào': 'b10:1', 'zhǐyào … jiù': 'c02:9',
+  'zhǐyǒu … cái': 'c02:10', 'búguǎn … dōu': 'c02:11', 'chúle … yǐwài': 'c02:6', 'duì … lái shuō': 'ux:0', '… de shíhou': 'u:6'};
 const markLine = py => {
   py.dataset.mk = 1;
   const tok = [...py.querySelectorAll('.tw')].map(el => { let i = {}; try { i = JSON.parse(el.dataset.tw); } catch {}

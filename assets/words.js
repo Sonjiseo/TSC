@@ -298,28 +298,29 @@ const toneHTML = info => { const r = T.toneOf(info); if (!r) return '';
   return '<div class="tw-sc"><div class="tw-sh">🎵 ' + esc(t) + '</div><div class="tw-sl">' +
     g.w.map(([py, ko], j) => '<span class="tw-si' + (j === i ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
     '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>'; };
-/* 꼭 알아야 할 문법 팁 (2026-12-03, 꼭 필요한 것만): [병음들, 뜻 조건, 팁] — 병음은 성조 그대로 */
+/* 꼭 알아야 할 문법 팁 (2026-12-03, 꼭 필요한 것만): [병음들, 뜻 조건, 팁, 문법 페이지 항목 id] — 병음은 성조 그대로 */
 const GTIPS = [
-  [['le'], /변화|됐다|되다/, '문장 끝 le = 새로 그렇게 됐다: Tiān hēi le. (날이 어두워졌어요)'],
-  [['le'], /완료|했다/, '동사 뒤 le = 끝난 일. 안 했을 때는 le를 빼고 méi + 동사: Wǒ méi qù.'],
-  [['guo'], null, '동사 뒤 guo = ~한 적 있다(경험). 안 해 봤으면 méi + 동사 + guo: Wǒ méi qùguo.'],
-  [['de'], /의|것|하게|정도|결과/, 'de는 세 가지로 써요: 명사 앞 꾸밈(wǒ de shū) · 동사 앞 꾸밈(~하게) · 동사 뒤 정도(pǎo de kuài). 소리는 모두 de.'],
-  [['bù', 'bú'], /않/, 'bù = 지금·습관·하려는 마음의 부정(안 해요). 지난 일은 méi: Zuótiān wǒ méi qù. yǒu의 부정은 méiyǒu (bù yǒu ✗).'],
-  [['méi'], null, 'méi = 지난 일·경험의 부정(안 했어요), yǒu의 부정(méiyǒu). 습관·하려는 마음의 부정은 bù.'],
-  [['hěn'], /매우/, '형용사 앞에 습관처럼 붙여요: Tā hěn gāo. hěn 없이 Tā gāo.라고 하면 비교하는 느낌이 나요.'],
-  [['ma'], null, '보통 문장 끝에 ma → 예/아니요 질문. shénme·nǎr 같은 묻는 말이 있으면 ma를 붙이지 않아요.'],
-  [['èr', 'liǎng'], null, '숫자를 셀 때·번호·날짜는 èr(èr hào), 개수와 시각은 liǎng(liǎng ge rén, liǎng diǎn). 12처럼 두 자리는 shí\'èr.'],
-  [['zài'], /~에/, 'zài + 곳 + 동사 = ~에서 ~하다: Wǒ zài gōngsī gōngzuò. zài + 동사 = ~하는 중.'],
-  [['zài'], /다시|또/, 'zài = 앞으로 다시(Míngtiān zài lái). 이미 또 했으면 yòu(Tā yòu lái le).'],
-  [['jiù'], /^바로/, 'jiù = 생각보다 일찍·빨리(Bā diǎn jiù lái le) ↔ cái = 생각보다 늦게(Shí diǎn cái lái).'],
-  [['yǒudiǎnr', 'yìdiǎnr'], null, 'yǒudiǎnr + 형용사 = 좀 ~하다(불만): yǒudiǎnr guì. 형용사 + yìdiǎnr = 좀 더 ~(비교·부탁): piányi yìdiǎnr.'],
-  [['bǐ'], null, 'A bǐ B + 형용사. hěn·fēicháng은 못 써요(Tā bǐ wǒ hěn gāo ✗) → gāo yìdiǎnr · gāo duō le.'],
-  [['yě'], /도/, 'yě는 주어 뒤, 동사 앞: Wǒ yě qù. (Yě wǒ qù ✗) dōu와 함께면 yě dōu.'],
-  [['yǒu'], /있다/, '곳 + yǒu + 물건(무엇이 있는지): Zhuōzi shang yǒu yì běn shū. 물건 + zài + 곳(어디에 있는지): Shū zài zhuōzi shang.'],
-  [['jǐ'], null, 'jǐ = 10보다 작을 것 같을 때, 세는 말과 함께(jǐ ge). 큰 수·값은 duōshao.'],
+  [['le'], /변화|됐다|되다/, '문장 끝 le = 새로 그렇게 됐다: Tiān hēi le. (날이 어두워졌어요)', 'c03:5'],
+  [['le'], /완료|했다/, '동사 뒤 le = 끝난 일. 안 했을 때는 le를 빼고 méi + 동사: Wǒ méi qù.', 'c03:0'],
+  [['guo'], null, '동사 뒤 guo = ~한 적 있다(경험). 안 해 봤으면 méi + 동사 + guo: Wǒ méi qùguo.', 'b12:0'],
+  [['de'], /의|것|하게|정도|결과/, 'de는 세 가지로 써요: 명사 앞 꾸밈(wǒ de shū) · 동사 앞 꾸밈(~하게) · 동사 뒤 정도(pǎo de kuài). 소리는 모두 de.', 'b06:2'],
+  [['bù', 'bú'], /않/, 'bù = 지금·습관·하려는 마음의 부정(안 해요). 지난 일은 méi: Zuótiān wǒ méi qù. yǒu의 부정은 méiyǒu (bù yǒu ✗).', 'b07:3'],
+  [['méi'], null, 'méi = 지난 일·경험의 부정(안 했어요), yǒu의 부정(méiyǒu). 습관·하려는 마음의 부정은 bù.', 'b07:3'],
+  [['hěn'], /매우/, '형용사 앞에 습관처럼 붙여요: Tā hěn gāo. hěn 없이 Tā gāo.라고 하면 비교하는 느낌이 나요.', 'b03:1'],
+  [['ma'], null, '보통 문장 끝에 ma → 예/아니요 질문. shénme·nǎr 같은 묻는 말이 있으면 ma를 붙이지 않아요.', 'b03:3'],
+  [['èr', 'liǎng'], null, '숫자를 셀 때·번호·날짜는 èr(èr hào), 개수와 시각은 liǎng(liǎng ge rén, liǎng diǎn). 12처럼 두 자리는 shí\'èr.', 'b07:0'],
+  [['zài'], /~에/, 'zài + 곳 + 동사 = ~에서 ~하다: Wǒ zài gōngsī gōngzuò. zài + 동사 = ~하는 중.', 'b08:1'],
+  [['zài'], /다시|또/, 'zài = 앞으로 다시(Míngtiān zài lái). 이미 또 했으면 yòu(Tā yòu lái le).', 'c01:3'],
+  [['jiù'], /^바로/, 'jiù = 생각보다 일찍·빨리(Bā diǎn jiù lái le) ↔ cái = 생각보다 늦게(Shí diǎn cái lái).', 'c01:5'],
+  [['yǒudiǎnr', 'yìdiǎnr'], null, 'yǒudiǎnr + 형용사 = 좀 ~하다(불만): yǒudiǎnr guì. 형용사 + yìdiǎnr = 좀 더 ~(비교·부탁): piányi yìdiǎnr.', 'b12:1'],
+  [['bǐ'], null, 'A bǐ B + 형용사. hěn·fēicháng은 못 써요(Tā bǐ wǒ hěn gāo ✗) → gāo yìdiǎnr · gāo duō le.', 'c07:0'],
+  [['yě'], /도/, 'yě는 주어 뒤, 동사 앞: Wǒ yě qù. (Yě wǒ qù ✗) dōu와 함께면 yě dōu.', 'b04:2'],
+  [['yǒu'], /있다/, '곳 + yǒu + 물건(무엇이 있는지): Zhuōzi shang yǒu yì běn shū. 물건 + zài + 곳(어디에 있는지): Shū zài zhuōzi shang.', 'b09:1'],
+  [['jǐ'], null, 'jǐ = 10보다 작을 것 같을 때, 세는 말과 함께(jǐ ge). 큰 수·값은 duōshao.', 'b07:4'],
 ];
 const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
-T.gtipOf = info => { const me = gk(info.py), ko = info.ko || ''; const t = GTIPS.find(([ps, re]) => ps.some(p => gk(p) === me) && (!re || re.test(ko))); return t ? t[2] : ''; };
+T.gtipRow = info => { const me = gk(info.py), ko = info.ko || ''; return GTIPS.find(([ps, re]) => ps.some(p => gk(p) === me) && (!re || re.test(ko))) || null; };
+T.gtipOf = info => { const t = T.gtipRow(info); return t ? t[2] : ''; };
 const gtipHTML = info => { const t = T.gtipOf(info); return t ? '<div class="tw-gt"><b>💡 문법 팁</b> ' + esc(t) + '</div>' : ''; };
 T.wordExtraHTML = info => posHTML(info) + gtipHTML(info) + toneHTML(info);
 /* 문장 속 단어 → 뜻 말풍선 */

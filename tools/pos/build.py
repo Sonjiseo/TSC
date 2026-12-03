@@ -34,7 +34,7 @@ ADV_BY = {'cháng': '자주', 'duō': ('훨씬', '(duō'), 'kuài': ('곧', '빨
           'xīn': '새로', 'zài': ('다시', '또'), 'zǎo': '일찍', 'méi': '안', 'shì': '(shì', 'zǒng de': '결론', 'dào': '~까지',
           'yào': '곧'}
 # 짐작이 '동사'지만 기능어인 것
-VF = S('bú tài; kuài yào; kuàiyào; yīnggāi; zhèngzài; zhèngyào; zài yě bù; kǒngpà; yíxià; jiù')
+VF = S('bú tài; kuài yào; kuàiyào; yīnggāi; zhèngzài; zhèngyào; zài yě bù; kǒngpà; yíxià; jiù; le')
 VF_PAREN = ('동사', '형용사', 'tài', 'sǐ le', '문장 끝', '변화', '결과')
 # 동사 (짐작이 기능어·명사인 것)
 VERB = S('huàdào; jiègěi; juéde; kàn qǐlai; pàidào; rènwéi; sòng gěi; sòngdào; sònggěi; tíngzài; tīngshuō; wàngzài; zuòzài; yǐwéi; shì; dǎsuan; chīle; huàzhe; kànzhe; qízhe; tīngzhe; tǎngzhe; xiàle; dào le; mángzhe; qǐlai; lái; liǎo')
