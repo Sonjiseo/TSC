@@ -547,11 +547,26 @@ body.modu .say .mg.s{border:1.5px dashed var(--muted);border-radius:7px;padding:
   .tocside{display:block;position:fixed;left:0;top:47px;bottom:0;width:256px;overflow-y:auto;padding:0 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
   body.has-tocside .chapnav{left:284px}
   body.has-tocside .chapnav .cn-toc{visibility:hidden}
+  /* 목차 접기 */
+  body.has-tocside.toc-closed{padding-left:0}
+  body.has-tocside.toc-closed .topbar{margin-left:0;padding-left:0}
+  body.has-tocside.toc-closed .tocside{transform:translateX(-100%);visibility:hidden}
+  body.has-tocside.toc-closed .chapnav{left:12px}
+  body.has-tocside.toc-closed .tocside-open{display:inline-flex}
+  body.toc-anim,body.toc-anim .topbar{transition:padding-left .22s ease,margin-left .22s ease}
+  body.toc-anim .tocside{transition:transform .22s ease,visibility .22s}
+  body.toc-anim .chapnav{transition:left .22s ease}
 }
+.tocside-open{display:none;position:fixed;left:12px;top:59px;z-index:19;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.tocside-open:hover,.tocside .ts-close:hover{background:var(--brand-soft)}
+.tocside-open svg{width:16px;height:16px}
+.tocside .ts-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tocside .ts-close{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer;flex:none}
+.tocside .ts-close svg{width:16px;height:16px}
 .tocside .toc-list{gap:1px}
 .tocside .toc-i{min-height:34px;padding:6px 10px;font-size:14px;line-height:1.4}
 .tocside .toc-i.here{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand);border-radius:0 10px 10px 0;font-weight:700}
-.tocside .ts-top{position:sticky;top:0;z-index:1;background:var(--bg);padding:14px 0 8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tocside .ts-top{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0 8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
 .tocside .ts-title{font-size:13px;font-weight:750;color:var(--ink);padding:0 10px}
 .tocside .ts-fold{display:flex;gap:6px;margin-top:8px}
 .tocside .ts-fold .btn{flex:1;min-height:34px;padding:4px 8px;font-size:13px;font-weight:650;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink)}

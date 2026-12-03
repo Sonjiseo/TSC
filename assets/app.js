@@ -793,18 +793,28 @@ const updateSide = () => {
   if (!el) { el = document.createElement('aside'); el.id = 'tocside'; el.className = 'tocside'; el.setAttribute('aria-label', '목차'); document.body.append(el);
     el.addEventListener('click', e => {
       const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); return; }
+      if (e.target.closest('[data-sidetoggle]')) { setSideClosed(true); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const a = el.dataset.attr, b = [...document.querySelectorAll('#view .chips [' + a + ']')].find(x => x.getAttribute(a) === u.dataset.gotoUnit); if (b) { b.click(); scrollTo({top: 0}); } }
       if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 58}); } }
     }); }
   el.dataset.attr = attr;
-  el.innerHTML = '<div class="ts-top"><div class="ts-title">목차</div>' +
+  el.innerHTML = '<div class="ts-top"><div class="ts-head"><span class="ts-title">목차</span><button type="button" class="ts-close" data-sidetoggle aria-label="목차 숨기기" title="목차 숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>' +
     (fold ? '<div class="ts-fold"><button class="btn" type="button" data-foldall="1">모두 접기</button><button class="btn" type="button" data-foldall="0">모두 펼치기</button></div>' : '') + '</div>' +
     (items.length < 2 && chips.length < 2 ? '<p class="ts-empty">이 화면은 목차 없이 한 장으로 봐요.</p>' : '') +
     (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list" id="tocside-items">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
     (chips.length > 1 ? '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div>' : '');
   document.body.classList.add('has-tocside');
+  document.body.classList.toggle('toc-closed', T.load('tsc-tocside', 'open') === 'closed');
+  if (!document.getElementById('tocside-open')) { const ob = document.createElement('button'); ob.type = 'button'; ob.id = 'tocside-open'; ob.className = 'tocside-open'; ob.setAttribute('aria-label', '목차 보이기'); ob.title = '목차 보이기';
+    ob.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span>'; ob.addEventListener('click', () => setSideClosed(false)); document.body.append(ob); }
   spy();
+};
+/* PC 목차 접기·펼치기 (상태는 tsc-tocside에 저장, 누를 때만 움직임 효과) */
+const setSideClosed = (closed) => {
+  const b = document.body; b.classList.add('toc-anim'); b.classList.toggle('toc-closed', closed); T.save('tsc-tocside', closed ? 'closed' : 'open');
+  setTimeout(() => b.classList.remove('toc-anim'), 260);
+  const f = closed ? document.getElementById('tocside-open') : document.querySelector('#tocside .ts-close'); if (f) f.focus({preventScroll: true});
 };
 /* 지금 화면 맨 위에 있는 항목을 목차에서 표시 */
 const spy = () => {
