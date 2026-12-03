@@ -511,3 +511,8 @@ body.patu .say .tw.pat:not(.gkey){text-decoration:underline solid var(--hl);text
 .tw-si.cur{background:var(--brand-soft);outline:1.5px solid var(--brand)}
 .tw-sa{color:var(--muted);font-size:12px}
 .tw-sn{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.4}
+
+/* 단어 말풍선·상세 창: 품사 표시 */
+.tw-pos{margin-top:6px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.tw-pos b{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:750;border:1px solid var(--line-strong)}
+.wd-extra{margin-top:6px}

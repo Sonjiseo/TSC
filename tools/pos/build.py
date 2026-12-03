@@ -41,7 +41,7 @@ VERB = S('huàdào; jiègěi; juéde; kàn qǐlai; pàidào; rènwéi; sòng gě
 VERB_EXC = {'shì': '~이다', 'dǎsuan': '~할'}  # 이 뜻일 때만
 NOUN = S('xióngmāo; tóngshì')
 # 형용사: 병음 → (뜻에 들어 있어야 하는 말 또는 None)
-ADJ = {x: None for x in S('bàng; bù shūfu; bùdéliǎo; búcuò; chàbuduō; duǎn; dàfang; dà; dāngrán; fāngbiàn; guì; guì (guèi); gānjìng; gāoxìng; gāo; hǎochī; hǎohē; hǎokàn; hǎowánr; héshì; huásuàn; jiànkāng; jiǎndān; jǐnzhāng; kāixīn; kě\'ài; kěxī; kèqi; liángkuai; liúlì; là; lèi; lìhai; lěng; màn; máfan; máng; měilì; méi yìsi; nuǎnhuo; nán; nì; piàoliang; piányi; qínglǎng; qīngchu; rèqíng; rè; róngyì; shuài; shímáo; shíyòng; shòu; shāngxīn; shūfu; shūshì; shǎo; xiǎo; xīnxiān; yuǎn; yánzhòng; yíyàng; yǒu yìsi; zhòngyào; zhōudào; zāng; è; rènzhēn; zuìxīn; shìhé; bīng')}
+ADJ = {x: None for x in S('bàng; bù shūfu; bùdéliǎo; búcuò; chàbuduō; duǎn; dàfang; dà; dāngrán; fāngbiàn; guì; guì (guèi); gānjìng; gāoxìng; gāo; hǎochī; hǎohē; hǎokàn; hǎowánr; héshì; huásuàn; jiànkāng; jiǎndān; jǐnzhāng; kāixīn; kě\'ài; kěxī; kèqi; liángkuai; liúlì; là; lèi; lìhai; lěng; màn; máfan; máng; měilì; méi yìsi; nuǎnhuo; nán; nì; piàoliang; piányi; qínglǎng; qīngchu; rèqíng; rè; róngyì; shuài; shímáo; shíyòng; shòu; shāngxīn; shūfu; shūshì; shǎo; xiǎo; xīnxiān; yuǎn; yánzhòng; yíyàng; yǒu yìsi; zhòngyào; zhōudào; zāng; è; rènzhēn; zuìxīn; shìhé; kuàilè; bīng')}
 ADJ.update({'cháng': '길다', 'duō': '많다', 'kuài': '빠르다', 'hǎo': '좋다', 'huài': '나쁘다', 'jìn': '가깝다', 'měi': '아름답다',
             'tèbié': '특별하다', 'wǎn': '늦다', 'xīn': ('새롭다', '새로운'), 'zǎo': '이르다', 'zhòng': '무겁다', 'liàng': '밝다', 'hēi': '어둡다'})
 ADJ.pop('bīng')
@@ -74,15 +74,82 @@ def classify(py, ko):
     if ko.startswith('('): return 'f'
     return 'n'
 
+# ---- 세부 품사 (말풍선 '여기서는 ○○' 표시용) ----
+BASE = {'v': '동사', 'a': '형용사', 'n': '명사', 'e': '표현', 'f': '부사', 'o': '대명사'}
+D_PART = S('a; ba; de; le; guo; ne; ma; děng; shénmede; dehuà; de huà')
+D_PREP = S('bèi; bǎ; bǐ; cóng; duì; gēn; gěi; lí; wèi; wèile; yú; chúle')
+D_AUX = S('děi; huì; kěyǐ; néng; bù néng; yīnggāi')
+D_CONJ = S('búguò; dànshì; fǒuzé; huòzhě; háishi; kěshì; lìngwài; ránhòu; rúguǒ; suīrán; suǒyǐ; yīnwèi; yàoburán; érqiě; bùjǐn; búdàn; bùguǎn; wúlùn; zhǐyào; zhǐyǒu; tóngshí; zǒngzhī; jiùshì; bǐrú; bǐrú shuō')
+D_LOC = S('li; shang; yǐhòu; zhīqián; yǐwài')
+D_QTY = S('diǎnr; yìdiǎnr; yìxiē')
+
+def detail(py, ko, c):
+    if c in 'van': return BASE[c]
+    if c == 'e': return '표현'
+    if c == 'o':
+        if py == 'hāhā': return '감탄사'
+        if py in PHRASE: return '전치사 + 명사' if py == 'zài jiā' else '표현'
+        if py in ('fēn', 'máo'): return '양사'
+        if py in D_QTY: return '수량 표현'
+        if py in PRON:
+            if ' ' in py: return '표현 (묻는 말)' if re.search(r'shénme|duō|nǎ', py) else '표현'
+            return '대명사'
+        if py in NUMPY or NUMRE.search(ko):
+            if re.search(r'월$|년$', ko): return '명사'
+            if ' ' in re.sub(r'\s*\(.*\)', '', py) or py.startswith('dì'): return '수량 표현'
+            return '수사'
+        if py == 'duō': return '수사 뒤 (남짓)'
+        if py == 'yuè': return '명사'
+        return '양사'
+    # c == 'f'
+    if py == 'hé': return '접속사·전치사'
+    if py in ('bu', 'de') and '결과' in ko: return '조사 (가능 보어)'
+    if py == 'de' and '정도' in ko: return '조사 (정도 보어)'
+    if '(동사 뒤' in ko or '(결과)' in ko or '(형용사 뒤)' in ko or '해 내다' in ko or py in ('jí',) or (py == 'duō' and '훨씬' in ko):
+        return '보어'
+    if py in D_PART: return '조사'
+    if py == 'dào': return '전치사'
+    if py == 'zài' and '~에' in ko: return '전치사·부사' if '중' in ko else '전치사'
+    if py in D_PREP: return '전치사'
+    if py in ('xiǎng', 'yào') and ('하고 싶다' in ko or '하려고' in ko or '해야' in ko): return '조동사'
+    if py in D_AUX: return '조동사'
+    if py == 'nà': return '접속사'
+    if py in D_CONJ: return '접속사'
+    if py in D_LOC: return '방위사'
+    if py == 'shí': return '명사 (때)'
+    if py in ('ràng', 'shǐ'): return '동사 (시키다)'
+    if py in ('qǐng', 'bùrú'): return '동사'
+    if py == 'méiyǒu': return '동사 (비교)'
+    if py == 'shì': return '동사 (강조)'
+    if py == 'gāngcái': return '명사 (때)'
+    if py == 'zuìhòu': return '명사'
+    if py == 'kànlái': return '말머리 표현'
+    if py == 'yíxià': return '수량 표현 (동사 뒤)'
+    if py in ('kuài', 'zǎo', 'yìbān') and not re.search(r'곧', ko): return '형용사 (부사처럼)'
+    if py == 'nán bu nán': return '표현 (묻는 말)'
+    if py == 'zǒng de': return '표현'
+    return '부사'
+
 out, cnt = {}, {}
+det = {}
 for key in sorted(W):
     py, ko = key.split('|', 1)
     c = classify(py, ko); cnt[c] = cnt.get(c, 0) + 1
     if c != guess(ko): out[key] = c
+    d = detail(py, ko, c)
+    if d != BASE.get(c) or c == 'o': det[key] = d
 open(os.path.join(R, '..', '..', 'assets', 'pos.js'), 'w').write(
-    '/* 병음 단어 종류 표 (tools/pos/build.py가 만듦 — 직접 고치지 말 것). 뜻으로 짐작한 것과 다른 단어만 들어 있다 */\n'
-    'TSC.POS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    '/* 병음 단어 종류 표 (tools/pos/build.py가 만듦 — 직접 고치지 말 것). POS: 뜻으로 짐작한 것과 다른 단어만, POS2: 세부 품사(기본 동사·형용사·명사·부사와 다를 때) */\n'
+    'TSC.POS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    'TSC.POS2 = ' + json.dumps(det, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print('words', len(W), 'table', len(out), cnt)
+if os.environ.get('DET'):
+    g = {}
+    for key in sorted(W):
+        py, ko = key.split('|', 1); g.setdefault(detail(py, ko, classify(py, ko)), []).append(py + '=' + ko)
+    for k, v in g.items():
+        if k in ('동사', '명사', '형용사'): print('==', k, len(v)); continue
+        print('==', k, len(v)); print('; '.join(v))
 if os.environ.get('LIST'):
-    for c in 'vafno':
+    for c in 'vafneo':
         print('==', c); print('; '.join(k.replace('|', '=') for k in sorted(W) if classify(*k.split('|', 1)) == c))

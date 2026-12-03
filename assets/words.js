@@ -186,6 +186,7 @@ T.openWord = info => {
   sheet.innerHTML = '<div class="panel" style="max-height:85vh;overflow:auto"><div class="row"><span class="badge">단어</span><span class="spacer"></span>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '<button class="btn ghost" type="button" data-close>닫기</button></div>' +
     '<div class="say" style="margin-top:8px"><div class="line py" style="font-size:26px">' + esc(T.pinyinWithExpanded(info.py)) + '</div><div class="line hg" style="font-size:19px">' + T.toneHTML(info.hg, info.parts) + '</div></div>' +
     '<p class="ko" style="margin:6px 0 0">' + esc(info.ko) + '</p>' +
+    '<div class="wd-extra">' + T.wordExtraHTML(info) + (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') + '</div>' +
     sec('유의어 (비슷한 말)', r.syn) + sec('반의어 (반대말)', r.ant) + sec('함께 알면 좋은 말', r.rel) +
     (r.note ? '<div class="tip"><b>TIP</b><span>' + esc(r.note) + '</span></div>' : '') +
     '<h3>예문</h3>' + (ex.length ? ex.map(s => '<div style="margin-top:8px"><p class="small" style="margin:0;font-weight:650">' + esc(s.ko || '') + '</p><div class="reveal open" style="margin-top:4px">' + T.sayHTML(s) + '</div></div>').join('') : '<p class="small muted">이 파트에는 아직 이 단어가 들어간 문장이 없어요.</p>') +
@@ -235,6 +236,69 @@ const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바�
   g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || (base === 'kuài' && me.startsWith('kuài'));
     return '<span class="tw-si' + (cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>'; }).join(g.scale ? '<span class="tw-sa">›</span>' : '') +
   '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>';
+/* ---------- 품사 표시 + 성조·소리가 비슷한 말 (2026-12-03) ---------- */
+const POSHELP = {'동사': '동작·행동을 나타내요', '형용사': '모양·상태를 나타내요 (hěn과 자주 함께)', '명사': '사람·물건·때·곳의 이름', '부사': '동사·형용사 앞에서 꾸며 줘요',
+  '접속사': '말과 말, 문장과 문장을 이어 줘요', '전치사': '명사 앞에 붙어 곳·대상·비교 등을 나타내요', '조동사': '동사 앞에서 할 수 있다·싶다·해야 한다를 더해요',
+  '조사': '단어나 문장 끝에 붙어 문법 뜻을 더해요', '보어': '동사·형용사 뒤에서 결과·정도를 보충해요', '대명사': '사람·사물·곳을 가리키거나 물어요',
+  '수사': '숫자', '양사': '세는 말 (숫자 + 양사 + 명사)', '방위사': '명사 뒤에서 위치·때를 나타내요', '표현': '통째로 외우는 말', '수량 표현': '숫자 + 세는 말 덩어리'};
+const POSBASE = {v: '동사', a: '형용사', n: '명사', f: '기능어', e: '표현'};
+T.posLabel = info => (T.POS2 && T.POS2[info.py + '|' + info.ko]) || POSBASE[T.posOf ? T.posOf(info) : ''] || '';
+const posHTML = info => { const l = T.posLabel(info); if (!l) return '';
+  const h = POSHELP[l] || POSHELP[l.split(/[ ·(]/)[0]] || '';
+  return '<div class="tw-pos"><b>여기서는 ' + esc(l) + '</b>' + (h ? '<span> · ' + esc(h) + '</span>' : '') + '</div>'; };
+/* 성조·소리가 비슷한 말: [병음, 뜻, 이 뜻일 때만(정규식)]. same: 소리가 같은 말, keep: 성조가 바뀌어도 같은 말 */
+const TONES = [
+  {w: [['mǎi', '사다'], ['mài', '팔다']]},
+  {w: [['yǒu', '있다'], ['yòu', '또', /또|하기도/], ['yòu', '오른쪽', /오른/], ['yóu', '헤엄치다 (yóuyǒng 수영)']]},
+  {w: [['shuì', '자다'], ['shuǐ', '물']]},
+  {w: [['hǎo', '좋다', /좋|잘|다 ~하다/], ['hào', '좋아하다 (àihào 취미)', /좋아/], ['hào', '날짜의 일·번호 (다른 글자)', /일|번호|호/]]},
+  {w: [['wǎn', '늦다·저녁', /늦|저녁/], ['wǎn', '그릇 (같은 소리, 다른 글자)', /그릇/], ['wàn', '만 (10,000)']]},
+  {w: [['běi', '북쪽 (běibian)'], ['bēi', '잔·컵']]},
+  {w: [['mā', '엄마 (māma)'], ['mǎ', '말 (동물)'], ['mà', '꾸짖다'], ['ma', '~니? (묻는 말 끝)']]},
+  {w: [['jìn', '가깝다', /가깝/], ['jìn', '들어가다 (같은 소리, 다른 글자)', /들어/], ['jīn', '근(500g)·오늘의 jīn (jīntiān)']]},
+  {w: [['xiǎng', '생각하다·~하고 싶다'], ['xiàng', '닮다, ~처럼']]},
+  {w: [['shí', '10·때'], ['shì', '이다·일·해 보다'], ['shǐ', '~하게 하다'], ['shī', '선생님의 shī (lǎoshī)']]},
+  {w: [['sì', '4'], ['sǐ', '죽다']]},
+  {w: [['tiān', '날·하늘'], ['tián', '달다']]},
+  {w: [['zhòng', '무겁다', /무겁/], ['zhōng', '가운데 (zhōngjiān·Zhōngguó)']]},
+  {t: '같은 글자, 읽는 소리가 달라요', w: [['dōu', '모두'], ['dū', '수도의 dū (shǒudū)']]},
+  {t: '같은 글자, 읽는 소리가 달라요', w: [['hái', '아직·더·또'], ['huán', '돌려주다']]},
+  {t: '같은 글자, 읽는 소리가 달라요', w: [['de', '동사 뒤 정도·결과', /정도|결과/], ['děi', '~해야 한다'], ['dé', '얻다']]},
+  {t: '같은 글자, 읽는 소리가 달라요', w: [['le', '완료·변화 등 (가볍게 읽는 le)'], ['liǎo', '할 수 있다 (de liǎo / bu liǎo)']]},
+  {t: '같은 글자, 읽는 소리가 달라요', w: [['cháng', '길다', /길/], ['zhǎng', '자라다·생기다']]},
+  {w: [['jiāo', '가르치다', /가르치/], ['jiāo', '(친구를) 사귀다 (같은 소리, 다른 글자)', /사귀/], ['jiào', '부르다·(동물이) 짖다']]},
+  {w: [['qián', '돈·앞'], ['qiān', '천 (1,000)·연필의 qiān (qiānbǐ)']]},
+  {w: [['bǎi', '백 (100)'], ['bái', '희다 (báisè 흰색)']]},
+  {w: [['dà', '크다'], ['dǎ', '치다·(전화를) 걸다']]},
+  {w: [['xiě', '쓰다'], ['xiè', '고맙다의 xiè (xièxie)']]},
+  {w: [['hē', '마시다'], ['hé', '~와, 그리고']]},
+  {w: [['jī', '닭'], ['jǐ', '몇']]},
+  {w: [['māo', '고양이'], ['máo', '0.1위안·털']]},
+  {w: [['nǎ', '어느'], ['nà', '그, 저·그러면', /그|저/]]},
+  {w: [['nǎr', '어디'], ['nàr', '거기, 저기']]},
+  {w: [['jiā', '집 (가게를 세는 말로도)'], ['jià', '방학의 jià (fàngjià)·가격의 jià (jiàgé)']]},
+  {w: [['tiáo', '줄·벌 (세는 말)'], ['tiào', '뛰다 (tiàowǔ 춤추다)']]},
+  {w: [['èr', '2'], ['ér', '아이·그리고 (nǚ\'ér, érqiě)']]},
+  {w: [['lí', '~에서 (거리)'], ['lǐ', '안 (lǐbian)'], ['li', '~안 (명사 뒤, 가볍게)']]},
+  {t: '소리가 같은 말 (문장으로 구별해요)', same: true, w: [['zuò', '하다·만들다', /하다|만들|요리/], ['zuò', '앉다·(차를) 타다', /앉|타다/]]},
+  {t: '소리가 같은 말 (문장으로 구별해요)', same: true, w: [['kuài', '빠르다·곧', /빠르|빨리|곧/], ['kuài', '위안·조각 (세는 말)', /위안|조각/]]},
+  {t: '소리가 같은 말 (문장으로 구별해요)', same: true, w: [['jiǔ', '9', /9|아홉/], ['jiǔ', '술', /술/], ['jiǔ', '오래 (hǎo jiǔ bú jiàn)']]},
+  {t: '성조가 바뀌어도 같은 말', keep: true, w: [['yī', '1 — 혼자 읽거나 숫자 끝'], ['yí', '1 — 4성 앞 (yí ge)'], ['yì', '1 — 1·2·3성 앞 (yì tiān)']], cond: /1|하나/,
+    note: '같은 1이에요. 뒤에 오는 소리에 따라 성조만 바뀌어요.'},
+  {t: '성조가 바뀌어도 같은 말', keep: true, w: [['bù', '~하지 않다 (기본)'], ['bú', '~하지 않다 — 4성 앞 (bú shì)']], cond: /않/,
+    note: '같은 bù예요. 4성 앞에서만 bú로 읽어요.'},
+];
+const tk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’.,?!]/g, '');
+T.toneOf = info => { const me = tk(info.py), ko = info.ko || '';
+  for (const g of TONES) { if (g.cond && !g.cond.test(ko)) continue;
+    const i = g.w.findIndex(([py, , re]) => tk(py) === me && (!re || re.test(ko)));
+    if (i >= 0) return {g, i}; } return null; };
+const toneHTML = info => { const r = T.toneOf(info); if (!r) return '';
+  const {g, i} = r, t = g.t || '성조가 다르면 다른 말';
+  return '<div class="tw-sc"><div class="tw-sh">🎵 ' + esc(t) + '</div><div class="tw-sl">' +
+    g.w.map(([py, ko], j) => '<span class="tw-si' + (j === i ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
+    '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>'; };
+T.wordExtraHTML = info => posHTML(info) + toneHTML(info);
 /* 문장 속 단어 → 뜻 말풍선 */
 let tip = null, tipFor = null;
 const closeTip = () => { if (tip) tip.remove(); tip = null; if (tipFor) tipFor.classList.remove('on'); tipFor = null; };
@@ -254,9 +318,11 @@ document.addEventListener('click', e => {
   const r = T.relOf(info);
   const pairs = r && (r.syn || r.ant || r.rel);
   tip.innerHTML = '<div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
+    posHTML(info) +
     (r && r.note ? '<div class="small muted" style="margin-top:4px">💡 ' + esc(r.note) + '</div>' : '') +
     (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">📐 패턴 ' + esc(x) + '</div>').join('') : '') +
     (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
+    toneHTML(info) +
     '<button type="button" class="tw-more" data-more>' + (pairs ? '예문 · 비슷한 말 · 반대말' : '예문 보기') + ' ›</button>';
   document.body.append(tip);
   const b = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
