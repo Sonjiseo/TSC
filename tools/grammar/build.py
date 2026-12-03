@@ -10,6 +10,7 @@ ns = {'__file__': os.path.join(ROOT, 'tools', 'vocab', 'build.py')}; exec(src, n
 from data import BOOK, EXTRA, UP_BOOK, UP_EXTRA, MEMO, LEX
 from data2 import BOOK2, B1X, LEX2
 from data3 import CONJ, CMP, LEX3, NEG, NEG_SUM
+from data4 import PIC, GLOSS, START, MAP
 LEX = LEX + LEX2 + LEX3
 
 HZ = re.compile(r'[一-鿿]')
@@ -29,7 +30,22 @@ def point(p, pid):
     for k in ('tip', 'fix', 'term', 'key'):
         if p.get(k): o[k] = p[k]
     if p.get('wrong'): o['wrong'] = [list(w) for w in p['wrong']]
+    if o['id'] in PIC: o['pic'] = pic(PIC[o['id']], o['id']); PIC_USED.add(o['id'])
     return o
+PIC_USED = set()
+def pic(spec, pid):
+    s, order, note = spec
+    if HZ.search(s + (note or '')): raise SystemExit('어순 그림에 한자: ' + pid)
+    cs = []
+    for c in s.split(' ; '):
+        py, role, ko = c.split('|')
+        r, _, lab = role.partition(':')
+        assert r in 'svanpfk' and len(r) == 1, (pid, c)
+        cs.append([py.strip(), r, lab or {'s': '누가', 'v': '동사', 'a': '형용사', 'n': '~을', 'p': '꾸밈', 'f': '부사', 'k': '핵심'}[r], ko.strip()])
+    od = [int(x) for x in order.split()]
+    assert all(1 <= x <= len(cs) for x in od) and len(set(od)) == len(od), (pid, order)
+    assert all(cs[x - 1][3] for x in od), ('한국어 없는 칸이 순서에 있음', pid)
+    return {'c': cs, 'o': od, 'note': note or ''}
 def units(B):
     return [{'id': uid, 'lesson': les, 'py': py, 'ko': ko, 'pages': pg, 'points': [point(p, uid + ':' + str(i)) for i, p in enumerate(pts)]} for uid, les, py, ko, pg, pts in B]
 
@@ -42,8 +58,18 @@ out = {
  'conj': [{'id': gid, 'name': name, 'desc': desc, 'points': [point(p, p['id']) for p in pts]} for gid, name, desc, pts in CONJ],
  'cmp': [{'t': t, 'rows': [list(r) for r in rows], 'sum': sm} for t, rows, sm in CMP],
  'neg': {'sum': NEG_SUM, 'rows': [dict(row((hz, py, ko)), g=g, t=t, f=f, bad=bad, where=wh) for g, t, f, hz, py, ko, bad, wh in NEG]},
+ 'gloss': [list(g) for g in GLOSS],
+ 'start': dict(START, pic=pic(START['pic'], 'start')),
+ 'map': MAP,
  'lex': [[py, '|'.join(conv(x) for x in syllables(py)), ko] for py, ko in LEX],
 }
+assert not set(PIC) - PIC_USED, ('PIC 키가 항목에 없음', set(PIC) - PIC_USED)
+_ids = {p['id'] for u in out['book'] + out['book2'] + out['conj'] for p in u['points']} | {p['id'] for p in out['extra'] + out['up']}
+for m in MAP:
+    for r in m.get('rows', []) + [x for _, xs in m.get('timeline', []) for x in xs]:
+        lk = r[4]
+        if lk and lk not in _ids: raise SystemExit('한눈에 연결 id 없음: ' + m['id'] + ' ' + lk)
+if HZ.search(json.dumps([GLOSS, START, MAP], ensure_ascii=False)): raise SystemExit('입문 보강 데이터에 한자')
 with open(os.path.join(ROOT, 'grammar', 'data.js'), 'w', encoding='utf-8') as f:
     f.write('// 문법·표현 페이지 데이터. tools/grammar/data.py를 고친 뒤 build.py로 만든다(직접 고치지 않기).\n')
     f.write('window.GR=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

@@ -39,6 +39,62 @@
 .gx{color:var(--bad);font-weight:800}
 .go{color:var(--good);font-weight:800}
 .gw+.gw:nth-child(odd){margin-top:6px}
+/* 어순 그림 (입문 보강 2026-12-03) */
+.gpic{background:var(--surface-2);border-radius:12px;padding:10px 10px 8px;display:grid;gap:6px}
+.gpic-h{font-size:12px;font-weight:700;color:var(--muted)}
+.gpic-row{display:flex;flex-wrap:wrap;gap:12px 6px;align-items:stretch;padding-top:6px}
+.gp{--rc:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:46px;max-width:100%;padding:3px 8px 4px;border-radius:10px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--rc);text-align:center}
+.gp-l{font-size:12px;color:var(--muted);line-height:1.3}
+.gp-p{font-weight:750;font-size:15px;color:var(--rc);line-height:1.35}
+.gp-k{font-size:13px;color:var(--ink);line-height:1.3}
+.gp-n,.gk-n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--rc);color:var(--surface);font-size:11.5px;font-weight:800;line-height:1}
+.gp-n{position:absolute;top:-10px;left:-7px}
+.gp-x{opacity:.75;border-style:dashed}
+.r-v{--rc:var(--pos-v)}.r-a{--rc:var(--pos-a)}.r-n{--rc:var(--pos-n)}.r-p,.r-f{--rc:var(--pos-f)}.r-k{--rc:var(--hl)}.r-s{--rc:var(--ink)}
+.gko-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:15px;font-weight:600;padding:2px 2px 0}
+.gko-w{display:inline-flex;align-items:center;gap:2px;color:var(--ink)}
+.gk-n{width:16px;height:16px;font-size:11px;vertical-align:1px}
+.gpic-note{font-size:13.5px;color:var(--ink);margin:2px 2px 0}
+.gpic-note b{color:var(--hl)}
+/* 교재 용어 풀이 */
+details.gterm{margin:-6px 0 0 34px;font-size:12.5px;color:var(--muted)}
+details.gterm summary{cursor:pointer;list-style:none;min-height:24px}
+details.gterm summary::-webkit-details-marker{display:none}
+details.gterm summary i{font-style:normal;color:var(--brand-text);font-weight:650;margin-left:4px}
+.gloss{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface-2);display:grid;gap:4px;font-size:13.5px;color:var(--ink);line-height:1.5}
+.gloss b{color:var(--brand-text)}
+/* 한눈에 */
+.maplink{display:inline-flex;align-items:center;gap:4px;margin-top:12px;min-height:34px;padding:4px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.mrow{padding:10px 0;border-top:1px solid var(--line)}
+.mrow-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mrow-h b{font-size:15px}
+.mex{margin:6px 0 0;font-size:15px}
+.mex .mpy{font-weight:650;color:var(--ink)}
+.mex .mko{display:block;font-size:14px;color:var(--muted)}
+.golink{flex:none;min-height:34px;padding:4px 10px;border:0;border-radius:10px;background:var(--brand-soft);color:var(--brand-text);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchips span{background:var(--surface-2);border-radius:8px;padding:4px 9px;font-size:14px}
+.mchips b{color:var(--brand-text)}
+.tl{position:relative;margin-top:10px;padding-left:22px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line-strong);border-radius:2px}
+.tl-z{position:relative;font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 6px}
+.tl-z:first-child{margin-top:0}
+.tl-z::before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.tl-z.now::before{background:var(--hl);border-color:var(--hl)}
+.tl-i{background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:6px 0}
+.tl-i .mrow-h b{color:var(--hl)}
+.train{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;margin-top:8px}
+.train .car{display:flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+.train .car b{font-size:14px;color:var(--brand-text)}
+.train .car.v{border-color:var(--pos-v)}.train .car.v b{color:var(--pos-v)}
+.train .car.n{border-color:var(--pos-n)}.train .car.n b{color:var(--pos-n)}
+.train i{font-style:normal;color:var(--muted);font-weight:700}
+.lgd{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px;margin-top:6px;align-items:baseline}
+.lgd b{color:var(--brand-text);white-space:nowrap}
+.diff{padding:10px 0;border-top:1px solid var(--line)}
+.diff>b{display:block;font-size:15px;margin-bottom:4px}
+.gl-l{display:grid;gap:6px;margin-top:6px;font-size:14.5px}
+.gl-l b{color:var(--brand-text)}
 </style>
 </head>
 <body class="has-bottom">
@@ -46,7 +102,7 @@
   <section class="hero">
     <div class="eyebrow">TSC 문법·표현</div>
     <h1>문법과 표현</h1>
-    <p>문법 교재 기초(03~15과)·심화(01~14과)와 업그레이드 표현 공식을 정리하고, 3급 답변에 꼭 쓰는 문법·표현·통째 암기 문장을 더했어요. 공식을 보고 → 예문을 먼저 말해 보고 → 눌러서 확인하세요.</p>
+    <p>문법 교재 기초(03~15과)·심화(01~14과)와 업그레이드 표현 공식을 정리하고, 3급 답변에 꼭 쓰는 문법·표현·통째 암기 문장을 더했어요. 처음이라면 ‘🧭 한눈에’부터 보세요(어순 기차·헷갈리는 문법 정리). 공식과 어순 그림을 보고 → 예문을 먼저 말해 보고 → 눌러서 확인하세요.</p>
   </section>
   <a class="card row" href="summary.html" style="text-decoration:none;color:inherit;margin-top:12px;padding:12px 14px"><span style="font-size:24px">📝</span><span style="flex:1"><b>시험 전 문법 요약</b><br><span class="small muted">꼭 기억 10 · 기초·심화 핵심 한 줄</span></span><span class="btn soft">보기</span></a>
   <nav class="tabs bottom" id="tabs" aria-label="문법 메뉴"></nav>
@@ -117,7 +173,7 @@ const ALLP = [...G.book.flatMap(u => u.points.map(p => Object.assign(p, {unit: u
 const BOOKS = {b1: G.book, b2: G.book2};
 const curBook = () => BOOKS[st.book] || G.book;
 const prog = T.progress('gr');
-const st = Object.assign({tab: 'book', book: 'b1', unit: 'all', memo: 'all', src: 'book', cj: 'basic'}, T.load('tsc-gr-view', {}));
+const st = Object.assign({tab: 'book', book: 'map', unit: 'all', memo: 'all', src: 'book', cj: 'basic'}, T.load('tsc-gr-view', {}));
 let onlyWrong = false;
 const saveSt = () => T.save('tsc-gr-view', st);
 function summary(){ const s = T.load('tsc-summary', {}); s.gr = {done: prog.count(ALLP.map(p => p.id)), total: ALLP.length}; T.save('tsc-summary', s); }
@@ -136,17 +192,50 @@ function formulaHTML(f){
 const descHTML = d => { d = d.replace(/\s*\(HSK [^)]*\)/, ''); const ss = d.split(/(?<=\.)\s+(?=\S)/); return ss.length > 1 ? '<ul class="gd">' + ss.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="gd1">' + esc(d) + '</p>'; };
 const tipHTML = t => T.tipHTML(t, {sep: ' · ', label: '팁'});
 const keysOf = f => [...new Set((f.match(/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǚü']{2,}/gi) || []).map(x => x.toLowerCase()))];
+/* ===== 입문 보강 (2026-12-03): 어순 그림 · 용어 풀이 · 한눈에 연결 ===== */
+const CIRC = n => '<span class="gp-n">' + n + '</span>';
+function picHTML(pc, head){
+  const box = (c, i) => '<span class="gp r-' + c[1] + (pc.o.includes(i + 1) ? '' : ' gp-x') + '">' + CIRC(i + 1) + '<span class="gp-l">' + esc(c[2]) + '</span><span class="gp-p">' + esc(c[0]) + '</span><span class="gp-k">' + (c[3] ? esc(c[3].replace(/^\+/, '')) : '–') + '</span></span>';
+  let ko = '';
+  pc.o.forEach(i => { const c = pc.c[i - 1], w = c[3], glue = w.startsWith('+');
+    const piece = '<span class="r-' + c[1] + '" style="display:contents">' + esc(glue ? w.slice(1) : w) + '<span class="gk-n">' + i + '</span></span>';
+    ko += glue ? piece : (ko ? '</span><span class="gko-w">' : '<span class="gko-w">') + piece; });
+  ko += '</span>';
+  const same = pc.o.every((x, i) => i === 0 || x > pc.o[i - 1]);
+  return '<div class="gpic">' + (head ? '<div class="gpic-h">' + head + '</div>' : '') +
+    '<div class="gpic-h">중국어 순서</div><div class="gpic-row">' + pc.c.map(box).join('') + '</div>' +
+    '<div class="gpic-h" style="margin-top:4px">한국어 순서 ' + (same ? '· 같아요 ✓' : '· 번호를 비교해 보세요') + '</div><div class="gko-row">' + ko + '</div>' +
+    (pc.note ? '<p class="gpic-note">💡 ' + pyHi(pc.note) + '</p>' : '') + '</div>';
+}
+const GL = G.gloss.slice().sort((a, b) => b[0].length - a[0].length);
+function glossOf(term){
+  let t = term; const hit = [];
+  GL.forEach(([k, v]) => { if (t.includes(k)) { hit.push([k, v]); t = t.split(k).join('□'); } });
+  return hit.sort((a, b) => term.indexOf(a[0]) - term.indexOf(b[0]));
+}
+function termHTML(term){
+  const g = glossOf(term);
+  if (!g.length) return '<p class="gterm">교재 용어 · ' + esc(term) + '</p>';
+  return '<details class="gterm"><summary>교재 용어 · ' + esc(term) + '<i>ⓘ 뜻</i></summary><div class="gloss">' + g.map(([k, v]) => '<div><b>' + esc(k) + '</b> — ' + pyHi(v) + '</div>').join('') + '</div></details>';
+}
+/* 항목 id → 관련 '한눈에' 카드 */
+const MAPOF = {};
+G.map.forEach(m => [...(m.rows || []), ...(m.timeline || []).flatMap(z => z[1])].forEach(r => { if (r[4] && !(MAPOF[r[4]] || []).includes(m.id)) (MAPOF[r[4]] = MAPOF[r[4]] || []).push(m.id); }));
+['b07:3', 'c03:1', 'b12:0', 'b13:2', 'c08:1'].forEach(id => (MAPOF[id] = MAPOF[id] || []).push('neg'));
+const MAPT = Object.fromEntries([...G.map.map(m => [m.id, m.t]), ['neg', '📌 bù vs méi 한눈에']]);
 function pcard(p, n){
   const s = T.markState('gr', p.id);
   return '<article class="card gcard' + (s ? ' ' + s : '') + '" data-id="' + p.id + '" data-keys="' + esc(keysOf(p.f).join(' ')) + '"><div class="card-head"><span class="badge">' + n + '</span><span class="label" style="color:var(--ink);font-size:17px;flex:1">' + esc(p.t) + ((p.d.match(/\(HSK ([^)]*)\)/) || [])[1] ? ' <span class="badge" style="font-size:12px;vertical-align:2px">HSK ' + esc(p.d.match(/\(HSK ([^)]*)\)/)[1]) + '</span>' : '') + '</span>' + T.markBtns('gr', p.id) + '</div>' +
-    (p.term ? '<p class="gterm">교재 용어 · ' + esc(p.term) + '</p>' : '') +
+    (p.term ? termHTML(p.term) : '') +
     (p.key ? '<div class="gkeybox"><b>이것만 기억</b><span>' + pyHi(p.key) + '</span></div>' : '') +
     '<div class="gsec">공식</div><div class="gf">' + formulaHTML(p.f) + '</div>' +
+    (p.pic ? '<div class="gsec">어순 그림 <span class="muted" style="font-weight:500">· 번호 = 중국어 순서</span></div>' + picHTML(p.pic) : '') +
     '<div class="gsec">설명</div>' + descHTML(p.d) +
     (p.tip ? tipHTML(p.tip) : '') +
     '<div class="gsec">예문 <span class="muted" style="font-weight:500">· 한국어를 보고 먼저 말해 보세요</span></div>' +
     p.ex.map((e, i) => '<div class="gex"><p class="ko"><span class="gnum">' + (i + 1) + '</span>' + (e.tsc ? '<span class="badge accent" style="margin-right:6px">TSC 활용</span>' : '') + T.koHTML(e) + '</p>' + T.revealHTML(T.sayHTML(e)) + '</div>').join('') +
     (p.wrong && p.wrong.length ? '<div class="gsec">자주 틀리는 문장</div><div class="gwrong">' + p.wrong.map(([b, g]) => '<div class="gw"><span class="gx">✗</span><s>' + esc(b) + '</s></div><div class="gw"><span class="go">○</span><b>' + esc(g) + '</b></div>').join('') + '</div>' : '') +
+    (MAPOF[p.id] ? '<div>' + MAPOF[p.id].map(k => '<button type="button" class="maplink" data-map="' + k + '">📌 한눈에 · ' + esc(MAPT[k].replace(/^\S+\s/, '')) + ' ›</button>').join(' ') + '</div>' : '') +
     (p.fix ? '<p class="small muted" style="margin:12px 0 0">✏️ 사전 표기로 고침 — ' + esc(p.fix) + '</p>' : '') + '</article>';
 }
 /* 예문 속 공식 단어(핵심어)를 파란 글자로 (app.js T.markKeys) */
@@ -158,20 +247,53 @@ function statCard(list, label){
   return '<div class="card" id="statcard"><div class="stat"><b>' + d + '</b><span class="muted">/ ' + list.length + ' ' + label + '</span></div><div class="progress" style="margin-top:10px"><i style="width:' + (d / list.length * 100) + '%"></i></div></div>';
 }
 
-/* bù vs méi 한눈에 (접어 두는 카드, 교재 문법 탭 맨 위) */
+/* bù vs méi 한눈에 ('한눈에' 보기 안 카드) */
 function negCard(){
   const N = G.neg, grp = [['bù', 'bù를 쓰는 경우', '안 할 거다 · 습관 · 형용사 · shì · néng 앞'], ['méi', 'méi를 쓰는 경우', '없었던 일 · 없다 · 경험 · 진행'], ['etc', '그 밖의 부정', '']];
-  return '<details class="card negcard"' + (st.negOpen ? ' open' : '') + '><summary><b>📌 bù vs méi 한눈에</b><span class="small muted" style="margin-left:auto">부정 정리 ▾</span></summary>' +
+  return '<article class="card negcard" data-mapid="neg"><div class="card-head"><span class="label" style="color:var(--ink);font-size:17px;flex:1">📌 bù vs méi 한눈에</span></div>' +
     '<div class="gkeybox" style="margin-top:12px"><b>이것만 기억</b><span>' + pyHi(N.sum) + '</span></div>' +
     grp.map(([g, name, sub]) => '<div class="gsec">' + name + (sub ? ' <span class="muted" style="font-weight:500">· ' + esc(sub) + '</span>' : '') + '</div>' +
       N.rows.filter(r => r.g === g).map(r => '<div class="neg-r"><div class="neg-h"><b>' + esc(r.t) + '</b><span class="small muted">' + esc(r.where) + '</span></div><div class="gf"><div class="gf-line"><span class="gf-box">' + pyHi(r.f) + '</span></div></div>' +
         '<p class="ko" style="margin:6px 0 0;font-size:15px">' + T.koHTML(r) + '</p>' + T.sayHTML(r) +
-        (r.bad ? '<div class="gwrong" style="margin-top:6px"><div class="gw"><span class="gx">✗</span><s>' + esc(r.bad) + '</s></div></div>' : '') + '</div>').join('')).join('') + '</details>';
+        (r.bad ? '<div class="gwrong" style="margin-top:6px"><div class="gw"><span class="gx">✗</span><s>' + esc(r.bad) + '</s></div></div>' : '') + '</div>').join('')).join('') + '</article>';
+}
+/* ===== 한눈에 보기: 처음이라면 여기부터 + 정리 카드 ===== */
+const golink = id => id ? '<button type="button" class="golink" data-go="' + esc(id) + '">자세히 ›</button>' : '';
+const mex = (py, ko) => '<p class="mex"><span class="mpy">' + esc(py) + '</span><span class="mko">' + esc(ko) + '</span></p>';
+function startCard(){
+  const S = G.start, GLM = Object.fromEntries(G.gloss);
+  return '<article class="card" data-mapid="start"><div class="card-head"><span class="label" style="color:var(--ink);font-size:17px;flex:1">🧭 처음이라면 여기부터</span></div>' +
+    '<p class="gd1" style="margin-top:8px">문법 카드를 보기 전에 이것만 알면 훨씬 쉬워요.</p>' +
+    '<div class="gsec">① 중국어 문장은 이런 순서예요 (어순 기차)</div><div class="train">' +
+      S.train.map(([n, ex], i) => '<span class="car' + (n === '동사' ? ' v' : n === '~을' ? ' n' : '') + '"><b>' + esc(ex) + '</b>' + esc(n) + '</span>' + (i < S.train.length - 1 ? '<i>→</i>' : '')).join('') + '</div>' +
+    '<p class="small muted" style="margin:6px 0 10px">필요한 칸만 골라 써요. 예를 들어:</p>' + picHTML(S.pic) +
+    '<div class="gsec">② 한국어와 다른 점</div>' +
+      S.diffs.map(([t, bad, good, ko]) => '<div class="diff"><b>' + esc(t) + '</b>' + (bad ? '<div class="gwrong"><div class="gw"><span class="gx">✗</span><s>' + esc(bad) + '</s></div><div class="gw"><span class="go">○</span><b>' + esc(good) + '</b></div></div>' : '<div class="gwrong"><div class="gw"><span class="go">○</span><span>' + pyHi(good) + '</span></div></div>') + (ko ? '<p class="small muted" style="margin:4px 0 0">' + esc(ko) + '</p>' : '') + '</div>').join('') +
+    '<div class="gsec">③ 공식 읽는 법</div><div class="gf" style="margin-bottom:6px">' + formulaHTML('누가 + zài + 장소 + 동사 (+ ~을)') + '</div>' +
+      '<div class="lgd">' + S.legend.map(([k, v]) => '<b>' + esc(k) + '</b><span>' + esc(v) + '</span>').join('') + '</div>' +
+    '<div class="gsec">④ 자주 나오는 문법 용어</div><div class="gl-l">' + S.terms.map(k => '<div><b>' + esc(k) + '</b> — ' + pyHi(GLM[k]) + '</div>').join('') + '</div>' +
+    '<p class="small muted" style="margin:10px 0 0">카드의 ‘교재 용어’ 옆 <b style="color:var(--brand-text)">ⓘ 뜻</b>을 누르면 그 용어 풀이가 나와요.</p></article>';
+}
+function mapCard(m){
+  const row = ([h, f, py, ko, id, bad]) => '<div class="mrow"><div class="mrow-h"><b>' + esc(h) + '</b>' + golink(id) + '</div><div class="gf" style="margin-top:6px"><div class="gf-line">' + f.split(' + ').map(x => '<span class="gf-box">' + pyHi(x) + '</span>').join('<span class="gf-plus">+</span>') + '</div></div>' + mex(py, ko) +
+    (bad ? '<div class="gwrong" style="margin-top:6px"><div class="gw"><span class="gx">✗</span><s>' + esc(bad) + '</s></div></div>' : '') + '</div>';
+  const tl = m.timeline ? '<div class="tl">' + m.timeline.map(([z, xs]) => '<div class="tl-z' + (z === '지금' ? ' now' : '') + '">' + (z === '지난 일' ? '◀ ' : '') + esc(z) + (z === '앞으로' ? ' ▶' : '') + '</div>' +
+    xs.map(([k, h, py, ko, id]) => '<div class="tl-i"><div class="mrow-h"><span><b>' + esc(k) + '</b> <span class="small">' + esc(h) + '</span></span>' + golink(id) + '</div>' + mex(py, ko) + '</div>').join('')).join('') + '</div>' : '';
+  return '<article class="card" data-mapid="' + m.id + '"><div class="card-head"><span class="label" style="color:var(--ink);font-size:17px;flex:1">' + esc(m.t) + '</span></div>' +
+    '<div class="gkeybox" style="margin-top:12px"><b>이것만 기억</b><span>' + pyHi(m.key) + '</span></div>' + tl + (m.rows || []).map(row).join('') +
+    (m.chips ? '<div class="gsec">묻는 말 모음</div><div class="mchips">' + m.chips.map(([a, b]) => '<span><b>' + esc(a) + '</b> ' + esc(b) + '</span>').join('') + '</div>' : '') + '</article>';
+}
+function viewMap(){
+  return '<p class="small muted" style="margin:12px 0 4px">처음이라면 🧭부터 보세요. 헷갈리는 문법을 한 장씩 모았어요. ‘자세히 ›’를 누르면 그 문법 카드로 가요.</p>' +
+    '<div class="chips" style="flex-wrap:wrap;overflow:visible">' + [['start', '🧭 처음'], ...G.map.map(m => [m.id, m.t.split(' (')[0]]), ['neg', '📌 bù·méi']].map(([k, n]) => '<button class="chip" type="button" data-map="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
+    startCard() + G.map.map(mapCard).join('') + negCard();
 }
 function viewBook(){
   const B = curBook(), all = B.flatMap(u => u.points);
   if (st.unit !== 'all' && !B.some(u => u.id === st.unit)) st.unit = 'all';
-  let h = negCard() + '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>' +
+  const seg = '<div class="row" style="margin-top:14px"><span class="seg" id="bookseg" style="flex:1;display:flex">' + [['map', '🧭 한눈에'], ['b1', '기초 (1권)'], ['b2', '심화 (2권)']].map(([k, n]) => '<button type="button" data-book="' + k + '" aria-pressed="' + (st.book === k) + '" style="flex:1">' + n + '</button>').join('') + '</span></div>';
+  if (st.book === 'map') { view.innerHTML = seg + viewMap(); markKeys(); return; }
+  let h = seg +
     statCard(all, (st.book === 'b2' ? '심화' : '기초') + ' 문법 외움') +
     '<div class="chips">' + [['all', '전체'], ...B.map(u => [u.id, u.lesson])].map(([id, n]) => '<button class="chip" type="button" data-unit="' + id + '" aria-pressed="' + (st.unit === id) + '">' + esc(n) + '</button>').join('') + '</div><div class="chips">' + T.wrongToggle(onlyWrong, wrongN(all)) + '</div>';
   /* 전체: 목차만 (과를 누르면 그 과만 펼침) — 페이지가 너무 길어지지 않게 */
@@ -270,8 +392,14 @@ function viewPractice(){
 
 const VIEWS = {book: viewBook, extra: viewExtra, up: viewUp, conj: viewConj, memo: viewMemo, practice: viewPractice};
 const render = () => VIEWS[st.tab]();
-view.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('negcard')) { st.negOpen = e.target.open; saveSt(); } }, true);
+function openMap(k){
+  st.tab = 'book'; st.book = 'map'; onlyWrong = false; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render();
+  const el = view.querySelector('[data-mapid="' + CSS.escape(k) + '"]');
+  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, -64); el.classList.add('flash-in'); }, 80);
+}
 view.addEventListener('click', e => {
+  const gl = e.target.closest('[data-go]'); if (gl) { history.replaceState(null, '', '#' + gl.dataset.go); openHash(); return; }
+  const mp = e.target.closest('[data-map]'); if (mp) { openMap(mp.dataset.map); return; }
   const bk = e.target.closest('[data-book]'); if (bk) { st.book = bk.dataset.book; st.unit = 'all'; saveSt(); render(); return; }
   const u = e.target.closest('[data-unit]'); if (u) { const toc = u.classList.contains('gtoc'); st.unit = u.dataset.unit; saveSt(); render(); if (toc) { const c = view.querySelector('.chips'); if (c) c.scrollIntoView({block: 'start'}); } return; }
   const cj = e.target.closest('[data-cj]'); if (cj) { st.cj = cj.dataset.cj; onlyWrong = false; saveSt(); render(); return; }
@@ -286,6 +414,7 @@ function go(t){ st.tab = t; onlyWrong = false; deck = []; saveSt(); T.tabs($('#t
 /* 바로 가기: grammar/#항목id (3부분 문장별 문법 버튼에서 연결) — 그 탭·책·과를 열고 카드로 이동 */
 function openHash(){
   const id = decodeURIComponent(location.hash.slice(1)); if (!id) return false;
+  if (id.startsWith('map:')) { openMap(id.slice(4)); return true; }
   let ok = false;
   for (const [b, B] of Object.entries(BOOKS)) { const u = B.find(x => x.points.some(p => p.id === id)); if (u) { st.tab = 'book'; st.book = b; st.unit = u.id; ok = true; break; } }
   if (!ok && G.extra.some(p => p.id === id)) { st.tab = 'extra'; ok = true; }
