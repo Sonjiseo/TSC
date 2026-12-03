@@ -784,7 +784,8 @@ const updateSide = () => {
   const tab = document.querySelector('#tabs [aria-selected="true"]'), attr = (T.chapnav && tab && T.chapnav[tab.dataset.id]) || '';
   const chips = attr ? [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all') : [];
   const items = wideMQ.matches ? tocItems() : [];
-  if (!wideMQ.matches || (items.length < 2 && chips.length < 2)) { if (el) el.remove(); document.body.classList.remove('has-tocside'); sideSig = ''; return; }
+  /* 탭이 있는 페이지는 목차가 없는 탭에서도 자리를 지켜 화면이 옆으로 흔들리지 않게 한다 */
+  if (!wideMQ.matches || (items.length < 2 && chips.length < 2 && !tab)) { if (el) el.remove(); document.body.classList.remove('has-tocside'); sideSig = ''; return; }
   const fold = !!document.querySelector('#view .card.foldable');
   const sig = attr + '|' + items.map(t => t.n + t.text).join('|') + '|' + chips.map(b => b.getAttribute(attr) + b.getAttribute('aria-pressed')).join(',') + '|' + fold;
   if (el && sig === sideSig) return;
@@ -797,8 +798,9 @@ const updateSide = () => {
       if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 70}); } }
     }); }
   el.dataset.attr = attr;
-  el.innerHTML = '<div class="toc-h" style="margin-top:0">☰ 목차</div>' +
-    (fold ? '<div class="row" style="gap:6px;margin:4px 0 6px"><button class="btn soft" type="button" data-foldall="1" style="flex:1;padding:6px 8px;font-size:13px">모두 접기</button><button class="btn soft" type="button" data-foldall="0" style="flex:1;padding:6px 8px;font-size:13px">모두 펼치기</button></div>' : '') +
+  el.innerHTML = '<div class="ts-top"><div class="ts-title">목차</div>' +
+    (fold ? '<div class="ts-fold"><button class="btn" type="button" data-foldall="1">모두 접기</button><button class="btn" type="button" data-foldall="0">모두 펼치기</button></div>' : '') + '</div>' +
+    (items.length < 2 && chips.length < 2 ? '<p class="ts-empty">이 화면은 목차 없이 한 장으로 봐요.</p>' : '') +
     (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list" id="tocside-items">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
     (chips.length > 1 ? '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div>' : '');
   document.body.classList.add('has-tocside');

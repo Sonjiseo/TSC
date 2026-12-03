@@ -540,10 +540,19 @@ body.modu .say .mg.s{border:1.5px dashed var(--muted);border-radius:7px;padding:
 .tocside{display:none}
 @media (min-width:1180px){
   body.has-tocside{padding-left:272px}
-  .tocside{display:block;position:fixed;left:0;top:59px;bottom:0;width:256px;overflow-y:auto;padding:16px 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
+  /* 위 막대는 창 전체 폭으로(목차 위까지 한 줄로 이어짐), 안의 버튼은 본문과 같은 줄에 맞춤 */
+  body.has-tocside .topbar{margin-left:-272px;padding-left:272px}
+  .tocside{display:block;position:fixed;left:0;top:59px;bottom:0;width:256px;overflow-y:auto;padding:0 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
   body.has-tocside .chapnav{left:284px}
   body.has-tocside .chapnav .cn-toc{visibility:hidden}
 }
 .tocside .toc-list{gap:1px}
 .tocside .toc-i{min-height:34px;padding:6px 10px;font-size:14px;line-height:1.4}
-.tocside .toc-i.here{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand);font-weight:700}
+.tocside .toc-i.here{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand);border-radius:0 10px 10px 0;font-weight:700}
+.tocside .ts-top{position:sticky;top:0;z-index:1;background:var(--bg);padding:14px 0 8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tocside .ts-title{font-size:13px;font-weight:750;color:var(--ink);padding:0 10px}
+.tocside .ts-fold{display:flex;gap:6px;margin-top:8px}
+.tocside .ts-fold .btn{flex:1;min-height:34px;padding:4px 8px;font-size:13px;font-weight:650;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink)}
+.tocside .ts-fold .btn:hover{background:var(--brand-soft)}
+.tocside .ts-empty{margin:14px 10px;font-size:13px;color:var(--muted);line-height:1.5}
+.tocside .toc-h{padding:0 10px}
