@@ -744,6 +744,8 @@ const updateChapnav = () => {
     const target = now[d.dataset.dir === 'prev' ? c - 1 : (c < 0 ? 0 : c + 1)];
     if (target) { target.click(); scrollTo({top: 0}); } };
 };
+/* 상자 모두 접기·펼치기: 목차 제목 줄에 들어가는 작은 버튼 두 개(시트·PC 목차 공용) */
+const FOLDBTNS = '<span class="ts-fold"><button type="button" data-foldall="1" title="상자 모두 접기" aria-label="상자 모두 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg>접기</button><button type="button" data-foldall="0" title="상자 모두 펼치기" aria-label="상자 모두 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>펼치기</button></span>';
 /* 목차 시트: 단원 목록(단원 버튼) + 지금 화면 안의 항목(카드 제목·소제목)으로 바로 이동 */
 const openToc = attr => {
   let sh = document.getElementById('tocsheet');
@@ -758,8 +760,7 @@ const openToc = attr => {
   sh.dataset.attr = attr;
   const chips = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
   const items = tocItems();
-  sh.innerHTML = '<div class="panel toc-panel"><div class="row"><h3 style="margin:0">목차</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
-    (document.querySelector('#view .card.foldable') ? '<div class="row" style="gap:8px;margin-top:10px"><button class="btn soft" type="button" data-foldall="1" style="flex:1">모두 접기</button><button class="btn soft" type="button" data-foldall="0" style="flex:1">모두 펼치기</button></div>' : '') +
+  sh.innerHTML = '<div class="panel toc-panel"><div class="row" style="gap:4px"><h3 style="margin:0">목차</h3><span class="spacer"></span>' + (document.querySelector('#view .card.foldable') ? FOLDBTNS : '') + '<button class="btn ghost" type="button" data-close>닫기</button></div>' +
     (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
     '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div></div>';
   sh.classList.add('open');
@@ -799,8 +800,10 @@ const updateSide = () => {
       if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 58}); } }
     }); }
   el.dataset.attr = attr;
-  el.innerHTML = '<div class="ts-top"><div class="ts-head"><span class="ts-title">목차</span><button type="button" class="ts-close" data-sidetoggle aria-label="목차 숨기기" title="목차 숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>' +
-    (fold ? '<div class="ts-fold"><button class="btn" type="button" data-foldall="1">모두 접기</button><button class="btn" type="button" data-foldall="0">모두 펼치기</button></div>' : '') + '</div>' +
+  /* 머리 한 줄: 목차 · [접기][펼치기](상자 모두) · « 목차 숨기기 */
+  el.innerHTML = '<div class="ts-top"><span class="ts-title">목차</span>' +
+    (fold ? FOLDBTNS : '') +
+    '<button type="button" class="ts-close" data-sidetoggle aria-label="목차 숨기기" title="목차 숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>' +
     (items.length < 2 && chips.length < 2 ? '<p class="ts-empty">이 화면은 목차 없이 한 장으로 봐요.</p>' : '') +
     (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list" id="tocside-items">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
     (chips.length > 1 ? '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div>' : '');

@@ -560,16 +560,16 @@ body.modu .say .mg.s{border:1.5px dashed var(--muted);border-radius:7px;padding:
 .tocside-open{display:none;position:fixed;left:12px;top:59px;z-index:19;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
 .tocside-open:hover,.tocside .ts-close:hover{background:var(--brand-soft)}
 .tocside-open svg{width:16px;height:16px}
-.tocside .ts-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tocside .ts-close{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer;flex:none}
 .tocside .ts-close svg{width:16px;height:16px}
 .tocside .toc-list{gap:1px}
 .tocside .toc-i{min-height:34px;padding:6px 10px;font-size:14px;line-height:1.4}
 .tocside .toc-i.here{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand);border-radius:0 10px 10px 0;font-weight:700}
-.tocside .ts-top{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0 8px;margin-bottom:2px;border-bottom:1px solid var(--line)}
-.tocside .ts-title{font-size:13px;font-weight:750;color:var(--ink);padding:0 10px}
-.tocside .ts-fold{display:flex;gap:6px;margin-top:8px}
-.tocside .ts-fold .btn{flex:1;min-height:34px;padding:4px 8px;font-size:13px;font-weight:650;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink)}
-.tocside .ts-fold .btn:hover{background:var(--brand-soft)}
+.tocside .ts-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px;background:var(--bg);padding:8px 0;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tocside .ts-title{flex:1;font-size:13px;font-weight:750;color:var(--ink);padding:0 10px}
+.ts-fold{display:flex;gap:2px}
+.ts-fold button{display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+.ts-fold button:hover{background:var(--brand-soft);color:var(--brand-text)}
+.ts-fold svg{width:14px;height:14px}
 .tocside .ts-empty{margin:14px 10px;font-size:13px;color:var(--muted);line-height:1.5}
-.tocside .toc-h{padding:0 10px}
+.tocside .toc-h{padding:0 10px;margin:12px 0 4px}
