@@ -625,7 +625,7 @@ T.topbar = ({title, sub, home = '../'}) => {
     sec('병음 단어 색 <span class="muted">종류마다 켜고 끄기</span>') +
     '<div class="pos-grid">' + pos.map(([k, c, l, ex]) => '<label class="pos-chip p-' + c + '"><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '><span><b>' + l + '</b><small>' + ex + '</small></span></label>').join('') + '</div>' +
     '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말은 색이 없어요.</p>' +
-    tg('pat', '패턴 밑줄', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 보라 밑줄. 누르면 뜻이 나와요.') +
+    tg('pat', '패턴 형광펜', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 노란 형광펜. 누르면 뜻이 나와요.') +
     sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
   document.body.append(sheet);

@@ -137,7 +137,7 @@ for key in sorted(W):
     c = classify(py, ko); cnt[c] = cnt.get(c, 0) + 1
     if c != guess(ko): out[key] = c
     d = detail(py, ko, c)
-    if d != BASE.get(c) or c == 'o': det[key] = d
+    if d != BASE.get(c) or c in 'of': det[key] = d
 open(os.path.join(R, '..', '..', 'assets', 'pos.js'), 'w').write(
     '/* 병음 단어 종류 표 (tools/pos/build.py가 만듦 — 직접 고치지 말 것). POS: 뜻으로 짐작한 것과 다른 단어만, POS2: 세부 품사(기본 동사·형용사·명사·부사와 다를 때) */\n'
     'TSC.POS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'

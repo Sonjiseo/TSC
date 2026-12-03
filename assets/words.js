@@ -209,7 +209,7 @@ document.addEventListener('keydown', e => {
 const SCALES = [
   {t: '정도 · 약한 → 강한 (대략)', scale: true, keys: ['yǒudiǎnr', 'bǐjiào', 'hěn', 'zhēn', 'tèbié', 'fēicháng', 'tài', 'jí'], ko: /조금|비교적|매우|정말|특히|아주|너무|극히/,
     w: [['yǒudiǎnr', '조금 (마음에 안 들 때)'], ['bǐjiào', '비교적'], ['hěn', '매우 (가장 기본)'], ['zhēn', '정말 (감탄)'], ['tèbié', '특히, 아주'], ['fēicháng', '대단히, 아주'], ['tài … le', '너무 ~하다'], ['… jí le', '극히, 엄청']],
-    note: 'hěn은 습관처럼 붙여서 뜻이 약해요. yǒudiǎnr은 불만, tài … le는 지나침·감탄에 써요.'},
+    note: 'yǒudiǎnr은 불만, tài … le는 지나침·감탄에 써요.'},
   {t: '얼마나 자주 · 가끔 → 늘', scale: true, keys: ['yǒushíhou', 'chángcháng', 'cháng', 'jīngcháng', 'zǒngshì'], ko: /가끔|자주|늘/,
     w: [['yǒushíhou', '가끔'], ['chángcháng', '자주'], ['jīngcháng', '자주 (말·글 모두)'], ['zǒngshì', '늘, 언제나']]},
   {t: '좋다 · 약한 → 강한', scale: true, keys: ['búcuò', 'hǎo', 'bàng'], ko: /좋다|괜찮다|훌륭/,
@@ -298,7 +298,30 @@ const toneHTML = info => { const r = T.toneOf(info); if (!r) return '';
   return '<div class="tw-sc"><div class="tw-sh">🎵 ' + esc(t) + '</div><div class="tw-sl">' +
     g.w.map(([py, ko], j) => '<span class="tw-si' + (j === i ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
     '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>'; };
-T.wordExtraHTML = info => posHTML(info) + toneHTML(info);
+/* 꼭 알아야 할 문법 팁 (2026-12-03, 꼭 필요한 것만): [병음들, 뜻 조건, 팁] — 병음은 성조 그대로 */
+const GTIPS = [
+  [['le'], /변화|됐다|되다/, '문장 끝 le = 새로 그렇게 됐다: Tiān hēi le. (날이 어두워졌어요)'],
+  [['le'], /완료|했다/, '동사 뒤 le = 끝난 일. 안 했을 때는 le를 빼고 méi + 동사: Wǒ méi qù.'],
+  [['guo'], null, '동사 뒤 guo = ~한 적 있다(경험). 안 해 봤으면 méi + 동사 + guo: Wǒ méi qùguo.'],
+  [['de'], /의|것|하게|정도|결과/, 'de는 세 가지로 써요: 명사 앞 꾸밈(wǒ de shū) · 동사 앞 꾸밈(~하게) · 동사 뒤 정도(pǎo de kuài). 소리는 모두 de.'],
+  [['bù', 'bú'], /않/, 'bù = 지금·습관·하려는 마음의 부정(안 해요). 지난 일은 méi: Zuótiān wǒ méi qù. yǒu의 부정은 méiyǒu (bù yǒu ✗).'],
+  [['méi'], null, 'méi = 지난 일·경험의 부정(안 했어요), yǒu의 부정(méiyǒu). 습관·하려는 마음의 부정은 bù.'],
+  [['hěn'], /매우/, '형용사 앞에 습관처럼 붙여요: Tā hěn gāo. hěn 없이 Tā gāo.라고 하면 비교하는 느낌이 나요.'],
+  [['ma'], null, '보통 문장 끝에 ma → 예/아니요 질문. shénme·nǎr 같은 묻는 말이 있으면 ma를 붙이지 않아요.'],
+  [['èr', 'liǎng'], null, '숫자를 셀 때·번호·날짜는 èr(èr hào), 개수와 시각은 liǎng(liǎng ge rén, liǎng diǎn). 12처럼 두 자리는 shí\'èr.'],
+  [['zài'], /~에/, 'zài + 곳 + 동사 = ~에서 ~하다: Wǒ zài gōngsī gōngzuò. zài + 동사 = ~하는 중.'],
+  [['zài'], /다시|또/, 'zài = 앞으로 다시(Míngtiān zài lái). 이미 또 했으면 yòu(Tā yòu lái le).'],
+  [['jiù'], /^바로/, 'jiù = 생각보다 일찍·빨리(Bā diǎn jiù lái le) ↔ cái = 생각보다 늦게(Shí diǎn cái lái).'],
+  [['yǒudiǎnr', 'yìdiǎnr'], null, 'yǒudiǎnr + 형용사 = 좀 ~하다(불만): yǒudiǎnr guì. 형용사 + yìdiǎnr = 좀 더 ~(비교·부탁): piányi yìdiǎnr.'],
+  [['bǐ'], null, 'A bǐ B + 형용사. hěn·fēicháng은 못 써요(Tā bǐ wǒ hěn gāo ✗) → gāo yìdiǎnr · gāo duō le.'],
+  [['yě'], /도/, 'yě는 주어 뒤, 동사 앞: Wǒ yě qù. (Yě wǒ qù ✗) dōu와 함께면 yě dōu.'],
+  [['yǒu'], /있다/, '곳 + yǒu + 물건(무엇이 있는지): Zhuōzi shang yǒu yì běn shū. 물건 + zài + 곳(어디에 있는지): Shū zài zhuōzi shang.'],
+  [['jǐ'], null, 'jǐ = 10보다 작을 것 같을 때, 세는 말과 함께(jǐ ge). 큰 수·값은 duōshao.'],
+];
+const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
+T.gtipOf = info => { const me = gk(info.py), ko = info.ko || ''; const t = GTIPS.find(([ps, re]) => ps.some(p => gk(p) === me) && (!re || re.test(ko))); return t ? t[2] : ''; };
+const gtipHTML = info => { const t = T.gtipOf(info); return t ? '<div class="tw-gt"><b>💡 문법 팁</b> ' + esc(t) + '</div>' : ''; };
+T.wordExtraHTML = info => posHTML(info) + gtipHTML(info) + toneHTML(info);
 /* 문장 속 단어 → 뜻 말풍선 */
 let tip = null, tipFor = null;
 const closeTip = () => { if (tip) tip.remove(); tip = null; if (tipFor) tipFor.classList.remove('on'); tipFor = null; };
@@ -318,7 +341,7 @@ document.addEventListener('click', e => {
   const r = T.relOf(info);
   const pairs = r && (r.syn || r.ant || r.rel);
   tip.innerHTML = '<div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
-    posHTML(info) +
+    posHTML(info) + gtipHTML(info) +
     (r && r.note ? '<div class="small muted" style="margin-top:4px">💡 ' + esc(r.note) + '</div>' : '') +
     (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">📐 패턴 ' + esc(x) + '</div>').join('') : '') +
     (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
