@@ -14,8 +14,8 @@
 .sm-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:800;margin-right:8px;vertical-align:1px}
 .sm-t{font-weight:700;font-size:15.5px}
 .sm-ex{margin:4px 0 0 30px;font-size:14.5px;line-height:1.55}
-.sm-ex .ok{color:var(--brand-text);font-weight:650}
-.sm-ex .ng{color:var(--muted);text-decoration:line-through}
+.sm-ex .ok{color:var(--good);font-weight:650}
+.sm-ex .ng{color:var(--bad);text-decoration:line-through}
 .sm-ex .ko{color:var(--muted);font-size:13px}
 .sm-unit{margin:18px 0 6px;font-size:15px;font-weight:800}
 .sm-unit small{font-weight:600;color:var(--muted);margin-left:6px}
@@ -24,8 +24,8 @@
 .sm-row .sm-t{font-size:14.5px}
 .sm-row .sm-k{margin-top:2px;font-size:14.5px;line-height:1.55}
 .sm-row .sm-w{margin-top:3px;font-size:13.5px}
-.sm-row .sm-w s{color:var(--muted)}
-.sm-row .sm-w b{color:var(--brand-text)}
+.sm-row .sm-w s{color:var(--bad)}
+.sm-row .sm-w b{color:var(--good)}
 .gk{color:var(--brand-text);font-weight:700}
 .sm-row details{margin-top:4px}
 .sm-row summary{font-size:13px;color:var(--muted);font-weight:650;cursor:pointer;padding:4px 0}
@@ -40,7 +40,7 @@
   </section>
   <div class="chips" id="filter"></div>
   <section id="view"></section>
-  <p class="foot"><a href="./">문법·표현 페이지로 돌아가기</a></p>
+  <p class="foot"><a class="btn" href="./">‹ 문법·표현 페이지로 돌아가기</a></p>
 </main>
 <script>
 const T = TSC, {esc, $} = T, G = window.GR;
