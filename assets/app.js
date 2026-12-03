@@ -552,16 +552,18 @@ T.topbar = ({title, sub, home = '../'}) => {
     '<button class="icon-btn" type="button" id="open-search" aria-label="검색">' + I.search + '</button><button class="icon-btn" type="button" id="open-settings" aria-label="보기 설정">' + I.gear + '</button></div>';
   document.body.prepend(bar);
   const sheet = document.createElement('div');
-  sheet.className = 'sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', '보기 설정');
+  sheet.className = 'sheet set-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', '보기 설정');
   const tg = (k, label, hint) => '<label class="toggle"><span>' + label + (hint ? '<br><span class="small muted">' + hint + '</span>' : '') + '</span><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '></label>';
-  sheet.innerHTML = '<div class="panel"><div class="row"><h3 style="margin:0">보기 설정</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
-    tg('cover', '답을 가리고 시작', '눌러야 중국어가 보여요. 스스로 말해 본 뒤 확인하세요.') +
-    tg('py', '병음 보기') + tg('pitch', '성조 높낮이 표시', '한글 글자 크기·높이로 성조를 보여 줘요: 4성 가장 크게, 1성 크고 높게, 2성 보통, 3성 작고 낮게, 경성 가장 작게.') + tg('brk', '끊어 읽기 표시', '/ 표시에서 잠깐 쉬어 읽어요.') + tg('hg', '한글 발음 보기', '한글 위의 선이 성조예요. ─1성 ／2성 ⌄3성 ＼4성') +
-    '<div class="pos-set"><div class="pos-h">병음 단어 색 <span class="small muted">종류마다 켜고 끌 수 있어요</span></div>' +
-    [['posV', 'v', '동사', 'qù · chī · xǐhuan', '움직임·행동 (가다, 먹다)'], ['posA', 'a', '형용사', 'hǎo · máng · piányi', '모양·상태 (좋다, 바쁘다)'], ['posN', 'n', '명사', 'gōngsī · shíjiān', '사람·물건·때·곳 (회사, 시간)'], ['posF', 'f', '기능어', 'le · de · hěn · yě', '문법 역할을 하는 짧은 말·부사·접속사']]
-      .map(([k, c, l, ex, h]) => '<label class="toggle"><span><b class="pos-dot p-' + c + '">' + l + '</b> <span class="pos-ex p-' + c + '">' + ex + '</span><br><span class="small muted">' + h + '</span></span><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '></label>').join('') +
-    '<p class="small muted" style="margin:4px 0 0">대명사(wǒ·nǐ)·숫자·세는 말(ge)·인사말은 색을 칠하지 않아요. 뜻은 단어를 누르면 나와요.</p></div>' +
-    '<div class="toggle"><span>화면 테마</span><span class="seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</span></div>' +
+  const sec = t => '<div class="set-h">' + t + '</div>';
+  const pos = [['posV', 'v', '동사', 'qù · chī'], ['posA', 'a', '형용사', 'hǎo · máng'], ['posN', 'n', '명사', 'gōngsī · shū'], ['posF', 'f', '기능어', 'le · de · hěn']];
+  sheet.innerHTML = '<div class="panel"><div class="set-top"><h3>보기 설정</h3><button class="btn ghost" type="button" data-close>닫기</button></div>' +
+    sec('공부 방식') + tg('cover', '답을 가리고 시작', '먼저 말해 본 뒤 눌러서 확인해요.') +
+    sec('보이는 글자') + tg('py', '병음 보기') + tg('hg', '한글 발음 보기', '위의 선이 성조: ─1성 ／2성 ⌄3성 ＼4성') +
+    tg('pitch', '성조 높낮이 표시', '한글 크기·높이로 성조 표시 (4성 크게·3성 작게)') + tg('brk', '끊어 읽기 표시', '/ 에서 잠깐 쉬어 읽어요.') +
+    sec('병음 단어 색 <span class="muted">종류마다 켜고 끄기</span>') +
+    '<div class="pos-grid">' + pos.map(([k, c, l, ex]) => '<label class="pos-chip p-' + c + '"><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '><span><b>' + l + '</b><small>' + ex + '</small></span></label>').join('') + '</div>' +
+    '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말·인사말은 색이 없어요.</p>' +
+    sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
   document.body.append(sheet);
   const open = () => sheet.classList.add('open'), close = () => sheet.classList.remove('open');

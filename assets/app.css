@@ -466,3 +466,32 @@ body.posF .tw.p-f:not(.gkey){color:var(--pos-f);font-weight:600}
 .pos-h{font-weight:750;margin-bottom:2px}
 .pos-dot.p-v,.pos-ex.p-v{color:var(--pos-v)}.pos-dot.p-a,.pos-ex.p-a{color:var(--pos-a)}.pos-dot.p-n,.pos-ex.p-n{color:var(--pos-n)}.pos-dot.p-f,.pos-ex.p-f{color:var(--pos-f)}
 .pos-ex{font-weight:650;font-size:14px}
+
+/* 보기 설정 창 (2026-12-03 정리): 화면보다 길면 안에서 스크롤, 제목 줄 고정, 묶음 제목, 스위치 */
+.set-sheet .panel{max-height:90vh;overflow-y:auto;overscroll-behavior:contain;padding-top:0}
+.set-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.set-top h3{margin:0;font-size:18px}
+.set-h{margin:16px 0 2px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.set-h .muted{font-weight:600}
+.set-sheet .toggle{min-height:48px;padding:9px 0}
+.set-sheet .toggle>span{font-weight:650;line-height:1.35}
+.set-sheet .toggle .small{font-weight:500;font-size:12.5px}
+.set-sheet .toggle input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;margin:0;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .15s}
+.set-sheet .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.set-sheet .toggle input:checked{background:var(--brand)}
+.set-sheet .toggle input:checked::after{transform:translateX(18px)}
+.set-sheet .toggle input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pos-chip{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border:1.5px solid var(--line-strong);border-radius:12px;cursor:pointer;background:var(--surface)}
+.pos-chip input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.pos-chip span{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.pos-chip b{font-size:15px}
+.pos-chip small{font-size:12.5px;font-weight:650;overflow-wrap:anywhere}
+.pos-chip.p-v b,.pos-chip.p-v small{color:var(--pos-v)}.pos-chip.p-a b,.pos-chip.p-a small{color:var(--pos-a)}
+.pos-chip.p-n b,.pos-chip.p-n small{color:var(--pos-n)}.pos-chip.p-f b,.pos-chip.p-f small{color:var(--pos-f)}
+.pos-chip:has(input:checked){background:var(--surface-2)}
+.pos-chip.p-v:has(input:checked){border-color:var(--pos-v)}.pos-chip.p-a:has(input:checked){border-color:var(--pos-a)}
+.pos-chip.p-n:has(input:checked){border-color:var(--pos-n)}.pos-chip.p-f:has(input:checked){border-color:var(--pos-f)}
+.set-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.set-seg{display:flex;width:100%;margin-top:8px}
+.set-seg button{flex:1;min-height:40px}
