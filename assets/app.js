@@ -753,7 +753,7 @@ const openToc = attr => {
       const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); sh.classList.remove('open'); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const b = [...document.querySelectorAll('#view .chips [' + sh.dataset.attr + ']')].find(x => x.getAttribute(sh.dataset.attr) === u.dataset.gotoUnit); sh.classList.remove('open'); if (b) { b.click(); scrollTo({top: 0}); } }
-      if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - 70; navHold = Date.now() + 700; scrollTo({top}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - 58; navHold = Date.now() + 700; scrollTo({top}); } }
     }); }
   sh.dataset.attr = attr;
   const chips = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
@@ -795,7 +795,7 @@ const updateSide = () => {
       const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const a = el.dataset.attr, b = [...document.querySelectorAll('#view .chips [' + a + ']')].find(x => x.getAttribute(a) === u.dataset.gotoUnit); if (b) { b.click(); scrollTo({top: 0}); } }
-      if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 70}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 58}); } }
     }); }
   el.dataset.attr = attr;
   el.innerHTML = '<div class="ts-top"><div class="ts-title">목차</div>' +
@@ -811,7 +811,7 @@ const spy = () => {
   spyTick = 0;
   const box = document.getElementById('tocside-items'); if (!box) return;
   const items = tocItems(); let cur = -1;
-  items.forEach((t, i) => { if (t.el.getBoundingClientRect().top < 120) cur = i; });
+  items.forEach((t, i) => { if (t.el.getBoundingClientRect().top < 108) cur = i; });
   box.querySelectorAll('.toc-i').forEach((b, i) => b.classList.toggle('here', i === cur));
   const h = box.querySelector('.here'), side = document.getElementById('tocside');
   if (h && side) { const r = h.getBoundingClientRect(), sr = side.getBoundingClientRect(); if (r.top < sr.top + 40 || r.bottom > sr.bottom - 20) side.scrollTop += r.top - sr.top - sr.height / 3; }

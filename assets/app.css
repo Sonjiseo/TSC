@@ -30,9 +30,11 @@ button{cursor:pointer}
 
 /* 상단 바 */
 .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex;align-items:center;gap:10px;height:58px}
-.topbar .title{flex:1;min-width:0;font-weight:750;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar .title small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.topbar .wrap{display:flex;align-items:center;gap:8px;height:46px}
+.topbar .icon-btn{width:36px;height:36px;border-radius:10px}
+.topbar .icon-btn svg{width:18px;height:18px}
+.topbar .title{flex:1;min-width:0;font-size:15px;line-height:1.25;font-weight:750;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .title small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.15}
 .icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink);flex:none}
 .icon-btn svg{width:20px;height:20px}
 
@@ -542,7 +544,7 @@ body.modu .say .mg.s{border:1.5px dashed var(--muted);border-radius:7px;padding:
   body.has-tocside{padding-left:272px}
   /* 위 막대는 창 전체 폭으로(목차 위까지 한 줄로 이어짐), 안의 버튼은 본문과 같은 줄에 맞춤 */
   body.has-tocside .topbar{margin-left:-272px;padding-left:272px}
-  .tocside{display:block;position:fixed;left:0;top:59px;bottom:0;width:256px;overflow-y:auto;padding:0 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
+  .tocside{display:block;position:fixed;left:0;top:47px;bottom:0;width:256px;overflow-y:auto;padding:0 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
   body.has-tocside .chapnav{left:284px}
   body.has-tocside .chapnav .cn-toc{visibility:hidden}
 }
