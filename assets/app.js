@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -22,6 +22,8 @@ T.applySettings = () => {
     document.body.classList.toggle('hide-hz', !settings.hz);
     document.body.classList.toggle('hide-brk', !settings.brk);
     document.body.classList.toggle('pitch', settings.pitch !== false);
+    ['V', 'A', 'N', 'F'].forEach(x => document.body.classList.toggle('pos' + x, !!settings['pos' + x]));
+    document.body.classList.toggle('posc', ['V', 'A', 'N', 'F'].some(x => settings['pos' + x]));
   }
 };
 T.setSetting = (k, v) => { settings[k] = v; T.save('tsc-settings', settings); T.applySettings(); document.dispatchEvent(new CustomEvent('tsc:settings')); };
@@ -188,7 +190,12 @@ T.wordHTML = (w, extra) => T.wordChip(T.wordInfo(w), extra);
 /* row: {hz, py, hg, tones:[[소리,성조],...], ko} */
 /* 끊어 읽기: 문장 속 " / " 를 표시용 span으로 */
 T.brk = html => html.replaceAll(' / ', ' <span class="brk" aria-hidden="true">/ </span>');
-const twSpan = (text, info) => '<span class="tw" role="button" tabindex="0" data-tw="' + esc(JSON.stringify(info)) + '">' + text + '</span>';
+/* 단어 종류(품사) 색: v 동사 · a 형용사 · n 명사 · f 기능어 · o 색 없음. 표(TSC.POS, assets/pos.js)에 없으면 뜻으로 짐작 */
+T.POS = T.POS || {};
+T.posOf = info => { if (!info || !info.ko) return 'o'; const t = T.POS[info.py + '|' + info.ko]; if (t) return t;
+  const k = info.ko.trim(); if (k.startsWith('~')) return 'f'; const c = k.replace(/^\([^)]*\)\s*/, ''); if (!c) return 'f';
+  return /다$/.test(c.split(',')[0].split('/')[0].trim().replace(/\s*\([^)]*\)$/, '')) ? 'v' : 'n'; };
+const twSpan = (text, info) => '<span class="tw p-' + T.posOf(info) + '" role="button" tabindex="0" data-tw="' + esc(JSON.stringify(info)) + '">' + text + '</span>';
 /* 단어 사전 (2부분처럼 문자열 문장용): 정규화한 병음 → [정보, ...] */
 T.LEX = {};
 const lexKey = s => (s || '').replace(/\s*\([^)]*\)/g, '').replace(/[’]/g, "'").replace(/[,.?!:;]/g, '').trim().toLowerCase();
@@ -550,6 +557,10 @@ T.topbar = ({title, sub, home = '../'}) => {
   sheet.innerHTML = '<div class="panel"><div class="row"><h3 style="margin:0">보기 설정</h3><span class="spacer"></span><button class="btn ghost" type="button" data-close>닫기</button></div>' +
     tg('cover', '답을 가리고 시작', '눌러야 중국어가 보여요. 스스로 말해 본 뒤 확인하세요.') +
     tg('py', '병음 보기') + tg('pitch', '성조 높낮이 표시', '한글 글자 크기·높이로 성조를 보여 줘요: 4성 가장 크게, 1성 크고 높게, 2성 보통, 3성 작고 낮게, 경성 가장 작게.') + tg('brk', '끊어 읽기 표시', '/ 표시에서 잠깐 쉬어 읽어요.') + tg('hg', '한글 발음 보기', '한글 위의 선이 성조예요. ─1성 ／2성 ⌄3성 ＼4성') +
+    '<div class="pos-set"><div class="pos-h">병음 단어 색 <span class="small muted">종류마다 켜고 끌 수 있어요</span></div>' +
+    [['posV', 'v', '동사', 'qù · chī · xǐhuan', '움직임·행동 (가다, 먹다)'], ['posA', 'a', '형용사', 'hǎo · máng · piányi', '모양·상태 (좋다, 바쁘다)'], ['posN', 'n', '명사', 'gōngsī · shíjiān', '사람·물건·때·곳 (회사, 시간)'], ['posF', 'f', '기능어', 'le · de · hěn · yě', '문법 역할을 하는 짧은 말·부사·접속사']]
+      .map(([k, c, l, ex, h]) => '<label class="toggle"><span><b class="pos-dot p-' + c + '">' + l + '</b> <span class="pos-ex p-' + c + '">' + ex + '</span><br><span class="small muted">' + h + '</span></span><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '></label>').join('') +
+    '<p class="small muted" style="margin:4px 0 0">대명사(wǒ·nǐ)·숫자·세는 말(ge)·인사말은 색을 칠하지 않아요. 뜻은 단어를 누르면 나와요.</p></div>' +
     '<div class="toggle"><span>화면 테마</span><span class="seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</span></div>' +
     '</div>';
   document.body.append(sheet);

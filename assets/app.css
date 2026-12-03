@@ -1,6 +1,6 @@
 /* TSC 학습 페이지 — 공통 디자인 */
 :root{
-  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#636a77;--line:#e6e8ec;--line-strong:#c4c9d2;--bad:#c92a2a;--bad-soft:#fff0f0;--hl:#6741d9;--hl-soft:#f1edff;
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#636a77;--pos-v:#1f5fd1;--pos-a:#0c7a63;--pos-n:#8a5a00;--pos-f:#5f6672;--line:#e6e8ec;--line-strong:#c4c9d2;--bad:#c92a2a;--bad-soft:#fff0f0;--hl:#6741d9;--hl-soft:#f1edff;
   --brand:#3b5bdb;--brand-ink:#ffffff;--brand-soft:#edf1ff;--brand-text:#2f4ac0;
   --accent:#e8590c;--accent-text:#b8460c;--accent-soft:#fff4ec;--good:#237a35;--good-soft:#ebf8ee;--warn:#c2410c;
   --tone:#e8590c;--shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.04);
@@ -8,12 +8,12 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
+  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
   --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
+  --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--pos-v:#7fb0ff;--pos-a:#4fd1b0;--pos-n:#e2b45c;--pos-f:#a3aab6;--line:#2a2f38;--line-strong:#4a515e;--bad:#ff8787;--bad-soft:#3a1f22;--hl:#c0a9ff;--hl-soft:#2b2443;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
   --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}
@@ -163,7 +163,7 @@ label.field > span{display:block;font-size:13px;font-weight:700;color:var(--mute
 .sheet .panel{background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom))}
 @media (min-width:641px){.sheet.open{align-items:center}.sheet .panel{border-radius:22px}}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-.toggle input{width:20px;height:20px;accent-color:var(--brand)}
+.toggle input{flex:none;width:20px;height:20px;accent-color:var(--brand)}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}
 .seg button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:650;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
@@ -454,3 +454,15 @@ body.pitch .say .hg{line-height:2.2em;background-image:linear-gradient(to bottom
 
 /* 틀린 것만 보기 칩: 빨강 */
 .chip[data-wrongonly][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+
+/* 병음 단어 종류 색 (보기 설정, 2026-12-03): 켜면 나머지 병음은 기본 글자색, 켠 종류만 색 */
+body.posc .say .py{color:var(--ink)}
+body.posV .tw.p-v,body.posA .tw.p-a,body.posN .tw.p-n,body.posF .tw.p-f{font-weight:700}
+body.posV .tw.p-v:not(.gkey){color:var(--pos-v)}
+body.posA .tw.p-a:not(.gkey){color:var(--pos-a)}
+body.posN .tw.p-n:not(.gkey){color:var(--pos-n)}
+body.posF .tw.p-f:not(.gkey){color:var(--pos-f);font-weight:600}
+.pos-set{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.pos-h{font-weight:750;margin-bottom:2px}
+.pos-dot.p-v,.pos-ex.p-v{color:var(--pos-v)}.pos-dot.p-a,.pos-ex.p-a{color:var(--pos-a)}.pos-dot.p-n,.pos-ex.p-n{color:var(--pos-n)}.pos-dot.p-f,.pos-ex.p-f{color:var(--pos-f)}
+.pos-ex{font-weight:650;font-size:14px}
