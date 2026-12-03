@@ -1,8 +1,8 @@
 /* TSC 학습 페이지 — 공통 디자인 */
 :root{
-  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#6b7280;--line:#e6e8ec;
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#1a1d23;--muted:#636a77;--line:#e6e8ec;
   --brand:#3b5bdb;--brand-ink:#ffffff;--brand-soft:#edf1ff;--brand-text:#2f4ac0;
-  --accent:#e8590c;--accent-soft:#fff4ec;--good:#2b8a3e;--good-soft:#ebf8ee;--warn:#c2410c;
+  --accent:#e8590c;--accent-text:#b8460c;--accent-soft:#fff4ec;--good:#237a35;--good-soft:#ebf8ee;--warn:#c2410c;
   --tone:#e8590c;--shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.04);
   --radius:18px;--zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
   color-scheme:light;
@@ -10,12 +10,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
-  --accent:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
+  --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1115;--surface:#171a20;--surface-2:#1f232b;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;
   --brand:#8ea2ff;--brand-ink:#0f1430;--brand-soft:#222a45;--brand-text:#a9b8ff;
-  --accent:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
+  --accent:#ff9f5a;--accent-text:#ff9f5a;--accent-soft:#33241a;--good:#69db7c;--good-soft:#1c3324;--warn:#ffb27c;
   --tone:#ff9f5a;--shadow:none;color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -134,7 +134,7 @@ body.hide-py rt{visibility:hidden}
 .word .w-py{font-size:14px;color:var(--brand-text);font-weight:600}
 .word .w-ko{font-size:14px;color:var(--muted)}
 .tip{display:flex;gap:10px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
-.tip b{color:var(--accent);flex:none}
+.tip b{color:var(--accent-text);flex:none}
 details.more{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 details.more summary{cursor:pointer;font-weight:650;color:var(--muted);font-size:14px;list-style:none;padding:8px 0;margin:-8px 0 -4px}
 details.more summary::before{content:"▸ ";}
@@ -215,7 +215,7 @@ img.photo{display:block;width:100%;border-radius:14px;margin-top:10px}
 .judge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
 .judge svg{width:28px;height:28px}
 .judge.ok{color:var(--good)}
-.judge.no{color:var(--accent)}
+.judge.no{color:var(--accent-text)}
 .judge:active{transform:scale(.95)}
 /* 눌러서 자세히 보는 단어 */
 .word[data-w]{cursor:pointer;position:relative}
@@ -229,7 +229,7 @@ img.photo{display:block;width:100%;border-radius:14px;margin-top:10px}
 /* 문장 속 단어: 누르면 뜻 말풍선 */
 .tw{cursor:pointer;border-radius:4px;text-decoration:underline dotted color-mix(in srgb,var(--brand-text) 45%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}
 .tw:hover,.tw.on{background:var(--brand-soft)}
-.tw.gkey{color:var(--accent);background:var(--accent-soft);font-weight:800;text-decoration:none;padding:0 2px}
+.tw.gkey{color:var(--accent-text);background:var(--accent-soft);font-weight:800;text-decoration:none;padding:0 2px}
 .tw-tip{position:fixed;z-index:70;max-width:min(300px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(16,24,40,.16);padding:10px 14px}
 .tw-tip .w-py{font-size:18px;color:var(--brand-text);font-weight:650}
 .tw-tip .tw-ko{font-weight:700;margin-top:2px}
@@ -352,7 +352,7 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 
 /* 힌트 단계 */
 .reveal .hintbar{position:absolute;right:6px;bottom:6px;z-index:2;display:flex;gap:6px}
-.reveal .hintbtn{min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
+.reveal .hintbtn{min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent-text);font-weight:700;font-size:13px;cursor:pointer}
 .reveal .hintbox{display:none;position:absolute;left:12px;right:12px;top:8px;z-index:2;pointer-events:none;font-size:15px;line-height:1.5}
 .reveal.hinted .hintbox{display:block}
 .reveal.hinted .cover{align-items:flex-end;justify-content:flex-start;padding:0 0 12px 12px;font-size:12.5px}
@@ -372,7 +372,7 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .timer .tm-tap{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--muted)}
 .timer.paused .tm-tap{color:var(--brand-text);font-weight:700}
 .timer.paused .t b{opacity:.45}
-.timer.paused .t b{color:var(--accent)}
+.timer.paused .t b{color:var(--accent-text)}
 .exam-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .exam-ans{text-align:left;margin-top:12px}
 
@@ -385,7 +385,7 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 
 /* 팁 상자 (T.tipHTML) */
 .tip2{margin-top:10px;padding:10px 12px 10px 14px;border-left:3px solid var(--accent);border-radius:10px;background:var(--surface-2);font-size:14.5px;line-height:1.55}
-.tip2-h{font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin-bottom:4px}
+.tip2-h{font-size:12.5px;font-weight:800;color:var(--accent-text);letter-spacing:.02em;margin-bottom:4px}
 .tip2 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .tip2 li{position:relative;padding-left:12px}
 .tip2 li::before{content:'';position:absolute;left:0;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
