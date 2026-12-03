@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -25,6 +25,7 @@ T.applySettings = () => {
     ['V', 'A', 'N', 'F', 'E'].forEach(x => document.body.classList.toggle('pos' + x, !!settings['pos' + x]));
     document.body.classList.toggle('posc', ['V', 'A', 'N', 'F', 'E'].some(x => settings['pos' + x]));
     document.body.classList.toggle('patu', settings.pat !== false);
+    document.body.classList.toggle('modu', !!settings.mod);
   }
 };
 T.setSetting = (k, v) => { settings[k] = v; T.save('tsc-settings', settings); T.applySettings(); document.dispatchEvent(new CustomEvent('tsc:settings')); };
@@ -258,7 +259,68 @@ const markLine = py => {
     hit.forEach(t => { t.el.classList.add('pat'); const v = p.n + ' = ' + p.m, o = t.el.dataset.pat; if (!o || !o.split('|').includes(v)) t.el.dataset.pat = o ? o + '|' + v : v; });
   }));
 };
-T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(markLine);
+/* ---------- 꾸밈 관계 (2026-12-03): TSC.MODS(assets/mods.js, tools/mods/build.py로 생성)[병음 줄 키] →
+   m a-b>c-d 꾸미는 말 위 묶음 선 + 꾸밈받는 말을 가리키는 화살표 · d a-b<c 동사 뒤 정도(뒤에서 앞으로) · s a-b 문장 전체 꾸밈 점선 상자
+   보기 설정 '꾸밈 관계 표시'(settings.mod, 기본 끔, body.modu)일 때만 보인다 ---------- */
+const MOD_RE = /^([mds]) (\d+)(?:-(\d+))?(?:([<>])(\d+)(?:-(\d+))?)?$/;
+const wrapRange = (toks, a, z, cls) => { const first = toks[a], last = toks[z]; if (!first || !last) return null;
+  const sp = document.createElement('span'); sp.className = 'mg ' + cls; first.parentNode.insertBefore(sp, first);
+  let n = first; while (n) { const nx = n.nextSibling; sp.appendChild(n); if (n === last) break; n = nx; } return sp; };
+const modLine = py => {
+  if (!T.MODS || py.dataset.mod) return; py.dataset.mod = 1;
+  const toks = [...py.querySelectorAll('.tw')]; if (!toks.length) return;
+  const key = toks.map(el => { try { return nkey(JSON.parse(el.dataset.tw).py); } catch { return ''; } }).join('|');
+  const spec = T.MODS[key]; if (!spec) return;
+  const used = new Set(), free = (a, z) => { for (let i = a; i <= z; i++) if (used.has(i)) return false; for (let i = a; i <= z; i++) used.add(i); return true; };
+  const pairs = [];
+  spec.split(';').map(x => x.trim()).filter(Boolean).forEach(m => { const r = m.match(MOD_RE); if (!r) return;
+    const a = +r[2], z = +(r[3] || r[2]);
+    if (r[1] === 's') { if (free(a, z)) wrapRange(toks, a, z, 's'); return; }
+    const ha = +r[5], hz = +(r[6] || r[5]); if (!free(a, z) || !free(ha, hz)) return;
+    const mg = wrapRange(toks, a, z, 'm'), hg = wrapRange(toks, ha, hz, 'h'); if (mg && hg) pairs.push([mg, hg]);
+  });
+  py.classList.add('has-mod');
+  const say = py.closest('.say'); if (!say) return;
+  say._mods = (say._mods || []).concat(pairs); if (pairs.length) drawSoon(say);
+};
+const NS = 'http://www.w3.org/2000/svg';
+let modRO = null;
+const drawSoon = say => { if (!modRO) modRO = new ResizeObserver(es => es.forEach(e => drawMods(e.target))); modRO.observe(say); };
+const drawMods = say => {
+  let svg = say.querySelector(':scope > svg.marc'); if (svg) svg.remove();
+  if (!document.body.classList.contains('modu') || !say._mods || !say._mods.length) return;
+  const base = say.getBoundingClientRect(); if (!base.width) return;
+  svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'marc'); svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', base.width); svg.setAttribute('height', base.height);
+  const id = 'ah' + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML = '<defs><marker id="' + id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 L7.5 4 L0 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+  const P = (d, arrow) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); if (arrow) e.setAttribute('marker-end', 'url(#' + id + ')'); svg.appendChild(e); };
+  /* 묶음의 사각형을 줄마다 하나로 합침 (안쪽 단어마다 사각형이 따로 나오므로) */
+  const rs = el => { const L = [];
+    [...el.getClientRects()].filter(r => r.width > 1).forEach(r => { const x = {l: r.left - base.left, r: r.right - base.left, t: r.top - base.top - 3};
+      const same = L.find(y => Math.abs(y.t - x.t) < 6); if (same) { same.l = Math.min(same.l, x.l); same.r = Math.max(same.r, x.r); same.t = Math.min(same.t, x.t); } else L.push(x); });
+    return L.sort((a, b) => a.t - b.t || a.l - b.l); };
+  const W = base.width - 2;
+  say._mods.forEach(([mg, hg]) => {
+    const mr = rs(mg), hr = rs(hg); if (!mr.length || !hr.length) return;
+    mr.forEach(r => P('M' + (r.l + 2) + ' ' + (r.t + 3) + 'V' + (r.t - 1) + 'H' + (r.r - 2) + 'V' + (r.t + 3)));
+    const fwd = !!(mg.compareDocumentPosition(hg) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const m = fwd ? mr[mr.length - 1] : mr[0], h = fwd ? hr[0] : hr[hr.length - 1];
+    const mx = (m.l + m.r) / 2, hx = (h.l + h.r) / 2, y0 = m.t - 1, y1 = h.t - 1, dir = hx >= mx ? 1 : -1;
+    if (Math.abs(m.t - h.t) < 6) {
+      const top = Math.min(y0, y1) - Math.min(16, 9 + Math.abs(hx - mx) * .04);
+      P('M' + mx + ' ' + y0 + 'C' + mx + ' ' + top + ' ' + (hx - dir * 14) + ' ' + top + ' ' + hx + ' ' + y1, true);
+    } else {
+      const ex = Math.min(W, Math.max(2, fwd ? m.r + 16 : m.l - 16)), sx = Math.min(W, Math.max(2, fwd ? h.l - 16 : h.r + 16));
+      P('M' + mx + ' ' + y0 + 'C' + mx + ' ' + (y0 - 12) + ' ' + ex + ' ' + (y0 - 12) + ' ' + ex + ' ' + (y0 - 4));
+      P('M' + sx + ' ' + (y1 - 10) + 'C' + sx + ' ' + (y1 - 14) + ' ' + (hx - (fwd ? 1 : -1) * 12) + ' ' + (y1 - 14) + ' ' + hx + ' ' + y1, true);
+    }
+  });
+  say.appendChild(svg);
+};
+T.redrawMods = () => document.querySelectorAll('.say').forEach(s => s._mods && drawMods(s));
+document.addEventListener('tsc:settings', T.redrawMods);
+T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); });
 let mkTimer = 0;
 const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; T.markChunks(); }); });
 const mkStart = () => { T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
@@ -631,6 +693,7 @@ T.topbar = ({title, sub, home = '../'}) => {
     '<div class="pos-grid">' + pos.map(([k, c, l, ex]) => '<label class="pos-chip p-' + c + '"><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '><span><b>' + l + '</b><small>' + ex + '</small></span></label>').join('') + '</div>' +
     '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말은 색이 없어요.</p>' +
     tg('pat', '패턴 형광펜', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 노란 형광펜. 누르면 뜻이 나와요.') +
+    (T.MODS ? tg('mod', '꾸밈 관계 표시', '꾸미는 말 위에 선 + 꾸밈받는 말을 가리키는 화살표. 점선 상자는 문장 전체를 꾸미는 말(때·조건·들은 말).') : '') +
     sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
   document.body.append(sheet);
