@@ -774,6 +774,49 @@ const tocItems = () => [...document.querySelectorAll('#view h2, #view article .c
 let lastY = 0, navHold = 0;
 addEventListener('scroll', () => { const el = document.getElementById('chapnav'); if (!el) return; if (Date.now() < navHold) { lastY = scrollY; el.classList.remove('hide'); return; } const y = scrollY, end = innerHeight + y >= document.documentElement.scrollHeight - 80;
   el.classList.toggle('hide', y > lastY + 4 && y > 120 && !end); if (y < lastY - 4 || end || y < 120) el.classList.remove('hide'); lastY = y; }, {passive: true});
+/* ---------- 넓은 화면(PC): 목차를 왼쪽 빈 곳에 늘 보이기 (2026-12-03 사용자 요청) ---------- */
+/* 휴대폰 목차 시트와 같은 내용(모두 접기·이 화면 안·단원). 지금 보고 있는 항목은 스크롤에 따라 표시 */
+const wideMQ = matchMedia('(min-width:1180px)');
+let sideTick = 0, sideSig = '', spyTick = 0;
+const updateSide = () => {
+  sideTick = 0;
+  let el = document.getElementById('tocside');
+  const tab = document.querySelector('#tabs [aria-selected="true"]'), attr = (T.chapnav && tab && T.chapnav[tab.dataset.id]) || '';
+  const chips = attr ? [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all') : [];
+  const items = wideMQ.matches ? tocItems() : [];
+  if (!wideMQ.matches || (items.length < 2 && chips.length < 2)) { if (el) el.remove(); document.body.classList.remove('has-tocside'); sideSig = ''; return; }
+  const fold = !!document.querySelector('#view .card.foldable');
+  const sig = attr + '|' + items.map(t => t.n + t.text).join('|') + '|' + chips.map(b => b.getAttribute(attr) + b.getAttribute('aria-pressed')).join(',') + '|' + fold;
+  if (el && sig === sideSig) return;
+  sideSig = sig;
+  if (!el) { el = document.createElement('aside'); el.id = 'tocside'; el.className = 'tocside'; el.setAttribute('aria-label', '목차'); document.body.append(el);
+    el.addEventListener('click', e => {
+      const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); return; }
+      const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
+      if (u) { const a = el.dataset.attr, b = [...document.querySelectorAll('#view .chips [' + a + ']')].find(x => x.getAttribute(a) === u.dataset.gotoUnit); if (b) { b.click(); scrollTo({top: 0}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 70}); } }
+    }); }
+  el.dataset.attr = attr;
+  el.innerHTML = '<div class="toc-h" style="margin-top:0">☰ 목차</div>' +
+    (fold ? '<div class="row" style="gap:6px;margin:4px 0 6px"><button class="btn soft" type="button" data-foldall="1" style="flex:1;padding:6px 8px;font-size:13px">모두 접기</button><button class="btn soft" type="button" data-foldall="0" style="flex:1;padding:6px 8px;font-size:13px">모두 펼치기</button></div>' : '') +
+    (items.length > 1 ? '<div class="toc-h">이 화면 안</div><div class="toc-list" id="tocside-items">' + items.map((t, i) => '<button type="button" class="toc-i" data-goto-item="' + i + '">' + (t.n ? '<span class="toc-n">' + esc(t.n) + '</span>' : '') + '<span>' + esc(t.text) + '</span></button>').join('') + '</div>' : '') +
+    (chips.length > 1 ? '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div>' : '');
+  document.body.classList.add('has-tocside');
+  spy();
+};
+/* 지금 화면 맨 위에 있는 항목을 목차에서 표시 */
+const spy = () => {
+  spyTick = 0;
+  const box = document.getElementById('tocside-items'); if (!box) return;
+  const items = tocItems(); let cur = -1;
+  items.forEach((t, i) => { if (t.el.getBoundingClientRect().top < 120) cur = i; });
+  box.querySelectorAll('.toc-i').forEach((b, i) => b.classList.toggle('here', i === cur));
+  const h = box.querySelector('.here'), side = document.getElementById('tocside');
+  if (h && side) { const r = h.getBoundingClientRect(), sr = side.getBoundingClientRect(); if (r.top < sr.top + 40 || r.bottom > sr.bottom - 20) side.scrollTop += r.top - sr.top - sr.height / 3; }
+};
+addEventListener('scroll', () => { if (!spyTick && document.getElementById('tocside')) spyTick = requestAnimationFrame(spy); }, {passive: true});
+wideMQ.addEventListener('change', () => { sideSig = ''; updateSide(); });
+new MutationObserver(() => { if (!sideTick) sideTick = requestAnimationFrame(updateSide); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed']});
 new MutationObserver(() => { if (!navTick) navTick = requestAnimationFrame(updateChapnav); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed']});
 /* ---------- 분류 버튼이 많으면 한 줄 선택 버튼으로 접기 ---------- */
 /* .chips 안 버튼이 6개 이상이면 '현재 선택 ▾' 버튼 하나로 보이고, 누르면 두 줄 격자로 전체가 펼쳐진다 */

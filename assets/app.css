@@ -536,3 +536,14 @@ body.modu svg.marc{display:block;position:absolute;left:0;top:0;pointer-events:n
 body.modu .say .py.has-mod{padding-top:16px;line-height:2.3}
 body.modu .say .py.has-mod .tw{text-decoration:none}
 body.modu .say .mg.s{border:1.5px dashed var(--muted);border-radius:7px;padding:3px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* 넓은 화면(PC) 왼쪽 목차 (2026-12-03) */
+.tocside{display:none}
+@media (min-width:1180px){
+  body.has-tocside{padding-left:272px}
+  .tocside{display:block;position:fixed;left:0;top:59px;bottom:0;width:256px;overflow-y:auto;padding:16px 10px 28px 14px;border-right:1px solid var(--line);background:var(--bg);z-index:19;scrollbar-width:thin}
+  body.has-tocside .chapnav{left:284px}
+  body.has-tocside .chapnav .cn-toc{visibility:hidden}
+}
+.tocside .toc-list{gap:1px}
+.tocside .toc-i{min-height:34px;padding:6px 10px;font-size:14px;line-height:1.4}
+.tocside .toc-i.here{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--brand);font-weight:700}
