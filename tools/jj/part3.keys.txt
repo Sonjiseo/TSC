@@ -45,7 +45,7 @@ wǒ|dǎsuan|hé|jiārén|yìqǐ|qù|dōngnányà
 wǒ|fēicháng|xǐhuan|nàr|de|yángguāng|hǎitān|hé|rèdài|shuǐguǒ
 nǐ|dǎsuan|shénme|shíhou|qù|jiǎnchá|shēntǐ
 wǒ|dǎsuan|míngtiān|qù
-yìnián|zuò|yícì|shēntǐ|jiǎnchá|hěn|yǒubìyào
+shēntǐ|jiǎnchá|hěn|yǒubìyào
 jiǎnchá|wán|yǐhòu|wǒmen|yìqǐ|chīfàn|ba
 zhège|zhōumò|xiàxuě
 nǐ|dǎsuan|zuò|shénme
@@ -223,6 +223,7 @@ wǒmen|qù|kāfēitīng|hē|kāfēi|ba
 wǒmen|qù|yī|lóu|de|kāfēitīng|ba
 nàlǐ|de|kāfēi|yòu|hǎohē|yòu|piányi
 wǒmen|yìqǐ|zuò|shēntǐ|jiǎnchá|ba
+yìnián|zuò|yícì|shēntǐ|jiǎnchá|hěn|yǒubìyào
 nǐ|qù|nǎr|le
 wǒ|zhǎo|le|nǐ|hěn|cháng|shíjiān
 duìbuqǐ
