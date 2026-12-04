@@ -346,7 +346,6 @@ wǒmen|qù|le|běijīng|nàr|yǒu|hěn|duō|hǎowánr|de|dìfang|wǒ|hái|xiǎng
 diànnǎo|sòng|dào|nǐ|jiā|li|ma		0:diànnǎo 1:sòng 2:dào 3:nǐ 4:jiā 5:li 6:ma,
 shìde		0:shì de,
 jīntiān|néng|sòng|ma	s 0	0:jīntiān 1:néng 2:sòng 3:ma,
-zhè|shì|wǒ|jiā|de|dìzhǐ	m 2-4>5	0:zhè 1:shì 2:wǒ 3:jiā 4:de 5:dìzhǐ,
 rúguǒ|dào|le|gěi|wǒ|dǎdiànhuà	s 0-2; m 3-4>5	0:rúguǒ 1:dào 2:le, 3:gěi 4:wǒ 5:dǎ diànhuà,
 nǐ|yào|mǎi|shénme		0:nǐ 1:yào 2:mǎi 3:shénme,
 wǒ|yào|mǎi|yì|bǎ|huángsè|de|yǔsǎn	m 3-6>7	0:wǒ 1:yào 2:mǎi 3:yì 4:bǎ 5:huángsè 6:de 7:yǔsǎn,
