@@ -188,7 +188,7 @@ T.openWord = info => {
   sheet.innerHTML = '<div class="panel" style="max-height:85vh;overflow:auto"><div class="row"><span class="badge">단어</span><span class="spacer"></span>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '<button class="btn ghost" type="button" data-close>닫기</button></div>' +
     '<div class="say" style="margin-top:8px"><div class="line py" style="font-size:26px">' + esc(T.pinyinWithExpanded(info.py)) + '</div><div class="line hg" style="font-size:19px">' + T.toneHTML(info.hg, info.parts) + '</div></div>' +
     '<p class="ko" style="margin:6px 0 0">' + esc(info.ko) + '</p>' +
-    '<div class="wd-extra">' + T.wordExtraHTML(info) + (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') + '</div>' +
+    '<div class="wd-extra">' + T.wordExtraHTML(info) + (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') + (T.setOf(info) ? setHTML(T.setOf(info)) : '') + '</div>' +
     sec('유의어 (비슷한 말)', r.syn) + sec('반의어 (반대말)', r.ant) + sec('함께 알면 좋은 말', r.rel) +
     (r.note ? '<div class="tip"><b>TIP</b><span>' + esc(r.note) + '</span></div>' : '') +
     '<h3>예문</h3>' + (ex.length ? ex.map(s => '<div style="margin-top:8px"><p class="small" style="margin:0;font-weight:650">' + esc(s.ko || '') + '</p><div class="reveal open" style="margin-top:4px">' + T.sayHTML(s) + '</div></div>').join('') : '<p class="small muted">이 파트에는 아직 이 단어가 들어간 문장이 없어요.</p>') +
@@ -241,6 +241,35 @@ const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바�
   g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || sk(py) === me || (base === 'kuài' && me.startsWith('kuài'));
     return '<span class="tw-si' + (cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>'; }).join(g.scale ? '<span class="tw-sa">›</span>' : '') +
   '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>';
+/* ---------- 같은 묶음 (2026-12-04 사용자 요청): 맛·위치·방향·색깔·날씨·교통·운동·아플 때 ----------
+   w: [병음, 뜻, 이 뜻일 때만(정규식), 같은 것으로 볼 다른 병음들] */
+const SETS = [
+  {t: '맛', w: [['suān', '시다', /시다|신|시큼/], ['tián', '달다', /달/], ['kǔ', '쓰다', /쓰다|쓴/], ['là', '맵다', /맵|매운/], ['xián', '짜다', /짜/]],
+    note: '맛은 형용사라 hěn과 함께 써요: Zhè ge cài hěn là. (이 요리는 매워요.)'},
+  {t: '위치', w: [['shàngbian', '위', 0, [['shàng', /위/]]], ['xiàbian', '아래', 0, [['xià', /아래/]]], ['qiánbian', '앞', 0, [['qián', /앞/]]], ['hòubian', '뒤', 0, [['hòu', /뒤/]]],
+    ['zuǒbian', '왼쪽', 0, [['zuǒ', /왼/]]], ['yòubian', '오른쪽', 0, [['yòu', /오른/]]], ['lǐbian', '안', 0, [['li', /안/], ['lǐ', /안/]]], ['wàibian', '밖', 0, [['wài', /밖/]]],
+    ['pángbiān', '옆'], ['zhōngjiān', '가운데'], ['duìmiàn', '맞은편']],
+    note: '명사 + 위치: zhuōzi shang (책상 위), fángjiān li (방 안). 2부분 그림 설명에 자주 써요.'},
+  {t: '동서남북', w: [['dōngbian', '동쪽'], ['xībian', '서쪽'], ['nánbian', '남쪽'], ['běibian', '북쪽']]},
+  {t: '색깔', w: [['hóngsè', '빨간색'], ['huángsè', '노란색'], ['lánsè', '파란색'], ['lǜsè', '초록색'], ['báisè', '흰색'], ['hēisè', '검은색', 0, [['hēi', /검/]]], ['yánsè', '색깔']],
+    note: '물건 앞에서는 de: hóngsè de yīfu (빨간색 옷). 2부분 그림 설명에 자주 나와요.'},
+  {t: '날씨', w: [['qíngtiān', '맑은 날'], ['yīntiān', '흐린 날'], ['xià yǔ', '비가 오다'], ['xià xuě', '눈이 오다'], ['guā fēng', '바람이 불다']]},
+  {t: '교통수단', w: [['gōnggòng qìchē', '버스'], ['dìtiě', '지하철'], ['chūzūchē', '택시'], ['huǒchē', '기차'], ['fēijī', '비행기'], ['zìxíngchē', '자전거'], ['bānchē', '통근 버스']],
+    note: '타다: 버스·지하철·택시·기차·비행기는 zuò, 자전거는 qí (zuò dìtiě, qí zìxíngchē).'},
+  {t: '운동', w: [['pǎobù', '달리기하다'], ['yóuyǒng', '수영하다'], ['páshān', '등산하다'], ['dǎ lánqiú', '농구하다', 0, [['lánqiú']]], ['tī zúqiú', '축구하다', 0, [['zúqiú']]],
+    ['dǎ wǎngqiú', '테니스 치다', 0, [['wǎngqiú']]], ['dǎ pīngpāngqiú', '탁구 치다', 0, [['pīngpāngqiú']]]],
+    note: '손으로 하는 공놀이는 dǎ, 발로 하는 축구는 tī.'},
+  {t: '아플 때', w: [['gǎnmào', '감기에 걸리다'], ['fāshāo', '열이 나다'], ['tóuténg', '머리가 아프다'], ['liú bítì', '콧물이 나다'], ['késou', '기침하다']]},
+];
+T.setOf = info => { const me = sk(info.py), ko = info.ko || '';
+  for (const g of SETS) for (const [py, , re, al] of g.w) {
+    if (sk(py) === me && (!re || re.test(ko))) return {g, cur: py};
+    for (const [a, are] of al || []) if (sk(a) === me && (!are || are.test(ko))) return {g, cur: py};
+  }
+  return null; };
+const setHTML = m => '<div class="tw-sc"><div class="tw-sh">🧺 같은 묶음 · ' + esc(m.g.t) + '</div><div class="tw-sl">' +
+  m.g.w.map(([py, ko]) => '<span class="tw-si' + (py === m.cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
+  '</div>' + (m.g.note ? '<div class="tw-sn">' + esc(m.g.note) + '</div>' : '') + '</div>';
 /* ---------- 품사 표시 + 성조·소리가 비슷한 말 (2026-12-03) ---------- */
 const POSHELP = {'동사': '동작·행동을 나타내요', '형용사': '모양·상태를 나타내요 (hěn과 자주 함께)', '명사': '사람·물건·때·곳의 이름', '부사': '동사·형용사 앞에서 꾸며 줘요',
   '접속사': '말과 말, 문장과 문장을 이어 줘요', '전치사': '명사 앞에 붙어 곳·대상·비교 등을 나타내요', '조동사': '동사 앞에서 할 수 있다·싶다·해야 한다를 더해요',
@@ -351,6 +380,7 @@ document.addEventListener('click', e => {
     (r && r.note ? '<div class="small muted" style="margin-top:4px">💡 ' + esc(r.note) + '</div>' : '') +
     (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">📐 패턴 ' + esc(x) + '</div>').join('') : '') +
     (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
+    (T.setOf(info) ? setHTML(T.setOf(info)) : '') +
     toneHTML(info) +
     '<button type="button" class="tw-more" data-more>' + (pairs ? '예문 · 비슷한 말 · 반대말' : '예문 보기') + ' ›</button>';
   document.body.append(tip);
