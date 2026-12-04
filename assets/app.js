@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false, jj:false}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -26,6 +26,7 @@ T.applySettings = () => {
     document.body.classList.toggle('posc', ['V', 'A', 'N', 'F', 'E'].some(x => settings['pos' + x]));
     document.body.classList.toggle('patu', settings.pat !== false);
     document.body.classList.toggle('modu', !!settings.mod);
+    document.body.classList.toggle('jju', !!settings.jj);
   }
 };
 T.setSetting = (k, v) => { settings[k] = v; T.save('tsc-settings', settings); T.applySettings(); document.dispatchEvent(new CustomEvent('tsc:settings')); };
@@ -320,7 +321,22 @@ const drawMods = say => {
 };
 T.redrawMods = () => document.querySelectorAll('.say').forEach(s => s._mods && drawMods(s));
 document.addEventListener('tsc:settings', T.redrawMods);
-T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); });
+/* ---------- 직독직해 (2026-12-04 사용자 요청): 보기 설정 '직독직해 보기'(settings.jj, body.jju)를 켜면 병음 줄 대신 뜻 덩어리 줄(병음 덩어리 + 아래 한국어 뜻, 중국어 순서) ----------
+   데이터 TSC.JJ(assets/jj.js, tools/jj/build.py) — 키는 MODS와 같은 방식 */
+const jjLine = py => {
+  if (!T.JJ || py.dataset.jj) return; py.dataset.jj = 1;
+  const toks = [...py.querySelectorAll('.tw')]; if (!toks.length) return;
+  const key = toks.map(el => { try { return nkey(JSON.parse(el.dataset.tw).py); } catch { return ''; } }).join('|');
+  const spec = T.JJ[key]; if (!spec) return;
+  const line = document.createElement('div'); line.className = 'line jj'; line.lang = 'zh-Latn-pinyin';
+  spec.forEach(([a, z, g]) => { const c = document.createElement('span'); c.className = 'jjc';
+    const p = document.createElement('span'); p.className = 'jjp';
+    for (let i = a; i <= z; i++) { if (i > a) p.append(' '); const t = toks[i].cloneNode(true); t.classList.remove('on'); p.append(t); }
+    const k = document.createElement('span'); k.className = 'jjk'; k.lang = 'ko'; k.textContent = g;
+    c.append(p, k); line.append(c); });
+  py.classList.add('has-jj'); py.after(line);
+};
+T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); jjLine(py); });
 let mkTimer = 0;
 const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; T.markChunks(); }); });
 const mkStart = () => { T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
@@ -693,6 +709,7 @@ T.topbar = ({title, sub, home = '../'}) => {
     '<div class="pos-grid">' + pos.map(([k, c, l, ex]) => '<label class="pos-chip p-' + c + '"><input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '><span><b>' + l + '</b><small>' + ex + '</small></span></label>').join('') + '</div>' +
     '<p class="set-note">기능어 = 문법 역할을 하는 짧은 말·부사·접속사. 대명사·숫자·세는 말은 색이 없어요.</p>' +
     tg('pat', '패턴 형광펜', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 노란 형광펜. 누르면 뜻이 나와요.') +
+    (T.JJ ? tg('jj', '직독직해 보기', '병음을 뜻 덩어리로 나누고 아래에 한국어 뜻을 중국어 순서대로 보여 줘요. (꾸밈 화살표는 이때 안 보여요)') : '') +
     (T.MODS ? tg('mod', '꾸밈 관계 표시', '꾸미는 말 위에 선 + 꾸밈받는 말을 가리키는 화살표. 점선 상자는 문장 전체를 꾸미는 말(때·조건·들은 말).') : '') +
     sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
