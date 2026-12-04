@@ -356,6 +356,8 @@ wǒ|shì|hánguórén|xǐhuan|chī|là|de		0:wǒ 1:shì 2:Hánguó rén, 3:xǐhu
 kěshì|chī|là|de|duì|shēntǐ|bù|hǎo|suǒyǐ|wǒ|hěn|shǎo|chī	m 4-5>7	0:kěshì 1:chī 2:là 3:de 4:duì 5:shēntǐ 6:bù 7:hǎo, 8:suǒyǐ 9:wǒ 10:hěn 11:shǎo 12:chī,
 wǒmen|xiūxi|yíxià|ba		0:wǒmen 1:xiūxi 2:yíxià 3:ba,
 xiàgexīngqī|wǒmen|jiànmiàn|zěnmeyàng	s 0	0:xià ge xīngqī 1:wǒmen 2:jiànmiàn, 3:zěnmeyàng,
+wǒmen|xiàgexīngqīwǔ|zài|yùndòngchǎng|ménkǒu|jiàn|ba	m 2-4>5	0:wǒmen 1:xià ge xīngqīwǔ 2:zài 3:yùndòngchǎng 4:ménkǒu 5:jiàn 6:ba,
+jiànmiàn|yǐhòu|wǒmen|yìqǐ|chīfàn|ba	s 0-1	0:jiànmiàn 1:yǐhòu, 2:wǒmen 3:yìqǐ 4:chī fàn 5:ba,
 bùhǎoyìsi|kǒngpà|bùxíng		0:bù hǎoyìsi, 1:kǒngpà 2:bù xíng,
 xiàgexīngqī|wǒ|yào|qù|zhōngguó|chūchāi	s 0	0:xià ge xīngqī, 1:wǒ 2:yào 3:qù 4:Zhōngguó 5:chūchāi,
 huílái|yǐhòu|gēn|nǐ|liánxì	s 0-1; m 2-3>4	0:huílái 1:yǐhòu, 2:gēn 3:nǐ 4:liánxì,

@@ -76,6 +76,7 @@ for uid, name, items in more.UNITS:
     for it in items:
         x = {'id': it['id'], 'title': it['title'], 'q': sent(*it['q']), 'a': [sent(*a) for a in it['a']], 'note': it['note']}
         if it.get('alt'): x['alt'] = [{'s': sent(k, s), 'why': w} for k, s, w in it['alt']]
+        if it.get('lab'): x['lab'] = it['lab']
         if it.get('my'): x['my'] = [{'s': sent(k, s), 'why': w} for k, s, w in it['my']]
         out.append(x)
     units.append({'id': uid, 'name': name, 'items': out})
