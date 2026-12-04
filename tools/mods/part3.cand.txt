@@ -332,7 +332,7 @@ nǐ|bāng|wǒ|jiē|yíxià|diànhuà|ba		0:nǐ 1:bāng 2:wǒ 3:jiē 4:yíxià 5:
 rúguǒ|yǒu|zhòngyào|de|shì|wǒ|kěyǐ|zhuǎndá	s 0-4	0:rúguǒ 1:yǒu 2:zhòngyào 3:de 4:shì, 5:wǒ 6:kěyǐ 7:zhuǎndá,
 wǒ|xiǎng|gēn|nǐ|shuō|yí|jiàn|shì|nǐ|yǒu|shíjiān|ma	m 2-3>4	0:wǒ 1:xiǎng 2:gēn 3:nǐ 4:shuō 5:yí 6:jiàn 7:shì, 8:nǐ 9:yǒu 10:shíjiān 11:ma,
 bùhǎoyìsi		0:bù hǎoyìsi,
-wǒ|yào|gēn|zhōngguó|kèhù|jiànmiàn|méiyǒu|shíjiān	m 2-4>5	0:wǒ 1:yào 2:gēn 3:Zhōngguó 4:kèhù 5:jiànmiàn, 6:méiyǒu 7:shíjiān,
+wǒ|méiyǒu|shíjiān		0:wǒ 1:méiyǒu 2:shíjiān,
 nǐ|xiàwǔ|liǎng|diǎn|lái|zhǎo|wǒ|ba	s 1-3	0:nǐ 1:xiàwǔ 2:liǎng 3:diǎn 4:lái 5:zhǎo 6:wǒ 7:ba,
 nǐ|zuótiān|zěnme|méi|lái|xuéxiào	s 1	0:nǐ 1:zuótiān 2:zěnme 3:méi 4:lái 5:xuéxiào,
 tóuténg|fāshāo|liúbítì|wǒ|qù|yīyuàn|kànyīshēng|le		0:tóuténg, 1:fāshāo, 2:liú bítì, 3:wǒ 4:qù 5:yīyuàn 6:kàn yīshēng 7:le,
