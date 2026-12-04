@@ -24,7 +24,7 @@ wǒ|shēntǐ|bù|shūfu|nǐ|néng|bāng|wǒ|qù|mǎi|yào|ma		0:wǒ 1:shēntǐ 2
 nǐ|zěnme|le		0:nǐ 1:zěnme 2:le,
 hěn|yánzhòng|ma		0:hěn 1:yánzhòng 2:ma,
 nǐ|xiān|xiūxi|yíxià|ba		0:nǐ 1:xiān 2:xiūxi 3:yíxià 4:ba,
-wǒ|mǎi|wán|yào|mǎshàng|huílái	m 4>5	0:wǒ 1:mǎi 2:wán 3:yào 4:mǎshàng 5:huílái,
+wǒ|mǎshàng|huílái	m 1>2	0:wǒ 1:mǎshàng 2:huílái,
 bàngōngyòngpǐn|dōu|mǎi|hǎo|le|ma		0:bàngōng yòngpǐn 1:dōu 2:mǎi 3:hǎo 4:le 5:ma,
 wǒ|zuìjìn|gōngzuò|hěn|máng|méiyǒu|shíjiān	s 1	0:wǒ 1:zuìjìn 2:gōngzuò 3:hěn 4:máng, 5:méiyǒu 6:shíjiān,
 jīntiān|xiàwǔ|qù|mǎi|kěyǐ|ma	s 0-1	0:jīntiān 1:xiàwǔ 2:qù 3:mǎi 4:kěyǐ 5:ma,
