@@ -102,6 +102,9 @@ const ctxKo = (keys, i, w) => {
     if (before.includes('duō cháng shíjiān') || before[0] === 'lìshǐ') return '(지금까지) ~이 되다';
     if (before.some(b => /(^|\s)(bù|bú)$/.test(b))) return '(변화) 이제 ~하게 되다';
   }
+  if (me === 'zěnme' && next && !PUNC.test(next) && next !== 'le') { /* 왜(뒤에 méi·bù, 또는 … le?로 끝남) ↔ 어떻게 */
+    const rest = []; for (let j = i + 1; j < keys.length && !/^[。？！]$/.test(keys[j]); j++) rest.push(py(j));
+    return /^(méi|méiyǒu|bù|bú)$/.test(next) || (rest[rest.length - 1] === 'le' && !rest.includes('de')) ? '왜' : '어떻게'; }
   if (me === 'kěyǐ') { const rest = keys.slice(i + 1); const q = rest.findIndex(k => /^[。？！]$/.test(k));
     return rest.slice(0, q < 0 ? undefined : q).some((k, j) => py(i + 1 + j) === 'ma') ? '~해도 된다 (허락)' : '~할 수 있다'; }
   return null;

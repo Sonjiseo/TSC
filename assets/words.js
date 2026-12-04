@@ -227,13 +227,16 @@ const SCALES = [
     w: [['kěnéng', '아마 (그럴 수도)'], ['dàgài', '아마, 대략'], ['kǒngpà', '아마 ~일 것 같다 (걱정)']]},
   {t: '또는 · 쓰는 곳이 달라요', keys: ['huòzhě', 'háishi'], ko: /또는|아니면|혹은/,
     w: [['huòzhě', '또는 (말하는 문장)'], ['háishi', '아니면 (묻는 문장)']], note: '질문에는 háishi, 보통 문장에는 huòzhě를 써요.'},
+  {t: '왜 · 느낌 차이', keys: ['wèishénme', 'zěnme'], ko: /^왜$/,
+    w: [['wèi shénme', '왜 (이유를 차분하게)'], ['zěnme', '왜 (놀람·의아함, méi·bù 앞에 자주)']],
+    note: 'zěnme가 ‘어떻게’일 때(zěnme qù 어떻게 가?)는 바꿀 수 없어요.'},
   {t: '곧 · 느낌 차이', keys: ['mǎshàng', 'kuàiyào', 'kuài', 'zhèngyào'], ko: /곧|막/,
     w: [['mǎshàng', '곧, 바로 (지금 당장)'], ['kuài(yào) … le', '곧 ~하게 된다'], ['zhèngyào', '막 ~하려 하다']]},
 ];
 const sk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’…·.,?!-]/g, '');
 T.scaleOf = info => SCALES.find(g => g.keys.some(k => sk(k) === sk(info.py)) && (!g.ko || g.ko.test(info.ko || '')));
 const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바꿔 쓸 수 있는 말 · ' + esc(g.t) + '</div><div class="tw-sl">' +
-  g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || (base === 'kuài' && me.startsWith('kuài'));
+  g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || sk(py) === me || (base === 'kuài' && me.startsWith('kuài'));
     return '<span class="tw-si' + (cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>'; }).join(g.scale ? '<span class="tw-sa">›</span>' : '') +
   '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>';
 /* ---------- 품사 표시 + 성조·소리가 비슷한 말 (2026-12-03) ---------- */
