@@ -328,7 +328,7 @@ kànlái|děi|mǎi|yí|bù|xīn|shǒujī|le		0:kànlái 1:děi 2:mǎi 3:yí 4:b�
 wǒmen|qù|kànkan|ba		0:wǒmen 1:qù 2:kànkan 3:ba,
 nǐmen|gōngsī|chénglì|duōchángshíjiān|le		0:nǐmen 1:gōngsī 2:chénglì 3:duō cháng shíjiān 4:le,
 wǒmen|gōngsī|chénglì|yú|yījiǔliùjiǔnián		0:wǒmen 1:gōngsī 2:chénglì 3:yú 4:yī jiǔ liù jiǔ nián,
-yǐjīng|yǒu|wǔshíqīnián|de|lìshǐ|le		0:yǐjīng 1:yǒu 2:wǔshíqī nián 3:de 4:lìshǐ 5:le,
+yǐjīng|yǒu|wǔshíqīnián|le		0:yǐjīng 1:yǒu 2:wǔshíqī nián 3:le,
 nǐ|bāng|wǒ|jiē|yíxià|diànhuà|ba		0:nǐ 1:bāng 2:wǒ 3:jiē 4:yíxià 5:diànhuà 6:ba,
 rúguǒ|yǒu|zhòngyào|de|shì|wǒ|kěyǐ|zhuǎndá	s 0-4	0:rúguǒ 1:yǒu 2:zhòngyào 3:de 4:shì, 5:wǒ 6:kěyǐ 7:zhuǎndá,
 wǒ|xiǎng|gēn|nǐ|shuō|yí|jiàn|shì|nǐ|yǒu|shíjiān|ma	m 2-3>4	0:wǒ 1:xiǎng 2:gēn 3:nǐ 4:shuō 5:yí 6:jiàn 7:shì, 8:nǐ 9:yǒu 10:shíjiān 11:ma,
