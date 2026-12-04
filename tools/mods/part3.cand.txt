@@ -362,8 +362,6 @@ xiàgexīngqī|wǒ|yào|qù|zhōngguó|chūchāi	s 0	0:xià ge xīngqī, 1:wǒ 2
 huílái|yǐhòu|gēn|nǐ|liánxì	s 0-1; m 2-3>4	0:huílái 1:yǐhòu, 2:gēn 3:nǐ 4:liánxì,
 zhè|tái|diànshì|shénmeshíhou|sòngqu		0:zhè 1:tái 2:diànshì 3:shénme shíhou 4:sòngqu,
 jīntiān|sòng|ba	s 0	0:jīntiān 1:sòng 2:ba,
-zhè|shì|kèrén|de|dìzhǐ		0:zhè 1:shì 2:kèrén 3:de 4:dìzhǐ,
-rúguǒ|dào|le|gěi|tā|dǎdiànhuà	s 0-2; m 3-4>5	0:rúguǒ 1:dào 2:le, 3:gěi 4:tā 5:dǎ diànhuà,
 duìbuqǐ|wǒ|jīntiān|hěn|máng|bù|néng|bāng|nǐ	s 2	0:duìbuqǐ, 1:wǒ 2:jīntiān 3:hěn 4:máng, 5:bù 6:néng 7:bāng 8:nǐ,
 hǎo|a|jǐ|diǎn|jiàn		0:hǎo 1:a, 2:jǐ 3:diǎn 4:jiàn,
 nǐ|néng|bāng|wǒ|kànkan|ma		0:nǐ 1:néng 2:bāng 3:wǒ 4:kànkan 5:ma,
