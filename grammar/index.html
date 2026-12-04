@@ -398,8 +398,8 @@ function openMap(k){
   if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, -56); el.classList.add('flash-in'); }, 80);
 }
 view.addEventListener('click', e => {
-  const gl = e.target.closest('[data-go]'); if (gl) { history.replaceState(null, '', '#' + gl.dataset.go); openHash(); return; }
-  const mp = e.target.closest('[data-map]'); if (mp) { openMap(mp.dataset.map); return; }
+  const gl = e.target.closest('[data-go]'); if (gl) { T.pushSpot('#' + gl.dataset.go, openHash); return; }
+  const mp = e.target.closest('[data-map]'); if (mp) { T.pushSpot('#map:' + mp.dataset.map, openHash); return; }
   const bk = e.target.closest('[data-book]'); if (bk) { st.book = bk.dataset.book; st.unit = 'all'; saveSt(); render(); return; }
   const u = e.target.closest('[data-unit]'); if (u) { const toc = u.classList.contains('gtoc'); st.unit = u.dataset.unit; saveSt(); render(); if (toc) { const c = view.querySelector('.chips'); if (c) c.scrollIntoView({block: 'start'}); } return; }
   const cj = e.target.closest('[data-cj]'); if (cj) { st.cj = cj.dataset.cj; onlyWrong = false; saveSt(); render(); return; }
@@ -429,7 +429,10 @@ function openHash(){
 T.tabs($('#tabs'), TABS, st.tab, go);
 summary();
 if (!openHash()) render();
-addEventListener('hashchange', openHash);
+addEventListener('hashchange', () => { if (!T.popping) openHash(); });
+/* ↩ 돌아가기: 같은 페이지 안 이동 전 보기 상태 저장·복원 (app.js T.pushSpot) */
+T.viewState = () => ({st: JSON.parse(JSON.stringify(st)), ow: onlyWrong});
+T.onPopSpot = v => { if (!v) return; Object.assign(st, v.st); onlyWrong = v.ow; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render(); };
 </script>
 </body>
 </html>

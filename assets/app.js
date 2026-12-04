@@ -849,6 +849,68 @@ const compactChips = el => {
 new MutationObserver(() => document.querySelectorAll('.chips:not([data-cc])').forEach(compactChips)).observe(document.documentElement, {childList: true, subtree: true});
 
 
+/* ---------- ↩ 돌아가기 (2026-12-04 사용자 요청): 다른 페이지·항목으로 갔다가 보던 자리(문항·스크롤·열어 둔 상자)로 정확히 돌아오기 ----------
+   다른 페이지로: 링크를 누를 때 자리를 sessionStorage 'tsc-back'에 저장 → 간 페이지에 '↩ 돌아가기' 버튼 → 돌아오면(버튼·휴대폰 뒤로 가기 모두) 그 자리로.
+   같은 페이지 안(문법 '자세히 ›' 등): 페이지가 T.pushSpot(이동 함수)을 부르면 history에 자리를 쌓고, 뒤로 가기 때 T.onPopSpot(state)로 화면을 되돌린다. */
+const BACK_KEY = 'tsc-back', SITE_ROOT = (() => { try { return new URL('..', document.currentScript.src).pathname; } catch { return '/'; } })();
+const ssGet = () => { try { return JSON.parse(sessionStorage.getItem(BACK_KEY) || 'null'); } catch { return null; } };
+const ssSet = v => { try { v ? sessionStorage.setItem(BACK_KEY, JSON.stringify(v)) : sessionStorage.removeItem(BACK_KEY); } catch {} };
+const pageKey = u => { const x = new URL(u, location.href); return x.pathname.replace(/index\.html$/, '') + x.search; };
+const ANCH = '[data-q],[data-id],[data-mapid],[data-unit-id]';
+T.spotSave = () => {
+  const view = document.getElementById('view') || document.body, top = 60;
+  let anchor = null, off = 0;
+  const cards = [...view.querySelectorAll(ANCH + ',.card')];
+  const el = cards.find(c => c.getBoundingClientRect().bottom > top + 10);
+  if (el) { off = el.getBoundingClientRect().top;
+    const a = [...el.attributes].find(x => ['data-q', 'data-id', 'data-mapid', 'data-unit-id'].includes(x.name));
+    anchor = a ? '[' + a.name + '="' + CSS.escape(a.value) + '"]' : {card: [...view.querySelectorAll('.card')].indexOf(el)}; }
+  const open = [...view.querySelectorAll('details')].map((d, i) => d.open ? i : -1).filter(i => i >= 0);
+  return {y: scrollY, anchor, off, open};
+};
+T.spotRestore = sp => { if (!sp) return;
+  const view = document.getElementById('view') || document.body;
+  const det = [...view.querySelectorAll('details')]; (sp.open || []).forEach(i => { if (det[i] && !det[i].open) det[i].open = true; });
+  const find = () => !sp.anchor ? null : typeof sp.anchor === 'string' ? view.querySelector(sp.anchor) : view.querySelectorAll('.card')[sp.anchor.card];
+  const apply = () => { const el = find(); scrollTo(0, el ? el.getBoundingClientRect().top + scrollY - sp.off : sp.y); };
+  apply(); [80, 250, 600, 1200].forEach(t => setTimeout(apply, t));
+};
+let backBtn = null;
+const showBack = (label, fn) => {
+  if (!backBtn) { backBtn = document.createElement('button'); backBtn.type = 'button'; backBtn.className = 'backbtn';
+    const sb = document.getElementById('open-search'); if (sb) sb.before(backBtn); else { backBtn.classList.add('float'); document.body.append(backBtn); }
+    backBtn.addEventListener('click', () => backBtn._fn && backBtn._fn()); }
+  backBtn.innerHTML = '<span aria-hidden="true">↩</span> ' + esc(label); backBtn.setAttribute('aria-label', label === '돌아가기' ? '보던 곳으로 돌아가기' : label + '(으)로 돌아가기'); backBtn._fn = fn; backBtn.hidden = false;
+};
+const hideBack = () => { if (backBtn) backBtn.hidden = true; };
+const pageTitle = () => { const t = document.querySelector('.topbar .title'); return t ? t.lastChild.textContent.trim().split('·')[0].trim() : '이전 화면'; };
+/* 다른 페이지로 가는 링크: 지금 자리 저장 */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a || a.target === '_blank' || e.defaultPrevented) return;
+  const u = new URL(a.getAttribute('href'), location.href);
+  if (u.origin !== location.origin || pageKey(u.href) === pageKey(location.href)) return;
+  if (a.closest('.backbtn, .topbar, .tabbar') || pageKey(location.href) === SITE_ROOT) return;
+  ssSet({href: location.href.split('#')[0] + location.hash, key: pageKey(location.href), title: pageTitle(), spot: T.spotSave()});
+}, true);
+const backCheck = persisted => {
+  const rec = ssGet(); if (!rec) return;
+  if (rec.key === pageKey(location.href)) { ssSet(null); hideBack(); if (!persisted) { try { history.scrollRestoration = 'manual'; } catch {} setTimeout(() => T.spotRestore(rec.spot), 60); } return; }
+  showBack(rec.title, () => { const ref = document.referrer && pageKey(document.referrer) === rec.key; if (ref && history.length > 1) history.back(); else location.href = rec.href; });
+};
+addEventListener('pageshow', e => backCheck(e.persisted));
+/* 같은 페이지 안 이동 */
+T.pushSpot = (hash, go) => {
+  history.replaceState(Object.assign({}, history.state, {spot: T.spotSave(), view: T.viewState ? T.viewState() : null}), '', location.href);
+  history.pushState({spotPush: 1}, '', hash); go();
+  showBack('돌아가기', () => history.back());
+};
+addEventListener('popstate', e => {
+  const s = e.state;
+  if (s && s.spot) { T.popping = true; if (T.onPopSpot) T.onPopSpot(s.view); T.spotRestore(s.spot); setTimeout(() => { T.popping = false; }, 50); }
+  if (s && s.spotPush) showBack('돌아가기', () => history.back());
+  else if (ssGet()) backCheck(true); else hideBack();
+});
+
 /* ---------- 상자(카드) 접기: 제목 줄(.card-head)이 있는 카드는 제목을 눌러 접고 펼친다. 접힘 상태는 이 브라우저에 저장(tsc-fold) ---------- */
 const FOLD_KEY = 'tsc-fold';
 const foldKey = c => { const h = c.querySelector(':scope > .card-head'), lab = h.querySelector('.label'), bad = h.querySelector('.badge');
