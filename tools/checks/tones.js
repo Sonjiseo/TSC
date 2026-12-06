@@ -26,7 +26,7 @@ const CHECK = `(() => {
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   let total = 0;
-  for (const f of ['part1', 'part2', 'part3', 'vocab', 'grammar']) {
+  for (const f of ['part1', 'part2', 'part3', 'part4', 'vocab', 'grammar']) {
     await p.goto(ROOT + f + '/index.html'); await p.waitForTimeout(300);
     const {n, res} = await p.evaluate(CHECK); total += res.length;
     console.log('== ' + f + ': 검사 ' + n + '개, 문제 ' + res.length + '개'); res.forEach(r => console.log(' - ' + r));

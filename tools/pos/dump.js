@@ -17,7 +17,7 @@ const CHECK = `(() => {
 })()`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); let total = 0; const all = {};
-  for (const f of ['part1', 'part2', 'part3', 'vocab', 'grammar']) {
+  for (const f of ['part1', 'part2', 'part3', 'part4', 'vocab', 'grammar']) {
     await p.goto(ROOT + f + '/index.html'); await p.waitForTimeout(300);
     const m = await p.evaluate(CHECK); for (const k in m) all[k] = (all[k] || 0) + m[k];
   }

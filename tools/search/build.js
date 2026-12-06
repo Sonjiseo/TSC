@@ -23,6 +23,11 @@ const PAGES = {
       [x.q, ...x.a, ...(x.alt || []).map(a => a.s)].forEach(s => s && o.push(['s', s.py, s.ko, src])); (x.my || []).forEach(a => o.push(['s', a.s.py, a.s.ko, src + ' · 내 답변'])); });
     PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '3부분 패턴']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '3부분 패턴 · ' + pt.t])); });
     return o; })()`,
+  part4: `(() => { const o = [];
+    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '4부분 단어']));
+    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a].forEach(s => o.push(['s', s.py, s.ko, '4부분 · ' + u.name + ' · ' + x.title]))));
+    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '4부분 만능 문장']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '4부분 만능 문장 · ' + pt.t])); });
+    return o; })()`,
   vocab: `(() => { const o = [];
     VOC.forEach(c => c.words.forEach(w => { o.push(['w', w.py, w.ko + (w.star ? ' ★' : ''), '단어장 · ' + c.name]); (w.ex || []).forEach(e => o.push(['s', e.py, e.ko, '단어장 예문 · ' + w.py])); }));
     MW.words.forEach(w => { o.push(['w', w.py, '양사: ' + w.ko, '단어장 · 양사']); w.ph.forEach(e => o.push(['s', e.py, e.ko, '양사 · ' + w.py])); });

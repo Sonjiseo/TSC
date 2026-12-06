@@ -4,7 +4,7 @@ tools/jj/<page>.txt 의 줄:  병음 덩어리 | 병음 덩어리 | … = 뜻 | 
 → assets/jj.js: TSC.JJ = {키: [[시작 단어 번호, 끝 번호, 뜻], …]} (키 = 단어 nkey를 '|'로, mods.js와 같은 방식)"""
 import json, re, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-PAGES = ['part3']
+PAGES = ['part3', 'part4']
 def nkey(s): return re.sub(r"[\s'’,.?!…·-]", '', re.sub(r'\s*\([^)]*\)', '', (s or '').lower()))
 out, bad, total = {}, 0, 0
 for page in PAGES:
