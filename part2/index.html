@@ -192,8 +192,8 @@ async function quizStep(){
   const prompt = it.pair ? it.pair[0][0] : it.row[0];
   const answerHTML = it.pair ? '<p class="ko" style="margin:0">' + koR(it.pair[1]) + '</p><div class="reveal open">' + T.sayHTML(rowObj(it.pair[1]), {noExpand: true}) + '</div>' + studyNote(it.pair) : '<div class="reveal open">' + T.sayHTML(rowObj(it.row), {noExpand: true}) + '</div>';
   view.innerHTML = '<div class="card"><div class="card-head"><span class="badge">' + cat + '</span><span class="label">' + (quiz.pos + 1) + ' / ' + n + '</span><button class="btn ghost" type="button" id="quit">그만하기</button></div><div class="progress"><i style="width:' + (quiz.pos / n * 100) + '%"></i></div>' +
-    '<p class="small muted" style="margin:14px 0 2px">' + (it.pair ? '질문 — 중국어로 듣고 답한다고 생각하고 답변을 말해 보세요' : '중국어로 말해 보세요') + '</p><p class="ko" style="font-size:20px;margin:0">' + (it.pair ? koR(it.pair[0]) : koR(it.row)) + '</p>' +
-    (it.pair ? '<details class="more"><summary>질문 병음 보기</summary>' + '<div class="reveal open">' + T.sayHTML(rowObj(it.pair[0]), {noExpand: true}) + '</div></details>' : '') +
+    '<p class="small muted" style="margin:14px 0 2px">' + (it.pair ? '질문 — 중국어로 듣고 답한다고 생각하고 답변을 말해 보세요' : '중국어로 말해 보세요') + '</p>' +
+    (it.pair ? '<div class="reveal open">' + T.sayHTML(rowObj(it.pair[0]), {noExpand: true}) + '</div>' + T.qKoHTML(koR(it.pair[0])) : '<p class="ko" style="font-size:20px;margin:0">' + koR(it.row) + '</p>') +
     '<div id="tm" class="center"></div>' + (quiz.timed ? '<div class="exam-bar">' + T.skipBtn('⏭ 바로 정답') + '</div>' + T.examAnswerHTML((it.pair ? '<p class="ko" style="margin:0 0 4px">' + koR(it.pair[1]) + '</p>' : '') + T.sayHTML(rowObj(it.pair ? it.pair[1] : it.row), {noExpand: true}), '정답') : '') + '<div id="ans"></div></div>';
   let stopped = false; T.skipNow = false;
   $('#quit').onclick = () => { stopped = true; quiz.cd && quiz.cd.cancel(); quiz.running = false; viewQuiz(); };

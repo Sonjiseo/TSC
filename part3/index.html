@@ -441,7 +441,7 @@ async function runExam(){
   for (let i = 0; i < QS5.length && !cancelled; i++) {
     const x = QS5[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문항 ' + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
-      sayMulti(x.q) + '<p class="small muted" style="margin:4px 0 0">' + koS(x.q) + '</p>' +
+      sayMulti(x.q) + T.qKoHTML(koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
     T.onCyc = () => { x.peeked = true; };

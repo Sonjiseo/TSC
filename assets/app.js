@@ -527,6 +527,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cnt]
 T.skipBtn = (label = '⏭ 다음 문제') => '<button class="btn soft" type="button" data-skip>' + esc(label) + '</button>';
 document.addEventListener('click', e => { if (!e.target.closest('[data-skip]')) return; T.skipNow = true; if (T.onSkip) { const f = T.onSkip; T.onSkip = null; f(true); } if (T.curCd) { T.curCd.resume && T.curCd.isPaused() && T.curCd.resume(); T.curCd.finish(); } });
 /* 실전 답변 상자: 처음부터 보이지만 가린 상태. 누를 때마다 가림 → 한국어 뜻만 → 정답 → 다시 가림 (사용자 요청) */
+/* 실전 질문의 한국어 뜻: 처음엔 병음만, 누르면 뜻이 나온다(사용자 요청 2026-12-06). */
+T.qKoHTML = ko => '<details class="qko"><summary>가 한국어 뜻 보기</summary><p class="small muted" style="margin:4px 0 0">' + ko + '</p></details>';
 T.examAnswerHTML = (inner, label = '모범 답변') => { const hasKo = inner.includes('class="ko"');
   return '<div class="exam-ans"><p class="small muted exam-ans-h">👀 ' + esc(label) + ' · 누를 때마다 ' + (hasKo ? '뜻 → 정답 → 가리기' : '정답 → 가리기') + '</p>' +
     '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div></div>'; };
