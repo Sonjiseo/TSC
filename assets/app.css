@@ -595,3 +595,4 @@ details.qko{margin:6px 0 0}
 details.qko summary{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:1px solid var(--line-strong);border-radius:999px;font-size:13px;font-weight:650;color:var(--muted);cursor:pointer;list-style:none}
 details.qko summary::-webkit-details-marker{display:none}
 details.qko[open] summary{display:none}
+:has(~ details.qko:not([open])) .line.hg{display:none}
