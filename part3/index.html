@@ -382,6 +382,43 @@ function viewPattern(){
     '<h2 style="margin-top:28px">추가 패턴 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">교재에는 없지만 3부분 일상 질문에 자주 쓰는 HSK 3급 기본 문법이에요. 예문은 대부분 새로 만든 문장이에요.</p>' + extra.map(card).join(''); T.markKeys(view);
 }
 
+/* ===== 🔁 돌려쓰기 (2026-12-06 사용자 요청): 여러 문항 모범 답변에 똑같이 나오는 덩어리 =====
+   ex: [문항 id, 그 답변 속 문장의 한국어 일부] — 답변을 T.splitRow로 나눠 그 문장을 찾아 보여 준다.
+   src = 거의 그대로 쓰인 문항, like = 비슷하게(일부만) 쓰인 문항. */
+const REUSE = [
+  {t:'일석이조 세트', use:'"~해 봤어? / ~좋아해? / ~있어?" 같은 취미·습관 질문', how:'앞의 활동(운동·탁구·자전거·외국 친구…)만 바꾸고 나머지는 그대로', ex:[['u2q5','몸에 좋을'],['u2q5','일석이조'],['u9q10','중국 친구를']], src:['u2q5','u2q6','u5q2','u6q1','u8q4','u9q10'], like:['u6q3','u2q9','u5q3']},
+  {t:'엄마 생신 선물 세트', use:'가게에서 "뭐 사세요? / 선물하세요?"', how:'물건(자전거·모자·운동복·꽃·목걸이)만 바꾸기', ex:[['u3q9','운동복'],['u3q9','생신'],['u3q9','추천']], src:['u3q2','u3q4','u3q9','u7q5','u9q4','u10q7'], like:['u2q1']},
+  {t:'약속 세트', use:'"같이 ~할래? / 어디서 만나?"', how:'시간·장소만 바꾸고, 끝에 "끝나고 중국 음식 먹으러 갈래?"를 붙이기', ex:[['u9q2','6시에'],['u9q2','꼭 만나'],['u9q2','중국 음식']], src:['q4','u1q5','u9q2','u9q8','u11q9'], like:['u1q3','u2q3','u7q1']},
+  {t:'바쁨 세트', use:'"회사 바빠? / 피곤해 보여 / 요즘 어때?"', how:'통째로 그대로', ex:[['u4q1','신제품'],['u4q1','피곤해']], src:['u4q1','u4q10','u7q8','u9q6']},
+  {t:'가게 칭찬 세트', use:'식당·카페에 가자고 하거나 "자주 와?"라고 물을 때', how:'앞에 "여기 음식은 / 거기 커피는"만 바꾸기', ex:[['u6q9','맛있고 싸'],['u6q9','깨끗하고']], src:['u6q9','u6q10','u8q1','u11q8','u10q1']},
+  {t:'감기 세트', use:'아프다·결석·늦잠 이유를 물을 때', how:'끝만 바꾸기: 병원에 갔어 / 진료 받고 싶어 / 약 주세요', ex:[['u9q7','감기에'],['u9q7','머리가'],['u9q7','병원에']], src:['u6q6','u6q7','u9q7','u11q3'], like:['u10q3']},
+  {t:'쇼핑 마무리', use:'산 물건·새 물건에 대해 말할 때', how:'통째로 그대로', ex:[['u3q10','색깔도'],['u3q10','행사']], src:['u3q10','u7q9'], like:['u3q4','u3q5']},
+  {t:'잘 어울려요', use:'옷·신발·모자를 고를 때', how:'색깔·물건만 바꾸기', ex:[['u10q2','검은색은'],['u10q2','얼마']], src:['u3q7','u10q2','u11q6']},
+  {t:'새로 나왔는데 가성비가 좋대', use:'휴대폰·차 등 새 물건 이야기', how:'물건만 바꾸기', ex:[['u10q9','삼성에서']], src:['u8q5','u10q9'], like:['u8q10']},
+  {t:'신용카드로 계산할 수 있어요?', use:'물건 사고 계산할 때 마지막 한마디', how:'통째로 그대로', ex:[['u3q1','신용카드']], src:['u3q1','u3q5']},
+  {t:'휴가 계획 세트', use:'"방학·휴가·크리스마스에 뭐 해?"', how:'통째로 그대로', ex:[['u2q2','동남아'],['u2q2','햇빛']], src:['u2q2','u8q3','u8q7']},
+  {t:'출장 세트', use:'"출장 간다며?"', how:'통째로 그대로', ex:[['u2q10','8시 비행기']], src:['u2q10','u4q5','u9q5']},
+  {t:'걸어서 10분 · 차도 안 막혀', use:'출퇴근·교통·거리 질문', how:'탈것(지하철·버스)만 바꾸기', ex:[['u6q2','10분'],['u6q2','막혀']], src:['u6q2','u6q4','u6q5']},
+  {t:'거절 세트', use:'"좀 도와줄 수 있어?"를 거절할 때', how:'통째로 그대로', ex:[['q2','미안해'],['q2','일이 많아서'],['q2','다른 사람']], src:['q2','u10q4'], like:['u1q2','u1q4','u11q2']},
+  {t:'늦은 이유', use:'"왜 늦었어?"', how:'통째로 그대로', ex:[['u7q3','교통사고'],['u7q3','다음엔']], src:['u7q3','u8q6']},
+  {t:'같이 찾아볼게', use:'"~ 봤어? / ~ 어디 있어?"', how:'통째로 그대로', ex:[['q3','찾아볼게'],['q3','책상 위']], src:['q3','u9q9']},
+  {t:'영화가 너무 재미없어', use:'불평에 맞장구칠 때', how:'통째로 그대로', ex:[['u2q8','돈이'],['u2q8','다시는']], src:['u2q8','u10q8']},
+  {t:'생일 보낸 이야기', use:'"생일·주말 어떻게 보냈어?"', how:'통째로 그대로', ex:[['u2q7','가족이랑'],['u2q7','케이크']], src:['u2q7','u7q4']},
+  {t:'도착하면 전화 주세요', use:'배달·예약 이야기의 마지막 한마디', how:'통째로 그대로', ex:[['u11q5','도착하면']], src:['u11q5','u11q10'], like:['u3q3']},
+];
+const reuseRef = id => { const x = ALL.find(y => y.id === id); if (!x) return ''; const u = unitOf(x); return '<a href="#" data-jump="' + id + '">' + esc(u.name.split(' (')[0] + ' ' + (u.items.indexOf(x) + 1) + '번') + '</a>'; };
+const reuseSent = ([id, k]) => { const x = ALL.find(y => y.id === id); if (!x) return null; for (const a of x.a) { const ps = T.splitRow(a), ks = (a.ko || '').split(/(?<=[.?!])\s+/).filter(Boolean); for (let i = 0; i < ps.length; i++) { const ko = ps[i].koLine || (ps.length === ks.length ? ks[i] : ps[i].ko); if ((ko || '').includes(k)) return Object.assign({}, ps[i], {ko, py: ps[i].py.replace(/^\s*\S/, c => c.toUpperCase()).replace(/,\s*$/, '.')}); } } return null; };
+function viewReuse(){
+  const card = (r, i) => '<article class="card"><div class="card-head"><span class="badge">' + (i + 1) + '</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(r.t) + '</span><span class="badge">' + (r.src.length + (r.like || []).length) + '문항</span></div>' +
+    '<p class="small" style="margin:0"><b>이럴 때</b> ' + esc(r.use) + '</p><p class="small muted" style="margin:2px 0 0"><b>바꿀 곳</b> ' + esc(r.how) + '</p>' +
+    r.ex.map(reuseSent).filter(Boolean).map(z => '<div style="margin-top:10px"><p class="ko" style="margin:0;font-size:15px">' + esc(z.ko) + '</p>' + T.revealHTML(T.sayHTML(z)) + '</div>').join('') +
+    '<p class="small muted" style="margin:10px 0 0">그대로 쓰인 문항: ' + r.src.map(reuseRef).join(' · ') + '</p>' +
+    (r.like && r.like.length ? '<p class="small muted" style="margin:2px 0 0">비슷하게 쓰인 문항: ' + r.like.map(reuseRef).join(' · ') + '</p>' : '') + '</article>';
+  const big = REUSE.filter(r => r.src.length + (r.like || []).length >= 4), small = REUSE.filter(r => r.src.length + (r.like || []).length < 4);
+  view.innerHTML = '<h2 style="margin-top:14px">많이 돌려쓰는 덩어리</h2><p class="small muted">교재 모범 답변에 똑같이 여러 번 나오는 문장이에요. 하나만 외워 두면 여러 질문에 그대로 쓸 수 있어요. 문장은 모두 교재 답변이에요.</p>' + big.map(card).join('') +
+    '<h2 style="margin-top:28px">2~3문항에 쓰는 덩어리</h2>' + small.map((r, i) => card(r, big.length + i)).join('');
+}
+
 /* ===== 단어 ===== */
 let wmode = 'list', deck = [], dpos = 0;
 function viewWords(){
@@ -469,8 +506,8 @@ function resultsHTML(){
 function bindResults(){}
 
 /* ===== 탭 ===== */
-const TABS = [['learn','학습','📖'],['pattern','패턴','🧩'],['words','단어','🔤'],['exam','실전','⏱']];
-const VIEWS = {learn: viewLearn, pattern: viewPattern, words: viewWords, exam: viewExam};
+const TABS = [['learn','학습','📖'],['pattern','패턴','🧩'],['reuse','돌려쓰기','🔁'],['words','단어','🔤'],['exam','실전','⏱']];
+const VIEWS = {learn: viewLearn, pattern: viewPattern, reuse: viewReuse, words: viewWords, exam: viewExam};
 let tab = T.load('tsc-p3-tab', 'learn'); if (!VIEWS[tab]) tab = 'learn';
 function go(t){
   if (exam.running) { T.toast('실전 연습 중이에요. ‘그만하기’를 먼저 눌러 주세요.'); T.tabs($('#tabs'), TABS, tab, go); return; }
@@ -480,6 +517,7 @@ view.addEventListener('click', e => {
   const eu = e.target.closest('[data-exu]'); if (eu) { const id = eu.dataset.exu; examUnits = examUnits.includes(id) ? examUnits.filter(x => x !== id) : [...examUnits, id]; T.save('tsc-p3-exam-units', examUnits); exam.results = []; viewExam(); return; }
   const ea = e.target.closest('[data-exall]'); if (ea) { examUnits = ea.dataset.exall === '1' ? UNITS.map(u => u.id) : []; T.save('tsc-p3-exam-units', examUnits); exam.results = []; viewExam(); return; }
 }, true);
+view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); e.stopPropagation(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p3-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -58); } }, true);
 view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { exam.results = []; unit = ub.dataset.unit; T.save('tsc-p3-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
 document.addEventListener('tsc:settings', () => { if (tab !== 'exam') VIEWS[tab](); });
 T.onMark = () => {
