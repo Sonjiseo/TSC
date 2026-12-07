@@ -390,7 +390,8 @@ const cutRow = (row, re) => {
 const joinRows = rs => { const o = {py: rs.map(r => r.py).join(' '), hz: ''}; if (rs[0].hg != null) { o.hg = rs.map(r => r.hg).join(' '); o.tones = rs.flatMap(r => r.tones); } if (rs.every(r => r.wl)) o.wl = rs.flatMap(r => r.wl); return o; };
 const sylN = r => (r.py.match(/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǚü]+/gi) || []).length;
 /* n개 조각(chunks)을 한국어 문장 ks 수만큼 순서대로 묶기: 길이 비율 + 문장 끝 부호(?·!)가 맞게, 문장 끝(.?!)을 넘어서 묶지 않기 */
-/* 이어 주는 말: 한국어 문장이 이 말로 시작하면 중국어 줄도 짝이 되는 말로 시작해야 함 */
+/* 줄 첫머리 jiù(그러면)는 앞의 조건(rúguǒ …)에 붙은 말이라 새 줄을 시작하지 않게 한다.
+   이어 주는 말: 한국어 문장이 이 말로 시작하면 중국어 줄도 짝이 되는 말로 시작해야 함 */
 const CONN = [['게다가', /^(érqiě|hái|bìngqiě)/i], ['그런데', /^(kěshì|dànshì|búguò)/i], ['하지만', /^(kěshì|dànshì|búguò)/i], ['그래서', /^(suǒyǐ)/i], ['예를 들면', /^(bǐrú)/i]];
 const groupTo = (chunks, ks, hard) => {
   const n = chunks.length, m = ks.length, endP = t => (t.trim().match(/[?!]$/) || ['.'])[0];
@@ -400,7 +401,7 @@ const groupTo = (chunks, ks, hard) => {
     if (j === m) return memo[key] = i === n ? [0, []] : [Infinity, []];
     let r = [Infinity, []], acc = 0;
     for (let e = i + 1; e <= n - (m - j - 1); e++) { acc += zl[e - 1]; if (hard && e - 1 > i && hard(chunks[e - 2])) break;
-      const sub = go(e, j + 1); const c = (acc / zt - kl[j] / kt) ** 2 + (endP(chunks[e - 1].py) === endP(ks[j]) ? 0 : 0.5) + (CONN.some(([k, z]) => ks[j].startsWith(k) && !z.test(chunks[i].py)) ? 0.5 : 0) + sub[0]; if (c < r[0]) r = [c, [e, ...sub[1]]]; }
+      const sub = go(e, j + 1); const c = (acc / zt - kl[j] / kt) ** 2 + (endP(chunks[e - 1].py) === endP(ks[j]) ? 0 : 0.5) + (CONN.some(([k, z]) => ks[j].startsWith(k) && !z.test(chunks[i].py)) ? 0.5 : 0) + (i > 0 && /^(nà\s+)?jiù[\s,]/i.test(chunks[i].py) ? 0.5 : 0) + sub[0]; if (c < r[0]) r = [c, [e, ...sub[1]]]; }
     return memo[key] = r; };
   const res = go(0, 0); if (res[0] === Infinity) return null;
   let a = 0; return res[1].map(e => { const g = chunks.slice(a, e); a = e; return g; });
