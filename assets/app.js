@@ -665,6 +665,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-qv]'); if (b) { T.speakZh(b.closest('.qvoice').dataset.hz, +b.dataset.qv); return; }
   const s = e.target.closest('.qv-show'); if (s) { const q = s.closest('.qvoice'); q.querySelector('.qv-body').hidden = false; s.remove(); }
 });
+/* 실전 문제 고르기: 표시 상태(✓ 맞춘 것 · ✗ 틀린 것 · ○ 안 푼 것) 복수 선택 (2026-12-08 사용자 요청) */
+T.ST = [['done', '✓ 맞춘 것'], ['wrong', '✗ 틀린 것'], ['none', '○ 안 푼 것']];
+T.stOf = (part, id) => T.markState(part, id) || 'none';
+T.stHTML = (sel, counts) => '<div class="msel st3">' + T.ST.map(([k, l]) => '<button type="button" class="msel-b" data-st="' + k + '" aria-pressed="' + sel.includes(k) + '"><span class="msel-c" aria-hidden="true">' + (sel.includes(k) ? '✓' : '') + '</span>' + l + ' <span class="muted" style="margin-left:auto">' + counts[k] + '</span></button>').join('') + '</div>';
+T.stToggle = (sel, k) => sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k];
 T.examAnswerHTML = (inner, label = '모범 답변') => { const hasKo = inner.includes('class="ko"');
   return '<div class="exam-ans"><p class="small muted exam-ans-h">👀 ' + esc(label) + ' · 누를 때마다 ' + (hasKo ? '뜻 → 정답 → 가리기' : '정답 → 가리기') + '</p>' +
     '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div></div>'; };
