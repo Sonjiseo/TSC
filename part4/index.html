@@ -26,6 +26,7 @@
 <script>
 const T = TSC, {esc, $, $$} = T;
 T.chapnav = {learn: 'data-unit'};
+T.VOICE = 1;
 T.topbar({title: '4부분 · 간단하게 답하기', sub: 'TSC 중국어 말하기'});
 T.save('tsc-last', {href: 'part4/', name: '4부분 간단하게 답하기'});
 
@@ -237,14 +238,15 @@ async function runExam(){
   for (let i = 0; i < QS5.length && !cancelled; i++) {
     const x = QS5[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문항 ' + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
-      sayMulti(x.q) + T.qKoHTML(koS(x.q)) +
+      T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
     T.onCyc = () => { x.peeked = true; };
     T.skipNow = false;
-    $('#quit').onclick = () => { cancelled = true; cd && cd.cancel(); T.onSkip && T.onSkip(false); };
+    $('#quit').onclick = () => { cancelled = true; T.stopZh(); cd && cd.cancel(); T.onSkip && T.onSkip(false); };
+    const voiced = T.qVoicePlay(view, () => cancelled);
     if (!examTimed) { cd = null; if (!(await T.waitNext()) || cancelled) { cancelled = true; break; } exam.results.push({x, peeked: !!x.peeked}); delete x.peeked; continue; }
-    cd = T.countdown($('#tm'), 4, '질문 읽기', 'prep'); if (!(await cd)) { cancelled = true; break; }
+    if (await voiced) { if (cancelled) break; } else { cd = T.countdown($('#tm'), 4, '질문 읽기', 'prep'); if (!(await cd)) { cancelled = true; break; } }
     cd = T.countdown($('#tm'), 15, '준비', 'prep'); if (!(await cd)) { cancelled = true; break; }
     cd = T.countdown($('#tm'), 25, '답변');
     const ok = await cd;

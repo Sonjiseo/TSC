@@ -637,3 +637,8 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .fblank{display:inline-block;min-width:3.2em;padding:0 6px;margin:0 2px;border-bottom:2px solid var(--accent);color:var(--muted);font-size:12px;text-align:center;line-height:1.6;vertical-align:2px}
 .fans{margin:0 0 8px;line-height:2}
 .fans .fblank{min-width:1.6em}
+/* 실전 질문 소리: 소리 → 병음 → 뜻 */
+.qvoice{margin:6px 0 0}
+.qv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.qv-show{display:block;width:100%;min-height:56px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:650;cursor:pointer}
+.qv-body{margin-top:8px}

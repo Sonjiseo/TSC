@@ -1,0 +1,147 @@
+Tāmen zài gàn shénme?	他们在干什么？
+Tā zài tiàowǔ ma?	她在跳舞吗？
+Tā zài hē shénme?	他在喝什么？
+Tā zài xiězì ma?	他在写字吗？
+Tā zài gàn shénme?	他在干什么？
+Tā zài xuéxí ma?	他在学习吗？
+Tā zài xǐ wǎn ma?	她在洗碗吗？
+Nǚde zài qí zìxíngchē ma?	女的在骑自行车吗？
+Zhuōzi shang / yǒu shénme?	桌子上有什么？
+Diànhuà pángbiān / yǒu shénme?	电话旁边有什么？
+Yǐzi shang / fàngzhe shénme?	椅子上放着什么？
+Yuànzi li / yǒu shénme?	院子里有什么？
+Huāpíng li / yǒu shénme?	花瓶里有什么？
+Shù shang yǒu shénme?	树上有什么？
+Xuéxiào duìmiàn (duèimiàn) / yǒu shénme?	学校对面有什么？
+Dòngwùyuán li / yǒu shénme?	动物园里有什么？
+Zhè dǐng màozi / duōshao qián?	这顶帽子多少钱？
+Gāngbǐ duōshao qián?	钢笔多少钱？
+Yǐzi duōshao qián?	椅子多少钱？
+Yì jīn xīguā / duōshao qián?	一斤西瓜多少钱？
+Yì píng niúnǎi (nióunǎi) / duōshao qián?	一瓶牛奶多少钱？
+Yì tái diànnǎo / duōshao qián?	一台电脑多少钱？
+Zhàoxiàngjī / duōshao qián?	照相机多少钱？
+Zhè běn cídiǎn / duōshao qián?	这本词典多少钱？
+Tā shénme shíhou jiéhūn (jiéhuēn)?	他什么时候结婚？
+Diànyǐng jǐ diǎn kāishǐ?	电影几点开始？
+Zhè jiā shāngdiàn / wǎnshang jǐ diǎn bàn / guānmén?	这家商店晚上几点半关门？
+Gōnggòng qìchē / jǐ diǎn chūfā?	公共汽车几点出发？
+Tā yǒu duō gāo?	他有多高？
+Tā yǒu duō zhòng?	他有多重？
+Yuánzhūbǐ / yǒu duō cháng?	圆珠笔有多长？
+Zhè zuò shān / yǒu duō gāo?	这座山有多高？
+Shéi de niánjì / gèng dà?	谁的年纪更大？
+Shéi gèng zhòng?	谁更重？
+Xīngqīwǔ tiānqì / zěnmeyàng?	星期五天气怎么样？
+Tā zhù zài jǐ hào?	他住在几号？
+Gǒu zài nǎr?	狗在哪儿？
+Nǚde zài túshūguǎn ma?	女的在图书馆吗？
+Nánrén zhù zài jǐ céng?	男人住在几层？
+Nánháizi zài nǎr?	男孩子在哪儿？
+Nǚháizi / yǒu duō zhòng?	女孩子有多重？
+Háizimen / zài gàn shénme?	孩子们在干什么？
+Xiànzài jǐ diǎn?	现在几点？
+Nǚde zài zuò shénme?	女的在做什么？
+Tāmen zài gōngyuán ma?	他们在公园吗？
+Nánrén shǒu li / yǒu shénme?	男人手里有什么？
+Tāmen zài sànbù ma?	他们在散步吗？
+Tāmen zài nǎr gōngzuò?	他们在哪儿工作？
+Bàozhǐ zài nǎr?	报纸在哪儿？
+Nánrén zài zuò chūzūchē ma?	男人在坐出租车吗？
+Yǎnjìng pángbiān / yǒu shénme?	眼镜旁边有什么？
+Tā zài nǎr gōngzuò?	他在哪儿工作？
+Dà de bēizi / duōshao qián?	大的杯子多少钱？
+Tā zài kàn diànshì ma?	他在看电视吗？
+Bàngōngshì / duōshao dù?	办公室多少度？
+Xiāngjiāo yǒu duō zhòng?	香蕉有多重？
+Tā zhèngyào qù nǎr?	他正要去哪儿？
+Shénme shíhou xiàyǔ?	什么时候下雨？
+Nǚrén duō dà?	女人多大？
+Xuéxiào lí yóujú / yǒu duō yuǎn?	学校离邮局有多远？
+Tā zài gōnggòng qìchē li ma?	他在公共汽车里吗？
+Xiāngzi li / yǒu shénme?	箱子里有什么？
+Tā zài jǐ céng?	他在几层？
+Cāntīng duìmiàn (duèimiàn) / shì shénme?	餐厅对面是什么？
+Nǚháizi / zài kū ma?	女孩子在哭吗？
+Nǎ zhǒng yǐnliào / zuì (zuèi) piányi?	哪种饮料最便宜？
+Háizimen zài nǎr?	孩子们在哪儿？
+Nǚde yǒu duō zhòng?	女的有多重？
+Nǎge gèng màn?	哪个更慢？
+Zhàoxiàngjī zài nǎr?	照相机在哪儿？
+Píxié duōshao qián?	皮鞋多少钱？
+Huāpíng pángbiān / yǒu shénme?	花瓶旁边有什么？
+Shéi de yǔsǎn / gèng cháng?	谁的雨伞更长？
+Nǚrén zài gàn shénme?	女人在干什么？
+Shūbāo li / yǒu shénme?	书包里有什么？
+Qiānbǐ gèng duō ma?	铅笔更多吗？
+Nǚrén zhèngzài zuò shénme?	女人正在做什么？
+Jiǔ (Jiǒu) yuè èrshíqī hào / xīngqī jǐ?	九月二十七号星期几？
+Tā cóng jǐ diǎn shuì (shuèi) / dào jǐ diǎn?	他从几点睡到几点？
+Fángjiān li / yǒu shénme?	房间里有什么？
+Nǎge gèng kuài?	哪个更快？
+Zhèlǐ bù néng zuò shénme?	这里不能做什么？
+Nǚrén yǒu jǐ ge háizi?	女人有几个孩子？
+Bǎihuò shāngdiàn / jǐ diǎn kāimén?	百货商店几点开门？
+Shūdiàn duìmiàn (duèimiàn) / yǒu shénme?	书店对面有什么？
+Tāmen zuò shénme qù?	他们坐什么去？
+Yí fèn bàozhǐ / duōshao qián?	一份报纸多少钱？
+Bā yuè jiǔ (jiǒu) hào / xīngqī jǐ?	八月九号星期几？
+Nánrén zhèngzài zuò shénme?	男人正在做什么？
+Tāmen zài nǎr?	他们在哪儿？
+Zhōngjiān yǒu shénme?	中间有什么？
+Nǎ zhǒng dòngwù / gèng màn?	哪种动物更慢？
+Shéi de lǐwù / gèng dà?	谁的礼物更大？
+Nánrén zài gàn shénme?	男人在干什么？
+Nǚrén de shēngrì / shì jǐ yuè jǐ hào?	女人的生日是几月几号？
+Túpiàn li / yǒu shénme?	图片里有什么？
+Shéi de gǒu gèng dà?	谁的狗更大？
+Nánrén zài chī miànbāo ma?	男人在吃面包吗？
+Tāmen zài zuò shénme?	他们在做什么？
+Yǔsǎn zài nǎr?	雨伞在哪儿？
+Diànhuà hàomǎ / shì duōshao?	电话号码是多少？
+Nǎge bǐjiào zhòng?	哪个比较重？
+Mén pángbiān / yǒu shénme?	门旁边有什么？
+Nǚrén sān diǎn bàn gàn shénme?	女人三点半干什么？
+Shū pángbiān / yǒu shénme?	书旁边有什么？
+Nánrén zài zuò shénme?	男人在做什么？
+Gǒu zài fángjiān wàibian ma?	狗在房间外边吗？
+Nǚrén yǒu duō gāo?	女人有多高？
+Shūdiàn zài yīyuàn qiánbian ma?	书店在医院前边吗？
+Tā shì lǎoshī ma?	他是老师吗？
+Nǚde zài wàibian ma?	女的在外边吗？
+Tā zài páshān ma?	他在爬山吗？
+Qiánbāo zài nǎr?	钱包在哪儿？
+Niú (Nióu) gèng zhòng ma?	牛更重吗？
+Zuì (Zuèi) piányi de xié / duōshao qián?	最便宜的鞋多少钱？
+Nǎge bǐjiào guì (guèi)?	哪个比较贵？
+Tā zài mǎi kùzi ma?	他在买裤子吗？
+Guì (Guèi) de shǒubiǎo / duōshao qián?	贵的手表多少钱？
+Nǎ zhǒng shuǐguǒ (shuěiguǒ) / gèng xiǎo?	哪种水果更小？
+Tā sān diǎn gàn shénme?	他三点干什么？
+Nǚháizi / dé le duōshao fēn?	女孩子得了多少分？
+Nǚháizi / zài mǎi shénme?	女孩子在买什么？
+Chuáng zài nǎr?	床在哪儿？
+Huǒchēzhàn zài nǎr?	火车站在哪儿？
+Lù shang yǒu shénme?	路上有什么？
+Zhè zuò lóu / yǒu duō gāo?	这座楼有多高？
+Xuéxiào zài nǎr?	学校在哪儿？
+Tā zài zuò shénme?	他在做什么？
+Sān yāo èr lù chē / jǐ diǎn chūfā?	三幺二路车几点出发？
+Qián zài nǎr?	钱在哪儿？
+Nánde zài zuò shénme?	男的在做什么？
+Jiàoshì li / yǒu shénme?	教室里有什么？
+Shǒubiǎo duōshao qián?	手表多少钱？
+Nǚháizi / jīnnián jǐ suì (suèi)?	女孩子今年几岁？
+Nǎ zhǒng yǐnliào / gèng duō?	哪种饮料更多？
+Yì wǎn mǐfàn / duōshao qián?	一碗米饭多少钱？
+Tā zuò shénme gōngzuò?	他做什么工作？
+Yīyuàn zài běibian ma?	医院在北边吗？
+Nǚháizi / yígòng yǒu jǐ zhī qiānbǐ?	女孩子一共有几支铅笔？
+Nǚde zài gàn shénme?	女的在干什么？
+Bēizi zài nǎr?	杯子在哪儿？
+Shuìjiào (Shuèijiào) zhīqián / tā gàn shénme?	睡觉之前他干什么？
+Xiànzài shuǐwēn (shuěiwēn) / duōshao dù?	现在水温多少度？
+Qiānbǐ pángbiān / yǒu shénme?	铅笔旁边有什么？
+Tāmen zài yóujú ma?	他们在邮局吗？
+Nánrén liǎng diǎn zài nǎr?	男人两点在哪儿？
+Zhège dàngāo / duōshao qián?	这个蛋糕多少钱？

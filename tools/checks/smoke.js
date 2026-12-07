@@ -22,7 +22,7 @@ const PAGES = [['index.html', []], ['part1/index.html', ['learn', 'me', 'words',
         const r = await p.evaluate(() => {
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const hz = [];
           while (w.nextNode()) { const n = w.currentNode; if (/[一-鿿]/.test(n.textContent) && n.parentElement.offsetParent !== null) hz.push(n.textContent.trim().slice(0, 20)); }
-          return {sw: document.documentElement.scrollWidth, hz, av: document.querySelectorAll('[data-speak], audio').length + (document.body.innerText.match(/🔊|🎧|녹음/g) || []).length};
+          return {sw: document.documentElement.scrollWidth, hz, av: document.querySelectorAll('audio').length + (document.body.innerText.match(/🎧|녹음/g) || []).length};
         });
         const tag = file + (t ? ' ' + t : '') + (dark ? ' (어두운)' : '');
         if (r.sw > 390) errs.push(tag + ': 가로 스크롤 ' + r.sw);

@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false, jj:false}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false, jj:false, voice:true}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -642,6 +642,29 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-skip]')) 
 /* 실전 답변 상자: 처음부터 보이지만 가린 상태. 누를 때마다 가림 → 한국어 뜻만 → 정답 → 다시 가림 (사용자 요청) */
 /* 실전 질문: 처음엔 병음만, 누르면 한글 발음과 한국어 뜻이 나온다(사용자 요청 2026-12-06). 한글 발음 숨김은 app.css의 details.qko 규칙. */
 T.qKoHTML = ko => '<details class="qko"><summary>가 한글 발음·뜻 보기</summary><p class="small muted" style="margin:4px 0 0">' + ko + '</p></details>';
+/* 실전 질문 소리(2026-12-08 사용자 요청): 휴대폰의 중국어 목소리(speechSynthesis)로 질문을 읽는다.
+   소리만 먼저 → 1번 누르면 병음 → 한 번 더 누르면 한글 발음·뜻(T.qKoHTML). 중국어 목소리가 없거나 설정을 끄면 예전처럼 병음부터 보인다.
+   중국어 목소리가 없을 때 그냥 읽게 두면 한국어 목소리가 한자를 한국식으로 읽어 버리므로 절대 읽지 않는다. */
+T.zhVoice = () => { if (!('speechSynthesis' in window)) return null; const vs = speechSynthesis.getVoices().filter(v => /^(zh|cmn)/i.test(v.lang));
+  return vs.find(v => /CN|Hans/i.test(v.lang)) || vs.find(v => !/HK|yue/i.test(v.lang)) || vs[0] || null; };
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => {}); }
+T.voiceOn = () => settings.voice && !!T.zhVoice();
+T.speakZh = (hz, rate = 1) => { const v = T.zhVoice(); if (!v || !hz) return false; speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(hz.replace(/[\/\s]/g, '')); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u); return true; };
+T.stopZh = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+T.qVoiceHTML = (hz, sayH, koH) => {
+  if (!T.voiceOn() || !hz) return sayH + T.qKoHTML(koH);
+  return '<div class="qvoice" data-hz="' + esc(hz) + '"><div class="qv-btns"><button class="btn soft" type="button" data-qv="1">🔊 다시 듣기</button><button class="btn soft" type="button" data-qv="0.7">🐢 느리게</button></div>' +
+    '<div class="qv-body" hidden>' + sayH + T.qKoHTML(koH) + '</div><button class="qv-show" type="button">👀 눌러서 병음 보기</button></div>'; };
+/* 문제를 그린 뒤 부르면 바로 읽고, 다 읽을 때까지(또는 ⏭·그만하기) 기다린다. 소리가 없으면 false */
+T.qVoicePlay = async (root, stop = () => false) => { const q = (root || document).querySelector('.qvoice'); if (!q || !T.speakZh(q.dataset.hz)) return false;
+  const t0 = Date.now(); await new Promise(r => setTimeout(r, 300));
+  while ((speechSynthesis.speaking || speechSynthesis.pending) && !T.skipNow && !stop() && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 100));
+  if (T.skipNow || stop()) T.stopZh(); else await new Promise(r => setTimeout(r, 400)); return true; };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qv]'); if (b) { T.speakZh(b.closest('.qvoice').dataset.hz, +b.dataset.qv); return; }
+  const s = e.target.closest('.qv-show'); if (s) { const q = s.closest('.qvoice'); q.querySelector('.qv-body').hidden = false; s.remove(); }
+});
 T.examAnswerHTML = (inner, label = '모범 답변') => { const hasKo = inner.includes('class="ko"');
   return '<div class="exam-ans"><p class="small muted exam-ans-h">👀 ' + esc(label) + ' · 누를 때마다 ' + (hasKo ? '뜻 → 정답 → 가리기' : '정답 → 가리기') + '</p>' +
     '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div></div>'; };
@@ -818,6 +841,7 @@ T.topbar = ({title, sub, home = '../'}) => {
   const pos = [['posV', 'v', '동사', 'qù · chī'], ['posA', 'a', '형용사', 'hǎo · máng'], ['posN', 'n', '명사', 'gōngsī · shū'], ['posF', 'f', '기능어', 'le · de · hěn'], ['posE', 'e', '통째 표현 (인사·맞장구)', 'méi wèntí · bù hǎoyìsi']];
   sheet.innerHTML = '<div class="panel"><div class="set-top"><h3>보기 설정</h3><button class="btn ghost" type="button" data-close>닫기</button></div>' +
     sec('공부 방식') + tg('cover', '답을 가리고 시작', '먼저 말해 본 뒤 눌러서 확인해요.') +
+    (T.VOICE ? tg('voice', '실전 질문 소리로 듣기', '휴대폰의 중국어 목소리로 질문을 읽어요. 소리 → 눌러서 병음 → 한 번 더 누르면 뜻. 중국어 목소리가 없으면 소리 없이 병음부터 보여요.') : '') +
     sec('보이는 글자') + tg('py', '병음 보기') + tg('hg', '한글 발음 보기', '위의 선이 성조: ─1성 ／2성 ⌄3성 ＼4성') +
     tg('pitch', '성조 높낮이 표시', '한글 크기·높이로 성조 표시 (4성 크게·3성 작게)') + tg('brk', '끊어 읽기 표시', '/ 에서 잠깐 쉬어 읽어요.') +
     sec('병음 단어 색 <span class="muted">종류마다 켜고 끄기</span>') +
