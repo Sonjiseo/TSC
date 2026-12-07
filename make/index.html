@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>문장 만들기</title>
+<meta name="description" content="문법 예문·단어장 예문으로 병음 단어 조각을 순서대로 맞춰 중국어 문장 만들기 연습">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/pos.js"></script>
+<script src="../assets/words.js"></script>
+<script src="../vocab/data.js"></script>
+<script src="../vocab/measure.js"></script>
+<script src="../vocab/lexpick.js"></script>
+<script src="../grammar/data.js"></script>
+<script src="../grammar/lexpick.js"></script>
+<style>
+.mk-sec{margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.mk-sec b{font-size:15px}
+.mk-sec .sp{flex:1}
+.mk-sec button{font-size:13px;color:var(--brand-text);background:none;border:0;padding:6px 4px;min-height:34px}
+.mk-units{display:flex;flex-wrap:wrap;gap:6px}
+.mk-u{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:34px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.mk-u[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.mk-u .n{font-weight:500;opacity:.75;margin-left:3px;font-size:12px}
+.mk-ko{font-size:19px;font-weight:700;line-height:1.45;margin:4px 0 2px}
+.mk-src{font-size:12.5px;color:var(--muted)}
+.mk-ans{min-height:58px;border:1.5px dashed var(--line-strong);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;margin:12px 0 10px}
+.mk-ans:empty::before{content:'아래 조각을 순서대로 누르세요';color:var(--muted);font-size:13px;align-self:center;padding:0 4px}
+.mk-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.mk-c{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:6px 12px;min-height:40px;font-size:17px;font-weight:600;color:var(--brand-text);font-family:inherit}
+.mk-c.used{visibility:hidden}
+.mk-ans .mk-c{background:var(--surface-2)}
+.mk-ans .mk-c.bad{border-color:var(--bad);background:var(--bad-soft)}
+.mk-ans .mk-c.good{border-color:var(--good)}
+.mk-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.mk-btns .btn{flex:1;min-width:90px}
+.mk-res{margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-2)}
+.mk-res .ttl{font-weight:700;margin-bottom:4px}
+.mk-res .ttl.ok{color:var(--good)}
+.mk-res .ttl.no{color:var(--bad)}
+.mk-res a{font-size:13px;color:var(--brand-text)}
+.mk-bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin:2px 0 10px}
+.mk-bar i{display:block;height:100%;background:var(--brand)}
+.mk-big{font-size:34px;font-weight:800;text-align:center;margin:6px 0}
+.mk-chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+.mk-chk input{width:20px;height:20px}
+details.mk-hint{margin-top:8px;font-size:14px}
+details.mk-hint summary{cursor:pointer;color:var(--brand-text);font-weight:600;min-height:34px;display:flex;align-items:center}
+details.mk-hint .f{font-weight:650;color:var(--brand-text)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">✍️ 문장 만들기</div>
+    <h1>단어 조각으로 문장 만들기</h1>
+    <p>한국어 뜻을 보고, 섞인 병음 단어 조각을 순서대로 눌러 중국어 문장을 만들어요. 문장은 문법 페이지 예문과 단어장 예문에서 나와요.</p>
+  </section>
+  <div id="view"></div>
+  <p class="foot">기록은 이 기기 브라우저에만 저장돼요.</p>
+</main>
+<script>
+const T = TSC, {esc, $} = T, G = window.GR;
+T.topbar({title: '문장 만들기', sub: 'TSC 중국어 말하기'});
+T.save('tsc-last', {href: 'make/', name: '문장 만들기'});
+
+/* 단어 뜻 말풍선: 문법 페이지와 같은 사전 */
+window.VOC.forEach(c => c.words.forEach(w => T.addLex({py: w.py.replace(/\s*…\s*/g, ' ').replace(/\s+/g, ' ').trim(), hg: w.hg, parts: w.parts, ko: w.ko})));
+T.addLexList(window.VOC_FUNC);
+T.addLexList(window.MW.lex);
+T.addLexList(G.lex);
+
+/* ---------- 문장 모으기: 단원(묶음)마다 문장 목록 ---------- */
+const PUNCT = /[,.?!;:，。？！]/g;
+const okPy = py => !/___|…|\(|\)|\[|=|\+|[A-Z]{2,}(?!SC)/.test(py) && /[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/i.test(py);
+const toks = py => py.replace(/\s\/\s/g, ' ').replace(PUNCT, ' ').trim().split(/\s+/).filter(Boolean);
+const SEEN = new Set();
+const ITEMS = {};
+const mkItem = (id, ex, src) => {
+  if (!ex || !ex.py || !ex.ko || !okPy(ex.py)) return null;
+  const key = ex.py.replace(/\s\/\s/g, ' ').toLowerCase();
+  if (SEEN.has(key)) return null;
+  const t = toks(ex.py); if (t.length < 3 || t.length > 12) return null;
+  SEEN.add(key);
+  return ITEMS[id] = {id, ex, t, src};
+};
+const GROUPS = [];
+const addGroup = (sec, gid, name, list) => { const ids = list.filter(Boolean).map(x => x.id); if (ids.length) GROUPS.push({sec, gid, name, ids}); };
+G.book.forEach(u => addGroup('기초 문법 (1권)', 'g1:' + u.id, u.lesson, u.points.flatMap(p => p.ex.map((ex, i) => mkItem('g:' + p.id + ':' + i, ex, {k: 'g', p})))));
+G.book2.forEach(u => addGroup('심화 문법 (2권)', 'g2:' + u.id, u.lesson, u.points.flatMap(p => p.ex.map((ex, i) => mkItem('g:' + p.id + ':' + i, ex, {k: 'g', p})))));
+addGroup('추가 문법·표현·접속사', 'gx:extra', '추가 문법', G.extra.flatMap(p => p.ex.map((ex, i) => mkItem('g:' + p.id + ':' + i, ex, {k: 'g', p}))));
+addGroup('추가 문법·표현·접속사', 'gx:up', '표현', G.up.flatMap(p => p.ex.map((ex, i) => mkItem('g:' + p.id + ':' + i, ex, {k: 'g', p}))));
+G.conj.forEach(g => addGroup('추가 문법·표현·접속사', 'gx:cj:' + (g.id || g.t || g.name), '접속사 · ' + (g.t || g.name || ''), g.points.flatMap(p => p.ex.map((ex, i) => mkItem('g:' + p.id + ':' + i, ex, {k: 'g', p})))));
+window.VOC.forEach(c => addGroup('단어장 주제', 'v:' + c.id, c.name, c.words.flatMap(w => (w.ex || []).map((ex, i) => mkItem('v:' + w.id + ':' + i, ex, {k: 'v', w, c})))));
+const SECS = [...new Set(GROUPS.map(g => g.sec))];
+
+/* 문장 첫 글자 대문자는 조각에서 소문자로 — 고유 이름(문장 가운데서도 대문자로 쓰는 말, 사전에 대문자로 적힌 말)만 그대로 */
+const PROPER = new Set(['TSC']);
+const sentStart = (it, i) => i === 0 || /[.?!]\s*$/.test(it.ex.py.replace(/\s\/\s/g, ' ').split(/\s+/).filter(x => x !== '/')[i - 1] || '');
+Object.values(ITEMS).forEach(it => it.t.forEach((w, i) => { if (w !== w.toLowerCase() && !sentStart(it, i)) PROPER.add(w); }));
+[...window.VOC.flatMap(c => c.words.map(w => w.py)), ...(window.VOC_FUNC || []).map(x => x[0]), ...(G.lex || []).map(x => Array.isArray(x) ? x[0] : x.py)]
+  .forEach(py => String(py || '').split(/\s+/).forEach(w => { if (w && w !== w.toLowerCase()) PROPER.add(w); }));
+const chipText = w => w !== w.toLowerCase() && !PROPER.has(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w;
+const norm = w => w.toLowerCase();
+
+/* 시간 말은 주어 앞·뒤 둘 다 돼요 (Míngtiān wǒ … = Wǒ míngtiān …) */
+const TIME = new Set(['jīntiān', 'míngtiān', 'zuótiān', 'hòutiān', 'qiántiān', 'xiànzài', 'zhōumò', 'měitiān', 'píngshí', 'zǎoshang', 'wǎnshang', 'xiàwǔ', 'shàngwǔ', 'zhōngwǔ', 'qùnián', 'míngnián', 'jīnnián', 'zuìjìn', 'yǐqián', 'yǐhòu', 'gāngcái', 'xiàbān', 'jīnwǎn', 'zuówǎn', 'míngwǎn']);
+const sameOrTime = (a, b) => {
+  if (a.join(' ') === b.join(' ')) return 'same';
+  for (const w of TIME) { const ia = a.indexOf(w), ib = b.indexOf(w); if (ia < 0 || ib < 0 || ia > 2 || ib > 2) continue;
+    const ra = a.filter((x, i) => i !== ia), rb = b.filter((x, i) => i !== ib); if (ra.join(' ') === rb.join(' ')) return 'time'; }
+  return null; };
+
+/* ---------- 저장 ---------- */
+const XK = 'tsc-mk-x', OK = 'tsc-mk-ok', SK = 'tsc-mk-opt';
+let opt = Object.assign({sel: GROUPS.filter(g => g.sec !== '단어장 주제').slice(0, 3).map(g => g.gid), n: 10, wrong: false}, T.load(SK, {}));
+const wrongSet = () => new Set(T.load(XK, []).filter(id => ITEMS[id]));
+const saveWrong = s => T.save(XK, [...s]);
+const okSet = () => new Set(T.load(OK, []));
+const saveOpt = () => T.save(SK, opt);
+
+const view = $('#view');
+const pool = () => { const sel = new Set(opt.sel); let ids = [...new Set(GROUPS.filter(g => sel.has(g.gid)).flatMap(g => g.ids))];
+  if (opt.wrong) { const w = wrongSet(); ids = ids.filter(id => w.has(id)); } return ids; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- 시작 화면: 범위 고르기 ---------- */
+const viewStart = () => {
+  const sel = new Set(opt.sel), w = wrongSet(), ok = okSet(), p = pool();
+  const total = Object.keys(ITEMS).length;
+  let h = '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>연습할 범위</b><span class="small muted">맞힌 문장 ' + [...ok].filter(id => ITEMS[id]).length + ' / ' + total + ' · ✗ ' + w.size + '</span></div>';
+  SECS.forEach(sec => { const gs = GROUPS.filter(g => g.sec === sec), all = gs.every(g => sel.has(g.gid));
+    h += '<div class="mk-sec"><b>' + esc(sec) + '</b><span class="sp"></span><button type="button" data-secall="' + esc(sec) + '">' + (all ? '모두 해제' : '모두 선택') + '</button></div><div class="mk-units">'
+      + gs.map(g => '<button type="button" class="mk-u" data-g="' + esc(g.gid) + '" aria-pressed="' + sel.has(g.gid) + '">' + esc(g.name) + '<span class="n">' + g.ids.length + '</span></button>').join('') + '</div>'; });
+  h += '<label class="mk-chk" style="margin-top:12px"><input type="checkbox" id="mkwrong"' + (opt.wrong ? ' checked' : '') + '> ✗ 틀린 문장만 (' + w.size + ')</label>';
+  h += '<div class="mk-sec"><b>문제 수</b><span class="sp"></span><span class="small muted">고른 범위 ' + p.length + '문장</span></div>' + (p.length ? T.countHTML(Math.min(opt.n, p.length), p.length) : '');
+  h += '<div class="mk-btns"><button class="btn primary" id="mkgo" type="button"' + (p.length ? '' : ' disabled') + '>시작하기</button></div></div>';
+  h += '<details class="card howto"><summary><b>이렇게 해요</b></summary><p class="small">① 한국어 뜻을 보고 문장을 떠올려요. ② 아래 조각을 순서대로 눌러요(잘못 넣은 조각은 다시 누르면 빠져요). ③ <b>확인</b>을 누르면 맞았는지 보여 주고, 병음·한글 발음·끊어 읽기로 정답 문장을 보여 줘요. <b>💡 힌트</b>는 다음 조각 하나를 넣어 줘요(힌트를 쓰면 ‘맞힌 문장’에는 안 들어가요). 문법 문장은 <b>📐 공식 보기</b>로 틀을 힌트로 볼 수 있어요. 시간 말(jīntiān·míngtiān 등)은 주어 앞·뒤 둘 다 맞게 쳐요.</p></details>';
+  view.innerHTML = h;
+};
+T.onCount = n => { opt.n = n; saveOpt(); viewStart(); };
+
+/* ---------- 문제 화면 ---------- */
+let S = null;
+const start = ids => { S = {ids: ids, i: 0, res: []}; viewQ(); scrollTo(0, 0); };
+const srcLabel = it => it.src.k === 'g' ? '📘 ' + it.src.p.t : '📚 ' + it.src.c.name.replace(/\s*\+$/, '') + ' · ' + it.src.w.py + ' = ' + it.src.w.ko;
+const viewQ = () => {
+  const it = ITEMS[S.ids[S.i]];
+  let order = shuffle(it.t.map((w, i) => i)); let tries = 0;
+  while (order.every((x, i) => x === i) && tries++ < 5) order = shuffle(order);
+  S.cur = {it, order, picked: [], hint: 0, done: false};
+  const pct = Math.round(S.i / S.ids.length * 100);
+  let h = '<div class="card"><div class="row" style="justify-content:space-between"><span class="small muted">' + (S.i + 1) + ' / ' + S.ids.length + '</span><button class="btn ghost small" type="button" id="mkquit" style="min-height:34px">그만하기</button></div><div class="mk-bar"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="mk-ko">' + esc(it.ex.ko) + '</div><div class="mk-src">' + esc(srcLabel(it)) + '</div>';
+  if (it.src.k === 'g' && it.src.p.f) h += '<details class="mk-hint"><summary>📐 공식 보기</summary><div class="f">' + esc(it.src.p.f) + '</div>' + (it.src.p.key ? '<div class="small muted" style="margin-top:2px">' + esc(it.src.p.key) + '</div>' : '') + '</details>';
+  h += '<div class="mk-ans" id="mkans" aria-label="내가 만든 문장"></div><div class="mk-pool" id="mkpool"></div>'
+    + '<div class="mk-btns"><button class="btn" type="button" id="mkhint">💡 힌트</button><button class="btn" type="button" id="mkclr">↺ 다시</button><button class="btn primary" type="button" id="mkchk" disabled>확인</button></div><div id="mkres"></div></div>';
+  view.innerHTML = h; drawChips();
+};
+const drawChips = () => { const c = S.cur;
+  $('#mkans').innerHTML = c.picked.map((k, j) => '<button type="button" class="mk-c' + (c.marks ? ' ' + c.marks[j] : '') + '" data-ans="' + j + '">' + esc(chipText(c.it.t[k], j)) + '</button>').join('');
+  $('#mkpool').innerHTML = c.order.map(k => '<button type="button" class="mk-c' + (c.picked.includes(k) ? ' used' : '') + '" data-k="' + k + '"' + (c.picked.includes(k) ? ' tabindex="-1" aria-hidden="true"' : '') + '>' + esc(chipText(c.it.t[k], k)) + '</button>').join('');
+  $('#mkpool').hidden = c.done;
+  $('#mkchk').disabled = c.picked.length !== c.it.t.length || c.done; };
+const check = () => { const c = S.cur; if (c.done) return; c.done = true;
+  const ans = c.picked.map(k => norm(c.it.t[k])), right = c.it.t.map(norm);
+  const how = sameOrTime(ans, right), id = c.it.id;
+  const w = wrongSet(), ok = okSet();
+  const good = !!how && !c.hint;
+  if (good) { w.delete(id); ok.add(id); } else if (!how) { w.add(id); }
+  saveWrong(w); T.save(OK, [...ok]);
+  S.res.push({id, good: !!how, hint: c.hint > 0});
+  c.marks = ans.map((a, j) => how || a === right[j] ? 'good' : 'bad');
+  const row = Object.assign({}, c.it.ex);
+  const link = c.it.src.k === 'g' ? '<a href="../grammar/#' + esc(c.it.src.p.id) + '">문법 페이지에서 보기 ›</a>' : '';
+  $('#mkres').innerHTML = '<div class="mk-res"><div class="ttl ' + (how ? 'ok' : 'no') + '">' + (how ? (c.hint ? '✓ 맞았어요 (힌트 ' + c.hint + '번)' : '✓ 맞았어요!') : '✗ 정답은 이렇게') + '</div>'
+    + (how === 'time' ? '<p class="small muted" style="margin:0 0 4px">시간 말 위치만 달라요 — 둘 다 맞아요. 예문 순서:</p>' : '')
+    + T.sayHTML(row) + '<p class="small muted" style="margin:4px 0 6px">' + T.koHTML(row) + '</p>' + link + '</div>'
+    + '<div class="mk-btns"><button class="btn primary" type="button" id="mknext">' + (S.i + 1 < S.ids.length ? '다음 ›' : '결과 보기') + '</button></div>';
+  $('#mkhint').disabled = true; $('#mkclr').disabled = true; drawChips();
+  $('#mknext').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+const hint = () => { const c = S.cur; if (c.done) return;
+  let n = 0; while (n < c.picked.length && norm(c.it.t[c.picked[n]]) === norm(c.it.t[n])) n++;
+  c.picked = c.picked.slice(0, n); if (n >= c.it.t.length) return;
+  const want = norm(c.it.t[n]); const k = c.order.find(k => !c.picked.includes(k) && norm(c.it.t[k]) === want);
+  if (k != null) c.picked.push(k); c.hint++; drawChips(); };
+
+/* ---------- 결과 ---------- */
+const viewEnd = () => {
+  const r = S.res, good = r.filter(x => x.good && !x.hint).length;
+  const bad = r.filter(x => !x.good).map(x => x.id);
+  let h = '<div class="card"><div class="small muted">이번 연습</div><div class="mk-big">' + good + ' / ' + r.length + '</div>'
+    + '<p class="small muted" style="text-align:center;margin:0">힌트 없이 맞힌 문장' + (r.some(x => x.hint) ? ' · 힌트 쓴 문장 ' + r.filter(x => x.hint).length : '') + '</p>'
+    + '<div class="mk-btns">' + (bad.length ? '<button class="btn primary" type="button" id="mkagainbad">틀린 것 다시 (' + bad.length + ')</button>' : '') + '<button class="btn" type="button" id="mkagain">새로 하기</button><button class="btn" type="button" id="mkhome">범위 고르기</button></div></div>';
+  if (bad.length) h += '<h2>틀린 문장</h2>' + bad.map(id => { const it = ITEMS[id]; return '<div class="card"><div class="mk-ko" style="font-size:16px">' + esc(it.ex.ko) + '</div>' + T.sayHTML(Object.assign({}, it.ex)) + '<div class="mk-src" style="margin-top:4px">' + esc(srcLabel(it)) + '</div></div>'; }).join('');
+  view.innerHTML = h; S.bad = bad; scrollTo(0, 0); };
+
+/* ---------- 누르기 ---------- */
+view.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { const s = new Set(opt.sel); s.has(b.dataset.g) ? s.delete(b.dataset.g) : s.add(b.dataset.g); opt.sel = [...s]; saveOpt(); viewStart(); return; }
+  if (b.dataset.secall) { const gs = GROUPS.filter(g => g.sec === b.dataset.secall).map(g => g.gid), s = new Set(opt.sel), all = gs.every(g => s.has(g));
+    gs.forEach(g => all ? s.delete(g) : s.add(g)); opt.sel = [...s]; saveOpt(); viewStart(); return; }
+  if (b.id === 'mkgo') { const p = pool(); if (p.length) start(shuffle(p).slice(0, Math.min(opt.n, p.length))); return; }
+  if (b.id === 'mkquit') { if (S.res.length) viewEnd(); else viewStart(); return; }
+  if (b.dataset.k != null && S && !S.cur.done) { const k = +b.dataset.k; if (!S.cur.picked.includes(k)) { S.cur.picked.push(k); drawChips(); } return; }
+  if (b.dataset.ans != null && S && !S.cur.done) { S.cur.picked.splice(+b.dataset.ans, 1); drawChips(); return; }
+  if (b.id === 'mkclr') { S.cur.picked = []; drawChips(); return; }
+  if (b.id === 'mkhint') { hint(); return; }
+  if (b.id === 'mkchk') { check(); return; }
+  if (b.id === 'mknext') { S.i++; if (S.i < S.ids.length) { viewQ(); $('#view').scrollIntoView({block: 'start'}); } else viewEnd(); return; }
+  if (b.id === 'mkagainbad') { start(shuffle(S.bad)); return; }
+  if (b.id === 'mkagain') { const p = pool(); start(shuffle(p).slice(0, Math.min(opt.n, p.length))); return; }
+  if (b.id === 'mkhome') { S = null; viewStart(); scrollTo(0, 0); return; }
+});
+view.addEventListener('change', e => { if (e.target.id === 'mkwrong') { opt.wrong = e.target.checked; saveOpt(); viewStart(); } });
+viewStart();
+</script>
+</body>
+</html>

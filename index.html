@@ -24,6 +24,7 @@
   <div class="tools3">
     <a class="tool" href="vocab/"><span class="ic">📚</span><b>단어장</b><span class="small muted" id="vocstat">564개 · 양사 35</span></a>
     <a class="tool" href="grammar/"><span class="ic">🧩</span><b>문법·표현</b><span class="small muted" id="grstat">기초·심화</span></a>
+    <a class="tool" href="make/"><span class="ic">✍️</span><b>문장 만들기</b><span class="small muted" id="mkstat">단어 조각 맞추기</span></a>
     <a class="tool" href="grammar/summary.html"><span class="ic">📝</span><b>시험 전 요약</b><span class="small muted">한 번에 훑기</span></a>
     <a class="tool" href="mymarks.html"><span class="ic">🔖</span><b>내 모음</b><span class="small muted" id="bmstat">담은 것 모아 보기</span></a>
   </div>
@@ -63,6 +64,7 @@ $('#soon').innerHTML = '<span class="small muted">준비 중</span>' + soon.map(
 if (sum.gr) $('#grstat').textContent = sum.gr.done + ' / ' + sum.gr.total + ' 외움';
 if (sum.voc) $('#vocstat').textContent = '★ ' + sum.voc.done + ' / ' + sum.voc.total + ' 외움';
 { const n = Object.keys(T.bmAll()).length; if (n) $('#bmstat').textContent = n + '개 담음'; }
+{ const ok = T.load('tsc-mk-ok', []).length, x = T.load('tsc-mk-x', []).length; if (ok || x) $('#mkstat').textContent = '맞힘 ' + ok + (x ? ' · ✗ ' + x : ''); }
 const last = T.load('tsc-last', null);
 if (last && /^(part\d|vocab|grammar)\/$/.test(last.href)) $('#cont').innerHTML = '<a class="card row" href="' + esc(last.href) + '" style="text-decoration:none;color:inherit;margin-top:14px"><span style="font-size:28px">▶</span><span style="flex:1"><span class="small muted">이어서 학습하기</span><br><b>' + esc(last.name) + '</b></span><span class="btn primary">계속</span></a>';
 </script>
