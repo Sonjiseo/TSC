@@ -609,3 +609,10 @@ body.pitch:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd .seg.sh{pa
 
 /* 끊어 읽기 시작 위치 맞추기 (2026-12-07): 한글 덩어리는 한 덩어리로, 여백·글자 크기는 app.js alignPair가 정한다 */
 .say .line.hg .hgc{display:inline-block;white-space:nowrap}
+/* 직독직해 보기: 한글 발음을 덩어리마다 병음 아래에 (2026-12-07). 덩어리 폭에는 영향을 주지 않는다(병음 자리 그대로) */
+.jjh{display:none}
+body.jju .jjh{display:block;width:0;min-width:100%;white-space:nowrap;overflow:visible;font-size:inherit;margin:1px 0 0}
+body.jju .say:has(.line.jj.has-jjh) > .line.hg{display:none}
+body.hide-hg .jjh{display:none!important}
+:has(~ details.qko:not([open])) .jjh{display:none!important}
+body.pitch.jju .say .jjh{padding:0;line-height:1.9;word-spacing:.3em;background:none}

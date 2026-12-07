@@ -333,7 +333,12 @@ const jjLine = py => {
     const p = document.createElement('span'); p.className = 'jjp';
     for (let i = a; i <= z; i++) { if (i > a) p.append(' '); const t = toks[i].cloneNode(true); t.classList.remove('on'); p.append(t); }
     const k = document.createElement('span'); k.className = 'jjk'; k.lang = 'ko'; k.textContent = g;
-    c.append(p, k); line.append(c); });
+    /* 한글 발음도 덩어리마다 병음 바로 아래에 (2026-12-07 사용자 요청: 병음과 시작 위치 맞추기) — 덩어리 폭은 병음·뜻이 정하고, 넘치면 jjFit이 글자만 줄인다 */
+    const ws = []; for (let i = a; i <= z; i++) { try { ws.push(JSON.parse(toks[i].dataset.tw)); } catch {} }
+    if (ws.length && ws.every(w => w.hg && w.parts)) { const h = document.createElement('span'); h.className = 'jjh hg'; h.lang = 'ko';
+      h.innerHTML = T.toneHTML(ws.map(w => w.hg).join(' '), ws.flatMap(w => w.parts)); c.append(p, h, k); } else c.append(p, k);
+    line.append(c); });
+  if (line.querySelector('.jjh')) line.classList.add('has-jjh');
   py.classList.add('has-jj'); py.after(line);
 };
 T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); jjLine(py); });
@@ -529,11 +534,14 @@ const alignPair = (p, h) => {
   for (let pass = 0; pass < 2; pass++) cs.forEach((c, i) => { if (!i || !cb[i]) return; const d = T0[i] - (cb[i].getBoundingClientRect().right - hx0), m = parseFloat(c.style.marginLeft) || 0;
     if (Math.abs(d) > .5) c.style.marginLeft = Math.max(0, m + d) + 'px'; });
 };
-const alignSay = say => { if (!say.isConnected) return; try { alPairs(say).forEach(([p, h]) => alignPair(p, h)); } catch {} };
+/* 직독직해 덩어리 속 한글: 덩어리 폭(병음·뜻으로 정해짐)을 넘으면 넘지 않을 만큼만 글자를 줄인다 */
+const jjFit = say => say.querySelectorAll('.jjh').forEach(h => { h.style.fontSize = ''; if (!h.clientWidth) return;
+  const over = h.scrollWidth - h.clientWidth; if (over > .5) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * Math.max(.5, Math.floor(h.clientWidth / h.scrollWidth * 100) / 100)).toFixed(2) + 'px'; });
+const alignSay = say => { if (!say.isConnected) return; try { alPairs(say).forEach(([p, h]) => alignPair(p, h)); jjFit(say); } catch {} };
 let alRO = null; const alQ = new Set(); let alTick = 0;
 const alRun = () => { if (!alTick) alTick = requestAnimationFrame(() => { alTick = 0; const a = [...alQ]; alQ.clear(); a.forEach(alignSay); }); };
 const alWatch = () => { if (!window.ResizeObserver) return; if (!alRO) alRO = new ResizeObserver(es => { es.forEach(e => alQ.add(e.target)); alRun(); });
-  document.querySelectorAll('.say:not([data-alo])').forEach(s => { if (!s.querySelector('.line.hg .brk')) return; s.dataset.alo = 1; alRO.observe(s); alQ.add(s); }); alRun(); };
+  document.querySelectorAll('.say:not([data-alo])').forEach(s => { if (!s.querySelector('.line.hg .brk, .jjh')) return; s.dataset.alo = 1; alRO.observe(s); alQ.add(s); }); alRun(); };
 T.alignSay = alignSay; T.alignAll = () => { document.querySelectorAll('.say[data-alo]').forEach(s => alQ.add(s)); alRun(); };
 document.addEventListener('tsc:settings', () => T.alignAll());
 document.addEventListener('toggle', e => { e.target.parentNode && e.target.parentNode.querySelectorAll && e.target.parentNode.querySelectorAll('.say[data-alo]').forEach(s => alQ.add(s)); alRun(); }, true);
