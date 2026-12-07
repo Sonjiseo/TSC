@@ -192,7 +192,7 @@ T.wordHTML = (w, extra) => T.wordChip(T.wordInfo(w), extra);
 /* ---------- 문장 렌더 ---------- */
 /* row: {hz, py, hg, tones:[[소리,성조],...], ko} */
 /* 끊어 읽기: 문장 속 " / " 를 표시용 span으로 */
-T.brk = html => html.replaceAll(' / ', ' <span class="brk" aria-hidden="true">/ </span>');
+T.brk = html => html.replaceAll(' / ', ' <span class="brk" aria-hidden="true">/ </span>').replace(/ \/\s*$/, ' <span class="brk" aria-hidden="true">/ </span>');
 /* 단어 종류(품사) 색: v 동사 · a 형용사 · n 명사 · f 기능어 · o 색 없음. 표(TSC.POS, assets/pos.js)에 없으면 뜻으로 짐작 */
 T.POS = T.POS || {};
 T.posOf = info => { if (!info || !info.ko) return 'o'; const t = T.POS[info.py + '|' + info.ko]; if (t) return t;
@@ -338,8 +338,8 @@ const jjLine = py => {
 };
 T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); jjLine(py); });
 let mkTimer = 0;
-const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; segWatch(); T.markChunks(); }); });
-const mkStart = () => { requestAnimationFrame(() => segWatch()); T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
+const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; segWatch(); T.markChunks(); alWatch(); }); });
+const mkStart = () => { requestAnimationFrame(() => { segWatch(); alWatch(); }); T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
 if (document.body) mkStart(); else document.addEventListener('DOMContentLoaded', mkStart);
 /* 단어 사전 (2부분처럼 문자열 문장용): 정규화한 병음 → [정보, ...] */
 T.LEX = {};
@@ -446,7 +446,10 @@ const wordCut = r => { if (!r.wl) return cutRow(r, /\s+/); if (r.wl.length < 2) 
   const hw = r.hg.trim().split(/\s+/); let hi = 0, ti = 0;
   const out = r.wl.map(t => { const n = t.t.trim().split(/\s+/).length, c = t.t === '/' ? 0 : T.tonesOf(t.t.replace(/\s*\([^)]*\)/g, '').replace(/\bTSC\b/g, '')).length + (t.t.match(/\bTSC\b/g) || []).length;
     const o = {py: t.t, hz: '', hg: hw.slice(hi, hi + n).join(' '), tones: r.tones.slice(ti, ti + c), wl: [t]}; hi += n; ti += c; return o; });
-  return hi === hw.length && ti === r.tones.length ? out : null; };
+  if (hi !== hw.length || ti !== r.tones.length) return null;
+  /* 끊어 읽기 / 는 혼자 한 줄이 되지 않게 앞 단어에 붙인다 */
+  const m = []; out.forEach(o => { if (o.py === '/' && m.length) { const q = m[m.length - 1]; q.py += ' /'; q.hg += ' /'; q.wl = [...q.wl, ...o.wl]; } else m.push(o); });
+  return m.length > 1 ? m : null; };
 const segTree = (r, k) => { while (k < SEG_LV.length) { const ps = k === 2 ? wordCut(r) : cutRow(r, SEG_LV[k]); if (ps) return {r, kids: ps.map(q => segTree(q, k + 1))}; k++; } return {r}; };
 const segLeaves = n => n.kids ? n.kids.flatMap(segLeaves) : [n];
 const segPick = (html, cls) => (html.match(new RegExp('<div class="line ' + cls + '"[^>]*>([\\s\\S]*?)</div>(?=<div|</div>$)')) || [, ''])[1];
@@ -488,13 +491,52 @@ const segFit = say => {
   if (sig === (say.dataset.segsig || row.py)) return;
   say.dataset.segsig = sig;
   const t = document.createElement('div'); t.innerHTML = segHTML(row, opt, groups); const nw = t.firstElementChild;
-  say.className = nw.className; say.innerHTML = nw.innerHTML;
+  say.className = nw.className; say.innerHTML = nw.innerHTML; alQ.add(say); alRun();
 };
 /* 보기 설정(성조 크기·굵은 글씨·꾸밈 표시 등)이 바뀌면 다시 재기 */
 document.addEventListener('tsc:settings', () => document.querySelectorAll('.say[data-seg]').forEach(x => { delete x.dataset.segw; segFit(x); }));
 let segRO = null; const segQ = new Set(); let segTick = 0;
 const segWatch = () => { if (!window.ResizeObserver) return; if (!segRO) segRO = new ResizeObserver(es => { es.forEach(e => segQ.add(e.target)); if (!segTick) segTick = requestAnimationFrame(() => { segTick = 0; const a = [...segQ]; segQ.clear(); a.forEach(s => { if (s.isConnected) segFit(s); }); }); });
   document.querySelectorAll('.say[data-seg]:not([data-sego])').forEach(s => { s.dataset.sego = 1; segRO.observe(s); }); };
+/* ---------- 끊어 읽기 시작 위치 맞추기 (2026-12-07 사용자 요청) ----------
+   한글 줄을 / 마다 덩어리(.hgc)로 나눠, 덩어리가 병음 줄의 같은 / 자리에서 시작하게 왼쪽 여백을 준다.
+   병음 줄은 절대 움직이지 않는다. 한글 덩어리가 다음 / 자리를 넘으면 그 덩어리만 넘지 않을 만큼 글자를 줄인다.
+   병음이 두 줄 이상으로 넘친 경우·병음이나 한글을 숨긴 경우·끊어 읽기 표시를 끈 경우는 원래대로 둔다 */
+const alPairs = say => { if (say.classList.contains('segd')) { const ps = [...say.querySelectorAll('.seg.sp')], hs = [...say.querySelectorAll('.seg.sh')]; return ps.length === hs.length ? ps.map((x, i) => [x, hs[i]]) : []; }
+  const p = say.querySelector(':scope > .line.py'), h = say.querySelector(':scope > .line.hg'); return p && h ? [[p, h]] : []; };
+const alWrap = h => { const old = h.querySelectorAll(':scope > .hgc'); if (old.length) return [...old];
+  const gs = [[]]; [...h.childNodes].forEach(n => { if (n.nodeType === 1 && n.classList.contains('brk')) gs.push([]); gs[gs.length - 1].push(n); });
+  if (gs.length < 2 || gs.some(g => !g.length)) return null;
+  return gs.map(g => { const c = document.createElement('span'); c.className = 'hgc'; h.insertBefore(c, g[0]); g.forEach(n => c.appendChild(n)); return c; }); };
+const alignPair = (p, h) => {
+  const cs = alWrap(h); if (!cs) return;
+  cs.forEach(c => { c.style.marginLeft = ''; c.style.fontSize = ''; const k = c.querySelector(':scope > .brk'); if (k) k.style.fontSize = ''; });
+  const pb = [...p.querySelectorAll('.brk')]; if (pb.length !== cs.length - 1) return;
+  const pr = p.getBoundingClientRect(), hr = h.getBoundingClientRect(); if (!pr.width || !hr.width) return;
+  const br = pb.map(b => b.getBoundingClientRect()); if (br.some(b => !b.width)) return;
+  /* 병음이 한 줄일 때만: 글자들의 윗선이 모두 같아야 한다 */
+  const rg = document.createRange(); rg.selectNodeContents(p); const tp = [...rg.getClientRects()].filter(r => r.width > 0).map(r => r.top);
+  if (Math.max(...tp) - Math.min(...tp) > parseFloat(getComputedStyle(p).fontSize) * 1.1) return;
+  const ps = getComputedStyle(p), hs = getComputedStyle(h);
+  const px0 = hr.left, hx0 = hr.left, hw = hr.width - parseFloat(hs.paddingRight); /* 화면에 보이는 자리(절대 좌표) 그대로 맞춘다 */
+  /* 맞출 자리 = 병음 / 바로 뒤(다음 말이 시작하는 곳) */
+  const T0 = [0, ...br.map(b => b.right - px0)], n = cs.length;
+  const cb = cs.map(c => c.querySelector(':scope > .brk'));
+  const rc = cs.map(c => c.getBoundingClientRect()), off = cs.map((c, i) => i && cb[i] ? cb[i].getBoundingClientRect().right - rc[i].left : 0);
+  cs.forEach((c, i) => { const tw = rc[i].width - off[i], room = (i < n - 1 ? T0[i + 1] - off[i + 1] - 3 : hw) - T0[i];
+    if (tw > room && room > 0) { const k = Math.max(.5, Math.floor(room / tw * 100) / 100); c.style.fontSize = k + 'em'; if (cb[i]) cb[i].style.fontSize = (.9 / k).toFixed(3) + 'em'; } });
+  /* 앞 덩어리 여백이 뒤 덩어리 자리를 바꾸므로 앞에서부터 하나씩 재며 맞춘다(재고 나서 한 번 더 확인) */
+  for (let pass = 0; pass < 2; pass++) cs.forEach((c, i) => { if (!i || !cb[i]) return; const d = T0[i] - (cb[i].getBoundingClientRect().right - hx0), m = parseFloat(c.style.marginLeft) || 0;
+    if (Math.abs(d) > .5) c.style.marginLeft = Math.max(0, m + d) + 'px'; });
+};
+const alignSay = say => { if (!say.isConnected) return; try { alPairs(say).forEach(([p, h]) => alignPair(p, h)); } catch {} };
+let alRO = null; const alQ = new Set(); let alTick = 0;
+const alRun = () => { if (!alTick) alTick = requestAnimationFrame(() => { alTick = 0; const a = [...alQ]; alQ.clear(); a.forEach(alignSay); }); };
+const alWatch = () => { if (!window.ResizeObserver) return; if (!alRO) alRO = new ResizeObserver(es => { es.forEach(e => alQ.add(e.target)); alRun(); });
+  document.querySelectorAll('.say:not([data-alo])').forEach(s => { if (!s.querySelector('.line.hg .brk')) return; s.dataset.alo = 1; alRO.observe(s); alQ.add(s); }); alRun(); };
+T.alignSay = alignSay; T.alignAll = () => { document.querySelectorAll('.say[data-alo]').forEach(s => alQ.add(s)); alRun(); };
+document.addEventListener('tsc:settings', () => T.alignAll());
+document.addEventListener('toggle', e => { e.target.parentNode && e.target.parentNode.querySelectorAll && e.target.parentNode.querySelectorAll('.say[data-alo]').forEach(s => alQ.add(s)); alRun(); }, true);
 T.koHTML = row => T.koLines(row).map(esc).join('<br>');
 T.sayHTML = (row, opt = {}) => {
   /* 문장마다 🔖 책갈피(오른쪽 위). 여러 줄 문장은 묶어서 하나 */

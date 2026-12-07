@@ -598,7 +598,7 @@ details.qko[open] summary{display:none}
 :has(~ details.qko:not([open])) .line.hg{display:none}
 /* 쉼표마다 병음·한글 짝 (2026-12-07): .line.py·.line.hg 안의 .seg를 번갈아 쌓는다.
    직독직해·꾸밈 표시·병음/한글 숨김일 때는 원래대로 한 줄씩 */
-.say .seg{display:inline}
+.say .seg{display:inline;padding:0;background:none;border-radius:0}
 body:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd{display:flex;flex-direction:column}
 body:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd > .line:is(.py,.hg){display:contents}
 body:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd .seg{display:block}
@@ -606,3 +606,6 @@ body:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd .seg.sp:not(.s0)
 body:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd .seg.sh{margin-top:2px}
 body.pitch:not(.jju):not(.modu):not(.hide-py):not(.hide-hg) .say.segd .seg.sh{padding:.15em 0 .25em;background-image:linear-gradient(to bottom,transparent calc(var(--bl,1.42em) - 1px),var(--baseline,color-mix(in srgb,var(--muted) 20%,transparent)) calc(var(--bl,1.42em) - 1px),var(--baseline,color-mix(in srgb,var(--muted) 20%,transparent)) var(--bl,1.42em),transparent var(--bl,1.42em));background-size:100% 2.2em;background-repeat:repeat-y;background-origin:content-box}
 :has(~ details.qko:not([open])) .line.hg .seg{display:none!important}
+
+/* 끊어 읽기 시작 위치 맞추기 (2026-12-07): 한글 덩어리는 한 덩어리로, 여백·글자 크기는 app.js alignPair가 정한다 */
+.say .line.hg .hgc{display:inline-block;white-space:nowrap}
