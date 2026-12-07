@@ -264,7 +264,7 @@ const markLine = py => {
    m a-b>c-d 꾸미는 말 위 묶음 선 + 꾸밈받는 말을 가리키는 화살표 · d a-b<c 동사 뒤 정도(뒤에서 앞으로) · s a-b 문장 전체 꾸밈 점선 상자
    보기 설정 '꾸밈 관계 표시'(settings.mod, 기본 끔, body.modu)일 때만 보인다 ---------- */
 const MOD_RE = /^([mds]) (\d+)(?:-(\d+))?(?:([<>])(\d+)(?:-(\d+))?)?$/;
-const wrapRange = (toks, a, z, cls) => { const first = toks[a], last = toks[z]; if (!first || !last) return null;
+const wrapRange = (toks, a, z, cls) => { const first = toks[a], last = toks[z]; if (!first || !last || first.parentNode !== last.parentNode) return null;
   const sp = document.createElement('span'); sp.className = 'mg ' + cls; first.parentNode.insertBefore(sp, first);
   let n = first; while (n) { const nx = n.nextSibling; sp.appendChild(n); if (n === last) break; n = nx; } return sp; };
 const modLine = py => {
@@ -338,8 +338,8 @@ const jjLine = py => {
 };
 T.markChunks = (root = document) => root.querySelectorAll('.say .py:not([data-mk])').forEach(py => { markLine(py); modLine(py); jjLine(py); });
 let mkTimer = 0;
-const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; T.markChunks(); }); });
-const mkStart = () => { T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
+const mkObs = new MutationObserver(() => { if (!mkTimer) mkTimer = requestAnimationFrame(() => { mkTimer = 0; segWatch(); T.markChunks(); }); });
+const mkStart = () => { requestAnimationFrame(() => segWatch()); T.markChunks(); mkObs.observe(document.body, {childList: true, subtree: true}); };
 if (document.body) mkStart(); else document.addEventListener('DOMContentLoaded', mkStart);
 /* 단어 사전 (2부분처럼 문자열 문장용): 정규화한 병음 → [정보, ...] */
 T.LEX = {};
@@ -383,7 +383,7 @@ const cutRow = (row, re) => {
   const cnt = pyS.map(x => T.tonesOf(x.replace(/\s*\([^)]*\)/g, '').replace(/\bTSC\b/g, '')).length + (x.match(/\bTSC\b/g) || []).length);
   if (cnt.reduce((a, b) => a + b, 0) !== row.tones.length) return null;
   let wlS = null;
-  if (row.wl) { const end = re.source.includes(',') ? /[.?!,]$/ : /[.?!]$/; wlS = [[]]; row.wl.forEach((t, i) => { wlS[wlS.length - 1].push(t); if (end.test(t.t) && i < row.wl.length - 1) wlS.push([]); }); if (wlS.length !== pyS.length) return null; }
+  if (row.wl) { const end = re.source === '\\s+' ? /./ : re.source.includes('\\/') ? /^\/$/ : re.source.includes(',') ? /[.?!,]$/ : /[.?!]$/; wlS = [[]]; row.wl.forEach((t, i) => { wlS[wlS.length - 1].push(t); if (end.test(t.t) && i < row.wl.length - 1) wlS.push([]); }); if (wlS.length !== pyS.length) return null; }
   let k = 0;
   return pyS.map((py, i) => { const o = {py, hg: hgS[i], tones: row.tones.slice(k, k + cnt[i])}; k += cnt[i]; if (wlS) o.wl = wlS[i]; return o; });
 };
@@ -435,11 +435,73 @@ T.splitRow = row => {
   SPLIT_MEMO.set(row, out); return out;
 };
 T.koLines = row => { const sp = T.splitRow(row); if (sp.length < 2) return [row.ko || '']; if (sp.every(r => r.koLine != null)) return sp.map(r => r.koLine); return (row.ko || '').split(/(?<=[.?!])\s+/); };
+/* ---------- 긴 문장: 쉼표마다 '병음 한 줄 + 한글 한 줄' 짝 (2026-12-07 사용자 결정) ----------
+   휴대폰 폭에서 넘치면 병음 여러 줄 뒤에 한글 여러 줄이 따로 나와 짝을 찾기 어렵다. 그린 뒤 문장 상자 폭을 재서
+   한 줄에 다 들어가면 그대로, 넘치면 큰 마디부터(쉼표 → 끊어 읽기 / → 단어 사이) 나누고 한 줄에 들어가는 만큼 다시 붙인다.
+   DOM은 그대로 .line.py·.line.hg 한 줄씩(패턴·직독직해·힌트가 그대로 읽음), 그 안을 조각 .seg로 나누고 CSS(.say.segd)가 번갈아 놓는다 */
+const SEGROWS = [];
+const SEG_LV = [/(?<=[,，])\s+/, /(?<=\s\/)\s+/, /\s+/];
+/* 단어 사이로 나누기: 단어 목록(wl)이 있으면 단어 하나(띄어 쓴 'yǒu yìsi'도 한 단어)씩, 한글은 그 단어의 칸 수만큼 */
+const wordCut = r => { if (!r.wl) return cutRow(r, /\s+/); if (r.wl.length < 2) return null;
+  const hw = r.hg.trim().split(/\s+/); let hi = 0, ti = 0;
+  const out = r.wl.map(t => { const n = t.t.trim().split(/\s+/).length, c = t.t === '/' ? 0 : T.tonesOf(t.t.replace(/\s*\([^)]*\)/g, '').replace(/\bTSC\b/g, '')).length + (t.t.match(/\bTSC\b/g) || []).length;
+    const o = {py: t.t, hz: '', hg: hw.slice(hi, hi + n).join(' '), tones: r.tones.slice(ti, ti + c), wl: [t]}; hi += n; ti += c; return o; });
+  return hi === hw.length && ti === r.tones.length ? out : null; };
+const segTree = (r, k) => { while (k < SEG_LV.length) { const ps = k === 2 ? wordCut(r) : cutRow(r, SEG_LV[k]); if (ps) return {r, kids: ps.map(q => segTree(q, k + 1))}; k++; } return {r}; };
+const segLeaves = n => n.kids ? n.kids.flatMap(segLeaves) : [n];
+const segPick = (html, cls) => (html.match(new RegExp('<div class="line ' + cls + '"[^>]*>([\\s\\S]*?)</div>(?=<div|</div>$)')) || [, ''])[1];
+const segHTML = (row, opt, groups) => {
+  const one = r => T.sayHTML(r, Object.assign({}, opt, {one: true, noSeg: true}));
+  if (groups.length < 2) return one(row);
+  const h = groups.map(one);
+  return '<div class="say segd"><div class="line py" lang="zh-Latn-pinyin">' + h.map((x, i) => '<span class="seg sp' + (i ? '' : ' s0') + '" style="order:' + 2 * i + '">' + segPick(x, 'py') + '</span>').join(' ') + '</div>'
+    + '<div class="line hg">' + h.map((x, i) => '<span class="seg sh" style="order:' + (2 * i + 1) + '">' + segPick(x, 'hg') + '</span>').join(' ') + '</div></div>';
+};
+const segFit = say => {
+  const cs = getComputedStyle(say), w = Math.floor(say.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) - 4;
+  if (w < 40 || +say.dataset.segw === w) return; say.dataset.segw = w;
+  const [row, opt] = SEGROWS[+say.dataset.seg] || []; if (!row) return;
+  const tree = segTree(row, 0), leaves = segLeaves(tree); if (leaves.length < 2) return;
+  /* 조각마다 폭 재기: 같은 상자 안 보이지 않는 자리에 한 줄로 그려 본다 */
+  const pr = document.createElement('div'); pr.className = 'say seg-probe'; pr.setAttribute('aria-hidden', 'true');
+  pr.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none';
+  const ib = x => '<span style="display:inline-block">' + x + '</span>';
+  const hs = leaves.map(n => T.sayHTML(n.r, Object.assign({}, opt, {one: true, noSeg: true, noBm: true})));
+  pr.innerHTML = '<div class="line py">' + hs.map(x => ib(segPick(x, 'py'))).join('') + ib('a a') + ib('aa') + '</div><div class="line hg">' + hs.map(x => ib(segPick(x, 'hg'))).join('') + ib('가 가') + ib('가가') + '</div>';
+  say.parentNode.appendChild(pr); try { markLine(pr.children[0]); } catch {} /* 단어 종류 굵은 글씨 등도 같게 */
+  const wp = [...pr.children[0].children].map(e => e.getBoundingClientRect().width), wh = [...pr.children[1].children].map(e => e.getBoundingClientRect().width);
+  pr.remove();
+  const n = leaves.length, sp = Math.max(0, wp[n] - wp[n + 1]), sh = Math.max(0, wh[n] - wh[n + 1]);
+  leaves.forEach((l, i) => { l.wp = wp[i]; l.wh = wh[i]; });
+  const width = nodes => { const ls = nodes.flatMap(segLeaves); return [ls.reduce((a, l) => a + l.wp, 0) + sp * (ls.length - 1), ls.reduce((a, l) => a + l.wh, 0) + sh * (ls.length - 1)]; };
+  const fits = nodes => { const [a, b] = width(nodes); return a <= w && b <= w; };
+  const join = ns => ns.length > 1 ? joinRows(ns.map(x => x.r)) : ns[0].r;
+  const pack = node => { if (fits([node]) || !node.kids) return [node];
+    const out = []; let cur = [];
+    for (const k of node.kids) { const sub = pack(k);
+      if (sub.length === 1) { if (cur.length && fits([...cur, k])) cur.push(k); else { if (cur.length) out.push(cur); cur = [k]; } }
+      else { if (cur.length) { out.push(cur); cur = []; } out.push(...sub.map(x => Array.isArray(x) ? x : [x])); } }
+    if (cur.length) out.push(cur); return out.map(x => Array.isArray(x) && x.length === 1 ? x[0] : x); };
+  /* 꾸밈 관계 표시를 켜면 묶음 상자가 조각을 넘지 않게 원래대로 한 줄 */
+  const groups = document.body.classList.contains('modu') ? [row] : pack(tree).map(g => Array.isArray(g) ? join(g) : g.r);
+  const sig = groups.map(g => g.py).join('|');
+  if (sig === (say.dataset.segsig || row.py)) return;
+  say.dataset.segsig = sig;
+  const t = document.createElement('div'); t.innerHTML = segHTML(row, opt, groups); const nw = t.firstElementChild;
+  say.className = nw.className; say.innerHTML = nw.innerHTML;
+};
+/* 보기 설정(성조 크기·굵은 글씨·꾸밈 표시 등)이 바뀌면 다시 재기 */
+document.addEventListener('tsc:settings', () => document.querySelectorAll('.say[data-seg]').forEach(x => { delete x.dataset.segw; segFit(x); }));
+let segRO = null; const segQ = new Set(); let segTick = 0;
+const segWatch = () => { if (!window.ResizeObserver) return; if (!segRO) segRO = new ResizeObserver(es => { es.forEach(e => segQ.add(e.target)); if (!segTick) segTick = requestAnimationFrame(() => { segTick = 0; const a = [...segQ]; segQ.clear(); a.forEach(s => { if (s.isConnected) segFit(s); }); }); });
+  document.querySelectorAll('.say[data-seg]:not([data-sego])').forEach(s => { s.dataset.sego = 1; segRO.observe(s); }); };
 T.koHTML = row => T.koLines(row).map(esc).join('<br>');
 T.sayHTML = (row, opt = {}) => {
   /* 문장마다 🔖 책갈피(오른쪽 위). 여러 줄 문장은 묶어서 하나 */
   if (!opt.one && !opt.noBm && row && row.py && row.ko) return '<div class="saywrap">' + T.bmBtn({k: 's', py: row.py, hg: row.hg || '', tones: row.tones || null, ko: row.ko}) + T.sayHTML(row, Object.assign({}, opt, {noBm: true})) + '</div>';
   if (!opt.one) { const sp = T.splitRow(row); if (sp.length > 1) return sp.map(r => T.sayHTML(r, Object.assign({}, opt, {one: true}))).join(''); }
+  /* 긴 문장은 쉼표마다 짝 — 화면에 그린 뒤 실제 폭을 재서 segFit이 다시 그린다 */
+  if (!opt.noSeg && row.hg && row.tones && / /.test(row.py.trim())) { SEGROWS.push([row, opt]); return segHTML(row, opt, [row]).replace('<div class="say', '<div data-seg="' + (SEGROWS.length - 1) + '" class="say'); }
   const lines = [];
   /* 한자는 화면에 보이지 않음. 병음 단어를 누르면 뜻이 나온다 */
   if (row.wl) {
