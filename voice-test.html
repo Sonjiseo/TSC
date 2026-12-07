@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음성 샘플</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#636a77;--brand:#2f5bd3;--line:#d5d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--muted:#9aa1ad;--brand:#7ea2ff;--line:#353b45}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:480px;margin:0 auto}
+.py{font-size:22px;font-weight:700;color:var(--brand);margin:4px 0}
+.muted{color:var(--muted);font-size:14px}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 6px 0 0}
+select{font:inherit;width:100%;min-height:40px;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style></head><body>
+<div class="card">
+  <p class="muted">4부분 02-1 · 문항 1 질문</p>
+  <p class="py">Nǐ chángcháng kàn xīnwén ma?</p>
+  <p>뉴스를 자주 봐요?</p>
+  <button id="n">▶ 보통 속도</button><button id="s">🐢 느리게</button>
+  <p class="muted" style="margin-top:14px">목소리 (이 기기에 있는 중국어 목소리)</p>
+  <select id="v"></select>
+  <p class="muted" id="msg"></p>
+</div>
+<script>
+const TEXT = '你常常看新闻吗？';
+let voices = [];
+function load(){ voices = speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang));
+  const sel = document.getElementById('v');
+  sel.innerHTML = voices.map((v, i) => '<option value="' + i + '">' + v.name + ' (' + v.lang + ')</option>').join('');
+  document.getElementById('msg').textContent = voices.length ? '목소리 ' + voices.length + '개를 찾았어요.' : '목록에 중국어 목소리가 안 보여요. 그래도 ▶를 눌러 보세요(기기가 알아서 고를 수 있어요).'; }
+if (!('speechSynthesis' in window)) document.getElementById('msg').textContent = '이 화면에서는 음성 기능을 쓸 수 없어요. 휴대폰 브라우저(사파리·크롬)로 열어 보세요.';
+else { load(); speechSynthesis.onvoiceschanged = load; }
+function say(rate){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(TEXT); u.lang = 'zh-CN'; u.rate = rate;
+  const v = voices[document.getElementById('v').value]; if (v) u.voice = v; speechSynthesis.speak(u); }
+document.getElementById('n').onclick = () => say(1);
+document.getElementById('s').onclick = () => say(0.7);
+</script></body></html>
