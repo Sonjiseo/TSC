@@ -17,7 +17,7 @@
   <section class="hero">
     <div class="eyebrow">TSC PART 4</div>
     <h1>4부분 간단하게 답하기</h1>
-    <p>5문항 · 준비 15초 · 답변 25초. 내 생각·습관 질문에 <b>질문 받아 첫 문장 + 이유·좋은 점 + 마무리</b>로 답해요. 교재 단원: 01 성격·인물·가족 · 02 취미·여가(3쪽).</p>
+    <p>5문항 · 준비 15초 · 답변 25초. 내 생각·습관 질문에 <b>질문 받아 첫 문장 + 이유·좋은 점 + 마무리</b>로 답해요. 교재 단원: 01 성격·인물·가족 · 02 취미·여가 · 03 쇼핑·여행·날씨 · 04 학교·회사 + 빈출 답변 30문장.</p>
   </section>
   <nav class="tabs bottom" id="tabs" aria-label="학습 메뉴"></nav>
   <section id="view" aria-live="polite"></section>
@@ -115,7 +115,7 @@ function gramFill(){
 
 const prog = T.progress('p4'), wprog = T.progress('p4w');
 const WORDS = Object.entries(W);
-function summary(){ const s = T.load('tsc-summary', {}); s.p4 = {done: prog.count(ALL.map(x => x.id)) + wprog.count(WORDS.map(x => 'w:' + x[0])), total: ALL.length + WORDS.length}; T.save('tsc-summary', s); }
+function summary(){ const s = T.load('tsc-summary', {}); s.p4 = {done: prog.count(ALL.map(x => x.id)) + prog.count(FILL.map(f => 'f:' + f.id)) + wprog.count(WORDS.map(x => 'w:' + x[0])), total: ALL.length + FILL.length + WORDS.length}; T.save('tsc-summary', s); }
 const view = $('#view');
 const sayBlock = (s, label, open) => '<p class="small muted" style="margin:12px 0 0">' + label + '</p><p class="ko" style="margin:0">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s), open);
 
@@ -136,6 +136,33 @@ function viewLearn(){
       x.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + T.tipHTML(x.note) +
       x.sim.map(m => '<div class="simq"><p class="small" style="margin:0;font-weight:700">🔁 비슷한 질문 <span class="muted" style="font-weight:600">(교재 밖 · 위 답변 다시 쓰기)</span></p>' + sayBlock(m.q, '질문') + m.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + '</div>').join('') +
       (() => { const ks = [...new Set([x.q, ...x.a, ...x.sim.flatMap(m => [m.q, ...m.a])].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
+  });
+  view.innerHTML = h; gramFill(); GS.length = 0;
+}
+
+/* ===== 빈출 답변 (교재 89~94쪽 빈칸 채우기) ===== */
+const FILL = window.P4.fill.map(f => Object.assign({}, f, {s: S(f.ko, ...f.keys)}));
+let fillWrong = false;
+const fillLine = f => { let out = [], i = 0;
+  while (i < f.keys.length) { const g = f.bl.find(b => b[0] === i);
+    if (g) { out.push('<span class="fblank">' + (f.bl.indexOf(g) + 1) + '</span>'); i = g[1] + 1; continue; }
+    const k = f.keys[i++]; if (k === '/') continue;
+    if (/^[，。？！、]$/.test(k)) { const m = {'，': ',', '。': '.', '？': '?', '！': '!', '、': ','}[k]; if (out.length) out[out.length - 1] += m; continue; }
+    out.push(esc(W[k][1])); }
+  let t = out.join(' '); return t.replace(/^([a-zāáǎàēéěèīíǐìōóǒòūúǔù])/, c => c.toUpperCase()); };
+function viewFill(){
+  const ids = FILL.map(f => 'f:' + f.id), done = prog.count(ids), wrongN = FILL.filter(f => T.markState('p4', 'f:' + f.id) === 'wrong').length;
+  let h = '<div class="card" id="fillstat" style="margin-top:14px"><div class="row"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + FILL.length + '문장 외움</span></div><span class="spacer"></span>' + T.wrongToggle(fillWrong, wrongN) + '</div><div class="progress" style="margin-top:10px"><i style="width:' + (done / FILL.length * 100) + '%"></i></div>' +
+    T.tipHTML('교재 89~94쪽 ‘빈출 답변 익히기’ · 한국어를 보고 빈칸에 들어갈 말을 먼저 말해 보세요 · 눌러서 빈칸 답과 전체 문장 확인', {label: '빈칸 채우기', cls: 'brand', icon: '✏️'}) + '</div>';
+  const list = fillWrong ? FILL.filter(f => T.markState('p4', 'f:' + f.id) === 'wrong') : FILL;
+  if (!list.length) h += T.emptyWrong;
+  let page = 0;
+  list.forEach(f => {
+    if (!fillWrong && f.p !== page) { page = f.p; h += '<h2 style="margin-top:22px">교재 ' + page + '쪽</h2>'; }
+    h += '<article class="card' + (prog.has('f:' + f.id) ? ' done' : '') + '" data-id="' + f.id + '"><div class="card-head"><span class="badge">' + f.id.slice(1) + '번</span><span class="label">' + f.p + '쪽</span>' + T.markBtns('p4', 'f:' + f.id) + '</div>' +
+      '<p class="ko" style="margin:0">' + koS(f.s) + '</p><p class="fline">' + fillLine(f) + '</p>' +
+      T.revealHTML('<p class="fans">' + f.bl.map((g, j) => '<span class="fblank">' + (j + 1) + '</span> <b>' + esc(f.keys.slice(g[0], g[1] + 1).filter(k => W[k]).map(k => W[k][1]).join(' ')) + '</b> <span class="muted">' + esc(f.b[j]) + '</span>').join('<br>') + '</p>' + sayMulti(f.s)) +
+      gslot(f.s) + T.tipHTML(f.note) + '</article>';
   });
   view.innerHTML = h; gramFill(); GS.length = 0;
 }
@@ -238,8 +265,8 @@ function resultsHTML(){
 function bindResults(){}
 
 /* ===== 탭 ===== */
-const TABS = [['learn','학습','📖'],['pattern','만능 문장','🧩'],['words','단어','🔤'],['exam','실전','⏱']];
-const VIEWS = {learn: viewLearn, pattern: viewPattern, words: viewWords, exam: viewExam};
+const TABS = [['learn','학습','📖'],['pattern','만능 문장','🧩'],['fill','빈출 답변','✏️'],['words','단어','🔤'],['exam','실전','⏱']];
+const VIEWS = {learn: viewLearn, pattern: viewPattern, fill: viewFill, words: viewWords, exam: viewExam};
 let tab = T.load('tsc-p4-tab', 'learn'); if (!VIEWS[tab]) tab = 'learn';
 function go(t){
   if (exam.running) { T.toast('실전 연습 중이에요. ‘그만하기’를 먼저 눌러 주세요.'); T.tabs($('#tabs'), TABS, tab, go); return; }
@@ -249,14 +276,15 @@ view.addEventListener('click', e => {
   const eu = e.target.closest('[data-exu]'); if (eu) { const id = eu.dataset.exu; examUnits = examUnits.includes(id) ? examUnits.filter(x => x !== id) : [...examUnits, id]; T.save('tsc-p4-exam-units', examUnits); exam.results = []; viewExam(); return; }
   const ea = e.target.closest('[data-exall]'); if (ea) { examUnits = ea.dataset.exall === '1' ? UNITS.map(u => u.id) : []; T.save('tsc-p4-exam-units', examUnits); exam.results = []; viewExam(); return; }
 }, true);
-view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { exam.results = []; unit = ub.dataset.unit; T.save('tsc-p4-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
+view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { if (tab === 'fill') fillWrong = !fillWrong; else onlyWrong = !onlyWrong; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { exam.results = []; unit = ub.dataset.unit; T.save('tsc-p4-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
 document.addEventListener('tsc:settings', () => { if (tab !== 'exam') VIEWS[tab](); });
 T.onMark = () => {
   summary();
   if (tab === 'learn') { const el = $('#statcard'); if (el) { const d = prog.count(ITEMS.map(x => x.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / ITEMS.length * 100) + '%'; } }
   if (tab === 'words' && wmode === 'list') viewWords();
+  if (tab === 'fill') { const el = $('#fillstat'); if (el) { const d = prog.count(FILL.map(f => 'f:' + f.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / FILL.length * 100) + '%'; } }
 };
-T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a]), ...Object.values(NX)];
+T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a]), ...Object.values(NX), ...FILL.map(f => f.s)];
 view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p4-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -58); } }, true);
 summary();
 go(tab);

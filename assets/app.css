@@ -632,3 +632,8 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 @media print{ .notebtn,.notepad{display:none!important} }
 /* 4부분 🔁 비슷한 질문(교재 밖) 상자 */
 .simq{margin-top:14px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;background:var(--surface-2)}
+/* 4부분 빈출 답변: 빈칸 문장 */
+.fline{margin:8px 0 0;font-size:17px;line-height:2;color:var(--brand-text);font-weight:600}
+.fblank{display:inline-block;min-width:3.2em;padding:0 6px;margin:0 2px;border-bottom:2px solid var(--accent);color:var(--muted);font-size:12px;text-align:center;line-height:1.6;vertical-align:2px}
+.fans{margin:0 0 8px;line-height:2}
+.fans .fblank{min-width:1.6em}

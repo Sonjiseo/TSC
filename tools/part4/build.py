@@ -65,6 +65,25 @@ for p in data.PATTERNS:
     for i in p.get('nx', []):
         if i not in nx: errors.append('패턴 새 예문 없음: ' + i)
     pats.append({k: p[k] for k in ('t', 'f', 'd', 'ex', 'nx', 'tag') if k in p})
+fill = []
+for f in data.FILL:
+    spec = f['s'].split(' '); star = []
+    for i, t in enumerate(spec):
+        if t.startswith('*'): spec[i] = t[1:]; star.append(i)
+    # 뜻에 공백이 있으면 토큰이 이어 붙으므로 '*' 위치를 토큰 번호로 다시 센다
+    toks, sflag = [], []
+    for i, tok in enumerate(spec):
+        if tok not in PUNCT and tok != '/' and ':' not in tok and toks: toks[-1] += ' ' + tok
+        else: toks.append(tok); sflag.append(i in star)
+    ko, keys = sent(f['ko'], ' '.join(toks))
+    groups = []
+    for i, on in enumerate(sflag):
+        if on:
+            if groups and groups[-1][1] == i - 1: groups[-1][1] = i
+            else: groups.append([i, i])
+    if len(groups) != len(f['b']): errors.append('빈칸 수와 뜻 수가 다름: ' + f['id'])
+    if re.search(r'[一-鿿]', f['note'] + f['ko'] + ''.join(f['b'])): errors.append('빈출 팁에 한자: ' + f['id'])
+    fill.append({'id': f['id'], 'p': f['p'], 'ko': ko, 'keys': keys, 'bl': groups, 'b': f['b'], 'note': f['note']})
 txt = json.dumps([u for u in units] + [pats], ensure_ascii=False)
 for p in data.PATTERNS:
     if re.search(r'[一-鿿]', p['t'] + p['f'] + p['d']): errors.append('패턴 설명에 한자: ' + p['t'])
@@ -74,7 +93,7 @@ for u in data.UNITS:
 if errors: print('\n'.join(sorted(set(errors)))); sys.exit(1)
 with open(os.path.join(ROOT, 'part4', 'data.js'), 'w') as f:
     f.write('// 4부분 데이터 — tools/part4/data.py를 고친 뒤 python3 tools/part4/build.py로 만든다. 직접 고치지 않는다.\n')
-    f.write('window.P4 = ' + json.dumps({'W': W, 'units': units, 'nx': nx, 'patterns': pats}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    f.write('window.P4 = ' + json.dumps({'W': W, 'units': units, 'nx': nx, 'patterns': pats, 'fill': fill}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 new = [r for k, r in W.items() if k.startswith('w_')]
-print('단어', len(W), '(새 단어', len(new), ') 문항', sum(len(u['items']) for u in units), '패턴', len(pats))
+print('단어', len(W), '(새 단어', len(new), ') 문항', sum(len(u['items']) for u in units), '패턴', len(pats), '빈출', len(fill))
 for r in new: print('  새:', r[0], r[1], r[2], r[3], r[4])
