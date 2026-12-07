@@ -59,7 +59,7 @@ const S = (ko, ...keys) => { const s = T.sentence(keys.map((k, i) => { const w =
 const koS = s => T.koHTML(s);
 const sayMulti = s => T.sayHTML(s);
 const mk = ([ko, keys]) => S(ko, ...keys);
-const UNITS = window.P4.units.map(u => ({id: u.id, name: u.name, items: u.items.map(it => ({id: it.id, title: it.title, q: mk(it.q), a: it.a.map(mk), note: it.note}))}));
+const UNITS = window.P4.units.map(u => ({id: u.id, name: u.name, items: u.items.map(it => ({id: it.id, title: it.title, q: mk(it.q), a: it.a.map(mk), note: it.note, sim: (it.sim || []).map(m => ({q: mk(m.q), a: m.a.map(mk)}))}))}));
 const ALL = UNITS.flatMap(u => u.items);
 const unitOf = x => UNITS.find(u => u.items.includes(x));
 let unit = T.load('tsc-p4-unit', UNITS[0].id); if (!UNITS.find(u => u.id === unit)) unit = UNITS[0].id;
@@ -134,7 +134,8 @@ function viewLearn(){
     h += '<article class="card' + (prog.has(x.id) ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p4', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
       x.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + T.tipHTML(x.note) +
-      (() => { const ks = [...new Set([x.q, ...x.a].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
+      x.sim.map(m => '<div class="simq"><p class="small" style="margin:0;font-weight:700">🔁 비슷한 질문 <span class="muted" style="font-weight:600">(교재 밖 · 위 답변 다시 쓰기)</span></p>' + sayBlock(m.q, '질문') + m.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + '</div>').join('') +
+      (() => { const ks = [...new Set([x.q, ...x.a, ...x.sim.flatMap(m => [m.q, ...m.a])].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
   });
   view.innerHTML = h; gramFill(); GS.length = 0;
 }

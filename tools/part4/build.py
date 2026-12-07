@@ -55,7 +55,7 @@ def sent(ko, spec):
 
 units = []
 for uid, name, items in data.UNITS:
-    units.append({'id': uid, 'name': name, 'items': [{'id': it['id'], 'title': it['title'], 'q': sent(*it['q']), 'a': [sent(*a) for a in it['a']], 'note': it['note']} for it in items]})
+    units.append({'id': uid, 'name': name, 'items': [{'id': it['id'], 'title': it['title'], 'q': sent(*it['q']), 'a': [sent(*a) for a in it['a']], 'note': it['note'], **({'sim': [{'q': sent(*m['q']), 'a': [sent(*a) for a in m['a']]} for m in it['sim']]} if it.get('sim') else {})} for it in items]})
 ids = {it['id'] for u in units for it in u['items']}
 nx = {k: sent(*v) for k, v in data.NX.items()}
 pats = []

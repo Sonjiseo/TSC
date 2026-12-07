@@ -630,3 +630,5 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .notepad .np-ta{margin:0 8px 8px;min-height:110px;max-height:45vh;resize:vertical;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:16px;line-height:1.5;font-family:inherit}
 @media (max-width:640px){ .notebtn{bottom:calc(130px + env(safe-area-inset-bottom))} .notepad{top:54px;bottom:auto} }
 @media print{ .notebtn,.notepad{display:none!important} }
+/* 4부분 🔁 비슷한 질문(교재 밖) 상자 */
+.simq{margin-top:14px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;background:var(--surface-2)}
