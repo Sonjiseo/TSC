@@ -162,7 +162,7 @@ function startQuiz(){
   let sets = CATS.filter(c => quiz.cats.includes(c[0])).map(c => shuffle(c[2]().filter(it => (!quiz.onlyTodo || !prog.has(it.id)) && (!quiz.onlyWrong || isWrong(it.id)))));
   const deck = [];
   while (deck.length < quiz.n && sets.some(s => s.length)) for (const s of shuffle(sets.filter(s => s.length))) if (deck.length < quiz.n) deck.push(s.pop());
-  quiz.deck = shuffle(deck); quiz.pos = 0; quiz.known = 0; quizStep();
+  quiz.deck = shuffle(deck); quiz.pos = 0; quiz.known = 0; quiz.miss = []; quiz.round = 1; quizStep();
 }
 function viewQuiz(){
   view.innerHTML = '<div class="card"><h3 style="margin-top:0">⏱ 실전 퀴즈 ' + quiz.n + '문제</h3><p class="small muted">고른 유형을 골고루 섞어 출제해요. 타이머를 켜면 실제 시험처럼 <b>준비 3초 · 답변 6초</b>가 흘러요.</p>' +
@@ -184,8 +184,9 @@ async function quizStep(){
   if (!it) {
     quiz.running = false;
     view.innerHTML = '<div class="card center"><h3>' + (quiz.deck.length ? quiz.deck.length + '문제 끝! 👏' : '출제할 문제가 없어요') + '</h3>' + (quiz.deck.length ? '<p class="muted">‘알아요’ ' + quiz.known + ' / ' + quiz.deck.length + '</p>' : '<p class="muted">범위를 넓히거나 ‘아직 못 외운 것만’을 꺼 주세요.</p>') +
-      '<div class="row" style="justify-content:center">' + (quiz.deck.length ? '<button class="btn" type="button" id="same">같은 문제 다시</button>' : '') + '<button class="btn primary" type="button" id="new">새 10문제</button><button class="btn ghost" type="button" id="setup">범위 바꾸기</button></div></div>';
-    $('#same') && ($('#same').onclick = () => { quiz.pos = 0; quiz.known = 0; quizStep(); });
+      (quiz.miss && quiz.miss.length ? '<button class="btn big" type="button" id="again" style="width:100%;margin:4px 0 10px;color:var(--bad);border-color:var(--bad)">✗ 틀린 문제 다시 풀기 (' + quiz.miss.length + ')</button>' : (quiz.round > 1 ? '<p class="small" style="color:var(--good);font-weight:700">🎉 이번 회차는 다 맞혔어요!</p>' : '')) + '<div class="row" style="justify-content:center">' + (quiz.deck.length ? '<button class="btn" type="button" id="same">같은 문제 다시</button>' : '') + '<button class="btn primary" type="button" id="new">새 10문제</button><button class="btn ghost" type="button" id="setup">범위 바꾸기</button></div></div>';
+    $('#same') && ($('#same').onclick = () => { quiz.pos = 0; quiz.known = 0; quiz.miss = []; quiz.round = 1; quizStep(); });
+    $('#again') && ($('#again').onclick = () => { quiz.deck = shuffle(quiz.miss); quiz.pos = 0; quiz.known = 0; quiz.miss = []; quiz.round = (quiz.round || 1) + 1; quizStep(); });
     $('#new').onclick = startQuiz; $('#setup').onclick = viewQuiz;
     return;
   }
@@ -213,7 +214,7 @@ async function quizStep(){
   }
   $('#ans').innerHTML = '<div style="margin-top:6px">' + (it.pair ? '<p class="small muted" style="margin:0">정답</p>' : '') + answerHTML + '</div>' +
     '<div style="margin-top:14px">' + T.judgeBtns() + '</div>';
-  const next = ok => { T.setMark('p2', it.id, ok ? 'done' : 'wrong'); if (ok) quiz.known++; summary(); quiz.pos++; quizStep(); };
+  const next = ok => { T.setMark('p2', it.id, ok ? 'done' : 'wrong'); if (ok) quiz.known++; else (quiz.miss = quiz.miss || []).push(it); summary(); quiz.pos++; quizStep(); };
   $('#yes').onclick = () => next(true); $('#no').onclick = () => next(false);
 }
 

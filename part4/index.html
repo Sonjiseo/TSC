@@ -210,7 +210,8 @@ function viewWords(){
 }
 
 /* ===== 실전 ===== */
-const exam = {running: false, results: []};
+const exam = {running: false, results: [], round: 1};
+const isWrong = x => T.markState('p4', x.id) === 'wrong';
 /* 실전 범위: 단원 여러 개를 골라 섞기 (저장 tsc-p4-exam-units) */
 let examUnits = T.load('tsc-p4-exam-units', null);
 if (!Array.isArray(examUnits) || !examUnits.length) examUnits = [unit];
@@ -227,17 +228,17 @@ function viewExam(){
     '<div class="card"><div class="row"><b>문항 수</b><span class="spacer"></span><span class="small muted">무작위로 골라요</span></div>' + (pool.length ? T.countHTML(examCount(), pool.length) : '<p class="small muted">단원을 먼저 골라 주세요.</p>') + '</div>' +
     '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">고른 단원에서 <b>' + examCount() + '문항</b>을 무작위로 골라요. 질문을 읽고 <b>준비 15초</b>, <b>25초 동안 답변</b>. 타이머를 누르면 멈추고, 아래 답변 상자를 누르면 뜻 → 정답 순서로 보여요.</p>' +
     '<label class="check" style="margin:4px 0 12px"><input type="checkbox" id="timed"' + (examTimed ? ' checked' : '') + '> 시험 타이머 쓰기 (질문 읽기 4초 + 준비 15초 + 답변 25초)</label>' +
-    '<button class="btn primary big" type="button" id="start" style="width:100%"' + (pool.length ? '' : ' disabled') + '>시작하기</button></div>' + (exam.results.length ? resultsHTML() : '');
-  $('#start').onclick = runExam; bindResults(); $('#timed').onchange = e => { examTimed = e.target.checked; T.save('tsc-p4-exam-timed', examTimed); };
+    '<button class="btn primary big" type="button" id="start" style="width:100%"' + (pool.length ? '' : ' disabled') + '>시작하기</button>' + (() => { const w = pool.filter(isWrong).length; return w ? '<button class="btn big" type="button" id="startwrong" style="width:100%;margin-top:8px;color:var(--bad);border-color:var(--bad)">✗ 틀린 문항만 풀기 (' + w + ')</button><p class="small muted" style="margin:6px 0 0">고른 단원에서 ✗ 표시한 문항 전부를 섞어서 풀어요.</p>' : ''; })() + '</div>' + (exam.results.length ? resultsHTML() : '');
+  $('#start').onclick = () => runExam(); $('#startwrong') && ($('#startwrong').onclick = () => runExam(examPool().filter(isWrong))); bindResults(); $('#timed').onchange = e => { examTimed = e.target.checked; T.save('tsc-p4-exam-timed', examTimed); };
   T.onCount = n => { examN = n; T.save('tsc-p4-exam-n', n); viewExam(); };
 }
-async function runExam(){
-  exam.results = []; exam.running = true;
+async function runExam(list, round = 1){
+  exam.results = []; exam.running = true; exam.round = round;
   let cancelled = false, cd = null;
-  const QS5 = examPool().slice().sort(() => Math.random() - .5).slice(0, examCount());
+  const QS5 = list ? list.slice().sort(() => Math.random() - .5) : examPool().slice().sort(() => Math.random() - .5).slice(0, examCount());
   for (let i = 0; i < QS5.length && !cancelled; i++) {
     const x = QS5[i];
-    view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">문항 ' + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span><button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
+    view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p4', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
       T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
@@ -255,16 +256,21 @@ async function runExam(){
   }
   exam.running = false;
   if (cancelled) { exam.results = []; viewExam(); return; }
-  view.innerHTML = resultsHTML() + '<div class="row end"><button class="btn primary" type="button" id="restart">한 번 더</button></div>';
-  bindResults(); $('#restart').onclick = runExam;
+  view.innerHTML = resultsHTML() + '<div class="row end"><button class="btn primary" type="button" id="restart">새 문제로 한 번 더</button></div>';
+  bindResults(); $('#restart').onclick = () => runExam(); scrollTo({top: 0});
 }
 function resultsHTML(){
-  return '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ‘외웠어요’로 표시하세요.</p>' + exam.results.map(({x, peeked}, i) =>
+  return retryHTML() + '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ✓, 못 말한 문항은 ✗로 표시하세요.</p>' + exam.results.map(({x, peeked}, i) =>
     '<article class="card" data-q="' + x.id + '"><div class="card-head"><span class="badge">문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + (peeked ? ' <span class="badge accent" style="font-size:11px">힌트 봄</span>' : '') + '</span>' + T.markBtns('p4', x.id) + '</div>' +
     '<p class="ko" style="margin:0">' + koS(x.q) + '</p>' + '<div class="reveal open">' + sayMulti(x.q) + '</div>' +
     x.a.map((a, k) => sayBlock(a, x.lab ? '모범 답변 · ' + x.lab[k] : x.a.length > 1 ? '모범 답변 ' + (k ? '②' : '①') : '모범 답변', true)).join('') + '</article>').join('');
 }
-function bindResults(){}
+function bindResults(){ const b = $('#retry'); if (b) b.onclick = () => { const w = exam.results.map(r => r.x).filter(isWrong); if (w.length) runExam(w, exam.round + 1); }; }
+const retryN = () => exam.results.filter(r => isWrong(r.x)).length;
+const retryHTML = () => { const n = retryN();
+  return '<div class="card"><p style="margin:0 0 6px;font-weight:700">' + (exam.round > 1 ? '🔁 다시 풀기 ' + exam.round + '회차 끝' : '이번 실전 끝') + '</p>' +
+    '<p class="small muted" style="margin:0 0 10px">못 말한 문항은 ✗를 눌러 두세요. ✗ 문항만 다시 풀고, 또 못 하면 다시 ✗ → 다시 풀기를 반복해요. 잘 말했으면 ✓로 바꾸면 빠져요.</p>' +
+    '<button class="btn big" type="button" id="retry" style="width:100%;color:var(--bad);border-color:var(--bad)"' + (n ? '' : ' disabled') + '>✗ 틀린 문항 다시 풀기 (<span id="retryn">' + n + '</span>)</button></div>'; };
 
 /* ===== 탭 ===== */
 const TABS = [['learn','학습','📖'],['pattern','만능 문장','🧩'],['fill','빈출 답변','✏️'],['words','단어','🔤'],['exam','실전','⏱']];
@@ -282,6 +288,7 @@ view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) 
 document.addEventListener('tsc:settings', () => { if (tab !== 'exam') VIEWS[tab](); });
 T.onMark = () => {
   summary();
+  { const b = $('#retry'); if (b) { const n = retryN(); $('#retryn').textContent = n; b.disabled = !n; } }
   if (tab === 'learn') { const el = $('#statcard'); if (el) { const d = prog.count(ITEMS.map(x => x.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / ITEMS.length * 100) + '%'; } }
   if (tab === 'words' && wmode === 'list') viewWords();
   if (tab === 'fill') { const el = $('#fillstat'); if (el) { const d = prog.count(FILL.map(f => 'f:' + f.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / FILL.length * 100) + '%'; } }
