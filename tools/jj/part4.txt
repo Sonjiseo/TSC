@@ -2,7 +2,7 @@
 # 문장을 고치면 node tools/jj/dump.js part4 → 이 파일 확인 → python3 tools/jj/build.py
 nǐ de xìnggé | zěnmeyàng = 너의 성격은 | 어때?
 qǐng | jiǎndān | tán yi tán = 부탁해요 | 간단히 | 좀 이야기해 주세요
-wǒ de xìnggé | wàixiàng | kāilǎng | rèqíng | xǐhuan | bāngzhù biérén = 내 성격은 | 외향적이고 | 밝고 | 친절해서 | 좋아해요 | 다른 사람 돕는 걸
+wǒ de xìnggé | wàixiàng | kāilǎng | rèqíng | érqiě | xǐhuan | bāngzhù biérén = 내 성격은 | 외향적이고 | 밝고 | 친절하고 | 게다가 | 좋아해요 | 다른 사람 돕는 걸
 suǒyǐ | wǒ | xǐhuan | wǒ de xìnggé = 그래서 | 나는 | 좋아해요 | 내 성격을
 nǐ rènwéi | jiéjiāo wàiguó péngyou de | hǎochù | shì shénme = 당신 생각에 | 외국 친구를 사귀는 것의 | 좋은 점은 | 무엇이에요?
 xiànzài | shì | guójìhuà shídài = 지금은 | ~이에요 | 국제화 시대
