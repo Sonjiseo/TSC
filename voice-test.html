@@ -26,10 +26,10 @@ let voices = [];
 function load(){ voices = speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang));
   const sel = document.getElementById('v');
   sel.innerHTML = voices.map((v, i) => '<option value="' + i + '">' + v.name + ' (' + v.lang + ')</option>').join('');
-  document.getElementById('msg').textContent = voices.length ? '목소리 ' + voices.length + '개를 찾았어요.' : '목록에 중국어 목소리가 안 보여요. 그래도 ▶를 눌러 보세요(기기가 알아서 고를 수 있어요).'; }
+  document.getElementById('msg').textContent = voices.length ? '목소리 ' + voices.length + '개를 찾았어요.' : '이 기기에 중국어 목소리가 없어요. 휴대폰 설정에서 중국어 음성 데이터를 받은 뒤 다시 열어 주세요.'; }
 if (!('speechSynthesis' in window)) document.getElementById('msg').textContent = '이 화면에서는 음성 기능을 쓸 수 없어요. 휴대폰 브라우저(사파리·크롬)로 열어 보세요.';
 else { load(); speechSynthesis.onvoiceschanged = load; }
-function say(rate){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(TEXT); u.lang = 'zh-CN'; u.rate = rate;
+function say(rate){ speechSynthesis.cancel(); if (!voices.length) { load(); if (!voices.length) { document.getElementById('msg').textContent = '중국어 목소리가 없어서 재생하지 않았어요(한국어 목소리가 한자를 읽어 버려요). 설정에서 중국어 음성 데이터를 받아 주세요.'; return; } } const u = new SpeechSynthesisUtterance(TEXT); u.lang = 'zh-CN'; u.rate = rate;
   const v = voices[document.getElementById('v').value]; if (v) u.voice = v; speechSynthesis.speak(u); }
 document.getElementById('n').onclick = () => say(1);
 document.getElementById('s').onclick = () => say(0.7);
