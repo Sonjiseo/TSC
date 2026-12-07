@@ -615,4 +615,6 @@ body.jju .jjh{display:block;width:0;min-width:100%;white-space:nowrap;overflow:v
 body.jju .say:has(.line.jj.has-jjh) > .line.hg{display:none}
 body.hide-hg .jjh{display:none!important}
 :has(~ details.qko:not([open])) .jjh{display:none!important}
-body.pitch.jju .say .jjh{padding:0;line-height:1.9;word-spacing:.3em;background:none}
+body.pitch.jju .say .jjh{padding:0;word-spacing:.3em;background:none}
+/* 줄 높이는 px로 고정: 글자를 줄이거나 4성이 커도 덩어리마다 한글 줄·뜻 줄이 같은 높이 */
+body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
