@@ -618,3 +618,15 @@ body.hide-hg .jjh{display:none!important}
 body.pitch.jju .say .jjh{padding:0;word-spacing:.3em;background:none}
 /* 줄 높이는 px로 고정: 글자를 줄이거나 4성이 커도 덩어리마다 한글 줄·뜻 줄이 같은 높이 */
 body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
+/* 📝 메모(스티키 노트) — 오른쪽 아래 떠 있는 버튼, 저장 안 함 */
+.notebtn{position:fixed;right:12px;bottom:76px;z-index:26;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:var(--pat-bg);font-size:21px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0}
+.notebtn.on{outline:2px solid var(--brand);outline-offset:2px}
+.notepad{position:fixed;right:12px;bottom:130px;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--pat-bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.notepad[hidden]{display:none}
+.notepad .np-head{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.notepad .np-t{flex:1;font-weight:700;font-size:14px}
+.notepad .np-t small{font-weight:600;font-size:12px;color:var(--muted);margin-left:4px}
+.notepad .np-head button{min-height:36px;min-width:36px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:650}
+.notepad .np-ta{margin:0 8px 8px;min-height:110px;max-height:45vh;resize:vertical;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:16px;line-height:1.5;font-family:inherit}
+@media (max-width:640px){ .notebtn{bottom:calc(130px + env(safe-area-inset-bottom))} .notepad{top:54px;bottom:auto} }
+@media print{ .notebtn,.notepad{display:none!important} }

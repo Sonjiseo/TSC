@@ -1069,3 +1069,37 @@ T.foldAll = on => { const saved = T.load(FOLD_KEY, {}); document.querySelectorAl
 let foldTick = 0;
 new MutationObserver(() => { if (!foldTick) foldTick = requestAnimationFrame(() => { foldTick = 0; decorateFold(); }); }).observe(document.documentElement, {childList: true, subtree: true});
 })();
+/* 📝 메모(스티키 노트) — 답을 쳐 보고 맞춰 보는 용도. 저장하지 않는다(새로 고치면 사라짐). */
+(function(){
+  const T = window.TSC;
+  const mk = () => {
+    if (document.getElementById('notebtn')) return;
+    const b = document.createElement('button');
+    b.id = 'notebtn'; b.className = 'notebtn'; b.type = 'button'; b.setAttribute('aria-label', '메모 열기'); b.title = '메모';
+    b.textContent = '📝';
+    const n = document.createElement('section');
+    n.id = 'notepad'; n.className = 'notepad'; n.hidden = true; n.setAttribute('aria-label', '메모');
+    n.innerHTML = '<div class="np-head"><span class="np-t">📝 메모 <small>저장 안 됨</small></span><button type="button" class="np-clear">지우기</button><button type="button" class="np-x" aria-label="메모 닫기">✕</button></div>'
+      + '<textarea class="np-ta" rows="5" placeholder="답을 쳐 보고 맞춰 보세요" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>';
+    document.body.append(b, n);
+    const ta = n.querySelector('.np-ta');
+    const open = on => { n.hidden = !on; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? '메모 닫기' : '메모 열기'); if (on) ta.focus({preventScroll: true}); };
+    b.addEventListener('click', () => open(n.hidden));
+    n.querySelector('.np-x').addEventListener('click', () => open(false));
+    n.querySelector('.np-clear').addEventListener('click', () => { ta.value = ''; ta.focus({preventScroll: true}); });
+    /* 제목 줄을 끌어 옮기기 */
+    const head = n.querySelector('.np-head');
+    head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      const r = n.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      head.setPointerCapture(e.pointerId);
+      const mv = ev => {
+        const x = Math.min(Math.max(4, ev.clientX - dx), innerWidth - r.width - 4), y = Math.min(Math.max(4, ev.clientY - dy), innerHeight - 60);
+        Object.assign(n.style, {left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto'});
+      };
+      const up = () => { head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up); };
+      head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mk); else mk();
+})();
