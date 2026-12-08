@@ -81,6 +81,8 @@ const REL = {
   'quēdiǎn': [{syn:[['huàichu','화이|추','나쁜 점']], ant:[['yōudiǎn','요우|디엔','장점']], note:'yōudiǎn·quēdiǎn = 그 물건·사람 자체의 장점·단점(A de yōudiǎn shì …). hǎochu·huàichu = 하면 생기는 이로움·해로움(duì shēntǐ yǒu hǎochu).'}],
   'hǎochu': [{syn:[['yōudiǎn','요우|디엔','장점']], ant:[['huàichu','화이|추','나쁜 점']], note:'yōudiǎn·quēdiǎn = 그 물건·사람 자체의 장점·단점(A de yōudiǎn shì …). hǎochu·huàichu = 하면 생기는 이로움·해로움(duì shēntǐ yǒu hǎochu).'}],
   'huàichu': [{syn:[['quēdiǎn','취에|디엔','단점']], ant:[['hǎochu','하오|추','좋은 점']], note:'yōudiǎn·quēdiǎn = 그 물건·사람 자체의 장점·단점(A de yōudiǎn shì …). hǎochu·huàichu = 하면 생기는 이로움·해로움(duì shēntǐ yǒu hǎochu).'}],
+  'shìhé': [{syn:[['héshì','흐어|슬','맞다, 알맞다']], note:'shìhé = 동사라서 뒤에 대상이 와요: Zhè jiàn yīfu hěn shìhé nǐ. (이 옷은 너한테 잘 맞아) · héshì = 형용사라서 뒤에 대상이 안 와요: Zhè jiàn yīfu hěn héshì. / bù héshì (안 맞다). héshì nǐ ✗ → duì nǐ hěn héshì 또는 shìhé nǐ.'}],
+  'héshì': [{syn:[['shìhé','슬|흐어','적합하다, 어울리다']], note:'shìhé = 동사라서 뒤에 대상이 와요: Zhè jiàn yīfu hěn shìhé nǐ. (이 옷은 너한테 잘 맞아) · héshì = 형용사라서 뒤에 대상이 안 와요: Zhè jiàn yīfu hěn héshì. / bù héshì (안 맞다). héshì nǐ ✗ → duì nǐ hěn héshì 또는 shìhé nǐ.'}],
   'mǎi': [{ant:[['mài','마이','팔다']]}],
   'mài': [{ant:[['mǎi','마이','사다']]}],
   'guì': [{ant:[['piányi','피엔|이','싸다']]}],
