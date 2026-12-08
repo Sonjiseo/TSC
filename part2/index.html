@@ -41,18 +41,50 @@ const koR = r => T.koHTML(rowObj(r));
 /* 실전: 그림을 봐야 답할 수 있는 질문 → 답에서 질문에 없는 말만 '그림 키워드'로 (2026-12-08 사용자 요청) */
 const KW_STOP = new Set('tā tāmen zài shì bú shì bù de le yǒu ma ne zhè nà hěn yě dōu'.split(' '));
 const KW_NUM = /^(yī|yí|yì|èr|liǎng|sān|sì|wǔ|liù|qī|bā|jiǔ|shí)$/;
+/* 키워드는 한국어로(병음을 보여 주면 외웠는지 시험이 안 됨 — 사용자 요청 2026-12-08): 숫자는 아라비아 숫자로 묶고, 시각·날짜·돈·키·양사는 한국어 순서로 */
+const KW_N = {líng:0, yī:1, yí:1, yì:1, yāo:1, èr:2, liǎng:2, sān:3, sì:4, wǔ:5, liù:6, qī:7, bā:8, jiǔ:9, shí:10};
+const KW_MW = {běn:'권', tái:'대', tiáo:'장', duǒ:'송이', fù:'개', dǐng:'개', bù:'대', bǎ:'개', liàng:'대', zhāng:'장', fèn:'부'};
+const KW_UNIT = {gōngjīn:'킬로그램', límǐ:'센티미터', suì:'살'};
+const KW_KO = {dǎ:'하다', tī:'(공을) 차다', zúqiú:'축구', hé:'~와', li:'안', shang:'위', qí:'타다', zuò:'타다', hào:'일', 'bú shì':'아니에요', kuài:'위안', máo:'마오', 'sān kè':'45분', 'yí kè':'15분', bàn:'반'};
+const kwNum = t => t && (t.k in KW_N ? KW_N[t.k] : /^[\d,]+$/.test(t.ko) ? +t.ko.replace(/,/g, '') : null);
+const kwKo = t => KW_KO[t.k] || t.ko.split(',')[0].replace(/\s*\([^)]*\)\s*$/, '').replace(/\(구어\)/, '').split('·')[0].trim();
+function kwRun(run){
+  const out = []; let i = 0;
+  const nums = () => { const g = []; while (i < run.length && kwNum(run[i]) != null) g.push(kwNum(run[i++])); return g; };
+  const val = g => g.length > 1 && g.every(n => n < 10) ? g.join('') : String(g.reduce((a, b) => a + b, 0));
+  while (i < run.length){
+    const g = nums();
+    if (!g.length){ const ko = kwKo(run[i++]); out.push({t: /^~/.test(ko) ? 'f' : /다$/.test(ko) && !/판다$/.test(ko) ? 'v' : 'n', s: ko}); continue; }
+    let n = val(g), mw = 1; const t = run[i], k = t && t.k;
+    if (k === 'diǎn'){ i++; n += '시'; const u = run[i];
+      if (u && (u.k === 'sān kè' || u.k === 'yí kè' || u.k === 'bàn')){ n += ' ' + kwKo(u); i++; }
+      else { const m = nums(); if (m.length) n += ' ' + val(m) + '분'; } }
+    else if (k === 'yuè'){ i++; n += '월'; const m = nums(); if (m.length){ n += ' ' + val(m) + '일'; if (run[i] && run[i].k === 'hào') i++; } }
+    else if (k === 'kuài'){ i++; n += '위안'; const m = nums(); if (m.length){ n += ' ' + val(m) + '마오'; if (run[i] && run[i].k === 'máo') i++; } }
+    else if (k === 'mǐ'){ i++; n += '미터'; const m = nums(); if (m.length) n += ' ' + (m.length === 1 ? m[0] * 10 : m.join('')); }
+    else if (k === 'zhī'){ i++; n += kwKo(t); }
+    else if (k === 'ge'){ i++; n += (run[i] && /xuésheng|rén|háizi/.test(run[i].k)) ? '명' : '개'; }
+    else if (KW_MW[k]){ i++; n += KW_MW[k]; }
+    else if (KW_UNIT[k]){ i++; n += KW_UNIT[k]; }
+    else mw = 0;
+    out.push({t: mw && !/[시월위안미터]|킬로그램|센티미터|살$/.test(n) ? 'm' : 'q', s: n});
+  }
+  /* 한국어 순서로: 동사 + 명사 → 명사 동사(전화 하다), 수량 + 명사 → 명사 수량(책 1권) */
+  for (let j = 0; j + 1 < out.length; j++) if ((out[j].t === 'v' || out[j].t === 'm') && out[j + 1].t === 'n'){ const x = out[j]; out[j] = out[j + 1]; out[j + 1] = x; j++; }
+  return out.map(x => x.s).join(' ');
+}
 const kwHTML = pair => {
   const nodes = r => { const d = document.createElement('div'); d.innerHTML = T.sayHTML(rowObj(r), {noExpand: true, noBm: true}); const out = [];
-    d.querySelector('.line.py').childNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('tw')) out.push({k: JSON.parse(n.dataset.tw).py.toLowerCase().replace(/\s*\(.*$/, ''), h: n.outerHTML}); else if (/[,.?!，。？！]/.test(n.textContent)) out.push(null); });
+    d.querySelector('.line.py').childNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('tw')){ const j = JSON.parse(n.dataset.tw); out.push({k: j.py.toLowerCase().replace(/\s*\(.*$/, ''), ko: j.ko || ''}); } else if (/[,.?!，。？！]/.test(n.textContent)) out.push(null); });
     return out; };
   const q = new Set(nodes(pair[0]).filter(Boolean).map(t => t.k)), a = nodes(pair[1]);
   const key = a.map(t => !!t && !q.has(t.k) && !KW_STOP.has(t.k));
   a.forEach((t, i) => { if (t && !key[i] && key[i - 1] && key[i + 1]) key[i] = 2; });          /* 키워드 사이 한 단어는 붙임: jiǔ diǎn sān kè */
   a.forEach((t, i) => { if (t && !key[i] && key[i + 1] && KW_NUM.test(t.k)) key[i] = 2; });   /* 바로 앞 숫자: yí kuài wǔ máo */
   const runs = []; let cur = [];
-  a.forEach((t, i) => { if (key[i]) cur.push(t.h); else if (cur.length) { runs.push(cur.join(' ')); cur = []; } });
-  if (cur.length) runs.push(cur.join(' '));
-  return runs.length ? '<div class="kwbox"><span class="kwt">🖼 그림 키워드</span> ' + runs.map(r => '<span class="kw">' + r + '</span>').join('<span class="muted"> · </span>') + '</div>' : '';
+  a.forEach((t, i) => { if (key[i]) cur.push(t); else if (cur.length) { runs.push(cur); cur = []; } });
+  if (cur.length) runs.push(cur);
+  return runs.length ? '<div class="kwbox"><span class="kwt">🖼 그림 키워드</span> ' + runs.map(r => '<span class="kw">' + esc(kwRun(r)) + '</span>').join('<span class="muted"> · </span>') + '</div>' : '';
 };
 const IDS = {
   ex: D.ex.map((_, i) => 'ex:' + i),
