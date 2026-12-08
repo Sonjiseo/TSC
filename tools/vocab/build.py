@@ -4,11 +4,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from py2hg import conv, syllables, tone
 from words import CATS
 from words2 import CATS2
-CATS = CATS2 + CATS  # 추가 기초 단어를 앞에
+from words3 import CATS3, EX3, FUNC3
+CATS = CATS2 + CATS + CATS3  # 추가 기초 단어를 앞에, 3·4부분 답변 단어(words3)는 뒤에
 from ex1 import EX as E1
 from ex2 import EX as E2
 from ex3 import EX as E3
-EX = {**E1, **E2, **E3}
+EX = {**E1, **E2, **E3, **EX3}
 
 def sandhi(t):
     o = t[:]; i = 0
@@ -51,9 +52,8 @@ for cid, name, ws in CATS:
         if star: w['star'] = 1
         if note: w['note'] = note
         key = cid + ':' + py
-        if star:
-            if key not in EX or len(EX[key]) != 2: missing.append(key)
-            else:
+        if star and (key not in EX or len(EX[key]) != 2): missing.append(key)
+        elif key in EX:
                 extra.discard(key)
                 w['ex'] = []
                 for ehz, epy, eko in EX[key]:
@@ -69,7 +69,7 @@ print('words', sum(len(c['words']) for c in out), 'examples', sum(len(w.get('ex'
 from func import FUNC
 lex = []
 seen = set()
-for py, ko in FUNC:
+for py, ko in FUNC + FUNC3:
     if (py, ko) in seen: continue
     seen.add((py, ko))
     hg = '|'.join(conv(x) for x in syllables(py))

@@ -41,7 +41,7 @@ ALLW.forEach(w => T.addLex({py: w.py.replace(/\s*…\s*/g, ' ').replace(/\s+/g, 
 T.addLexList(window.VOC_FUNC);
 T.addLexList(window.MW.lex);
 T.lexPick = window.VOC_LEXPICK;
-T.exampleSource = () => [...STAR.flatMap(w => w.ex), ...window.MW.words.flatMap(w => w.ph), ...window.MW.sents];
+T.exampleSource = () => [...ALLW.filter(w => w.ex).flatMap(w => w.ex), ...window.MW.words.flatMap(w => w.ph), ...window.MW.sents];
 const view = $('#view');
 
 /* ===== 목록 ===== */
@@ -66,7 +66,7 @@ function wordList(list){
   return groups.map(([c, ws]) => '<section class="card vlist">' + (st.cat === 'all' ? '<h3 class="vcat">' + esc(c.name) + '<span>' + ws.length + '</span></h3>' : '') + ws.map(wordRow).join('') + '</section>').join('');
 }
 function controls(){
-  const cnt = c => ALLW.filter(w => (c === 'all' || w.cat.id === c) && (!st.onlyStar || w.star)).length;
+  const cnt = c => { const n = ALLW.filter(w => (c === 'all' || w.cat.id === c) && (!st.onlyStar || w.star)).length; return n || ALLW.filter(w => w.cat.id === c).length; }; /* ★이 없는 주제(3·4부분 단어 +)는 전체 개수 */
   const starDone = prog.count(STAR.map(w => w.id));
   const wrongN = ALLW.filter(w => T.markState('voc', w.id) === 'wrong').length;
   return '<div class="card" id="statcard"><div class="row"><div class="stat"><b>' + starDone + '</b><span class="muted">/ ' + STAR.length + ' ★ 핵심 단어 외움</span></div></div>' +
@@ -160,7 +160,7 @@ view.addEventListener('click', e => {
   const sb = e.target.closest('[data-sub]'); if (sb) { mwSt.sub = sb.dataset.sub; saveMw(); renderMW(); return; }
   const gb = e.target.closest('[data-grade]'); if (gb) { mwSt.grade = gb.dataset.grade; mdeck = []; saveMw(); renderMW(); return; }
   const xb = e.target.closest('[data-ex]'); if (xb) { const box = xb.closest('.vrow').querySelector('.vex'); box.hidden = !box.hidden; xb.setAttribute('aria-expanded', !box.hidden); return; }
-  const c = e.target.closest('[data-cat]'); if (c) { st.cat = c.dataset.cat; deck = []; saveSt(); render(); return; }
+  const c = e.target.closest('[data-cat]'); if (c) { st.cat = c.dataset.cat; if (st.onlyStar && c.dataset.cat !== 'all' && !STAR.some(w => w.cat.id === c.dataset.cat)) st.onlyStar = false; /* ★이 없는 주제를 고르면 ★ 핵심만 끔 */ deck = []; saveSt(); render(); return; }
   if (e.target.closest('[data-star]')) { st.onlyStar = !st.onlyStar; deck = []; saveSt(); render(); return; }
   if (e.target.closest('[data-wrongonly]')) { st.onlyWrong = !st.onlyWrong; deck = []; render(); return; }
   const m = e.target.closest('#vmode button'); if (m) { go(m.dataset.v); }
