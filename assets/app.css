@@ -643,3 +643,7 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .qv-show{display:block;width:100%;min-height:56px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:650;cursor:pointer}
 .qv-body{margin-top:8px}
 .msel.st3{grid-template-columns:1fr}
+/* 2부분 실전: 그림 키워드 (2026-12-08) */
+.kwbox{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--line-strong);border-radius:10px;font-size:17px;line-height:1.7}
+.kwbox .kwt{font-size:13px;color:var(--muted);margin-right:4px;white-space:nowrap}
+.kwbox .kw{font-weight:600;white-space:nowrap}

@@ -38,6 +38,22 @@ const PAGES = ['행동','장소와 행동','사물의 위치','장소','가격',
 const RANGES = [[1,21],[22,43],[44,65],[66,86],[87,108],[109,120]];
 const rowObj = r => ({py: r[1], hg: r[2], tones: r[3], ko: r[0]});
 const koR = r => T.koHTML(rowObj(r));
+/* 실전: 그림을 봐야 답할 수 있는 질문 → 답에서 질문에 없는 말만 '그림 키워드'로 (2026-12-08 사용자 요청) */
+const KW_STOP = new Set('tā tāmen zài shì bú shì bù de le yǒu ma ne zhè nà hěn yě dōu'.split(' '));
+const KW_NUM = /^(yī|yí|yì|èr|liǎng|sān|sì|wǔ|liù|qī|bā|jiǔ|shí)$/;
+const kwHTML = pair => {
+  const nodes = r => { const d = document.createElement('div'); d.innerHTML = T.sayHTML(rowObj(r), {noExpand: true, noBm: true}); const out = [];
+    d.querySelector('.line.py').childNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('tw')) out.push({k: JSON.parse(n.dataset.tw).py.toLowerCase().replace(/\s*\(.*$/, ''), h: n.outerHTML}); else if (/[,.?!，。？！]/.test(n.textContent)) out.push(null); });
+    return out; };
+  const q = new Set(nodes(pair[0]).filter(Boolean).map(t => t.k)), a = nodes(pair[1]);
+  const key = a.map(t => !!t && !q.has(t.k) && !KW_STOP.has(t.k));
+  a.forEach((t, i) => { if (t && !key[i] && key[i - 1] && key[i + 1]) key[i] = 2; });          /* 키워드 사이 한 단어는 붙임: jiǔ diǎn sān kè */
+  a.forEach((t, i) => { if (t && !key[i] && key[i + 1] && KW_NUM.test(t.k)) key[i] = 2; });   /* 바로 앞 숫자: yí kuài wǔ máo */
+  const runs = []; let cur = [];
+  a.forEach((t, i) => { if (key[i]) cur.push(t.h); else if (cur.length) { runs.push(cur.join(' ')); cur = []; } });
+  if (cur.length) runs.push(cur.join(' '));
+  return runs.length ? '<div class="kwbox"><span class="kwt">🖼 그림 키워드</span> ' + runs.map(r => '<span class="kw">' + r + '</span>').join('<span class="muted"> · </span>') + '</div>' : '';
+};
 const IDS = {
   ex: D.ex.map((_, i) => 'ex:' + i),
   vocab: D.v.flatMap((g, t) => g[1].map((_, i) => 'v:' + t + ':' + i)),
@@ -198,6 +214,7 @@ async function quizStep(){
   view.innerHTML = '<div class="card"><div class="card-head"><span class="badge">' + cat + '</span><span class="label">' + (quiz.pos + 1) + ' / ' + n + '</span><button class="btn ghost" type="button" id="quit">그만하기</button></div><div class="progress"><i style="width:' + (quiz.pos / n * 100) + '%"></i></div>' +
     '<p class="small muted" style="margin:14px 0 2px">' + (it.pair ? '질문 — 중국어로 듣고 답한다고 생각하고 답변을 말해 보세요' : '중국어로 말해 보세요') + '</p>' +
     (it.pair ? T.qVoiceHTML((window.P2HZ || {})[it.pair[0][1]], '<div class="reveal open">' + T.sayHTML(rowObj(it.pair[0]), {noExpand: true}) + '</div>', koR(it.pair[0])) : '<p class="ko" style="font-size:20px;margin:0">' + koR(it.row) + '</p>') +
+    (it.pair ? kwHTML(it.pair) : '') +
     '<div id="tm" class="center"></div>' + (quiz.timed ? '<div class="exam-bar">' + T.skipBtn('⏭ 바로 정답') + '</div>' + T.examAnswerHTML((it.pair ? '<p class="ko" style="margin:0 0 4px">' + koR(it.pair[1]) + '</p>' : '') + T.sayHTML(rowObj(it.pair ? it.pair[1] : it.row), {noExpand: true}), '정답') : '') + '<div id="ans"></div></div>';
   let stopped = false; T.skipNow = false;
   $('#quit').onclick = () => { stopped = true; T.stopZh(); quiz.cd && quiz.cd.cancel(); quiz.running = false; viewQuiz(); };
