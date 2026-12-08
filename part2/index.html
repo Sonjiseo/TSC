@@ -186,6 +186,7 @@ function viewQuiz(){
   view.innerHTML = '<div class="card"><h3 style="margin-top:0">⏱ 실전 퀴즈 ' + quiz.n + '문제</h3><p class="small muted">고른 유형을 골고루 섞어 출제해요. 타이머를 켜면 실제 시험처럼 <b>준비 3초 · 답변 6초</b>가 흘러요.</p>' +
     '<p class="small muted" style="margin:10px 0 4px">출제 범위</p><div class="row">' + CATS.map(([k, l]) => '<label class="check"><input type="checkbox" data-cat="' + k + '"' + (quiz.cats.includes(k) ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>' +
     '<p class="small muted" style="margin:12px 0 0">문항 수</p>' + T.countHTML(quiz.n, 100, [5, 10, 20, 30]) + '<p class="small muted" style="margin:12px 0 4px">방식</p><div class="row"><label class="check"><input type="checkbox" id="timed"' + (quiz.timed ? ' checked' : '') + '> 시험 타이머 (3초 + 6초)</label></div>' + '<p class="small muted" style="margin:12px 0 0">어떤 문제를 풀까요? (여러 개 고르기)</p>' + (() => { const c = {done: 0, wrong: 0, none: 0}; quizItems().forEach(it => c[T.stOf('p2', it.id)]++); return T.stHTML(quiz.st, c); })() +
+    T.rateHTML() +
     '<button class="btn primary big" type="button" id="start" style="width:100%;margin-top:14px"' + (quiz.cats.length && quiz.st.length ? '' : ' disabled') + '>' + quiz.n + '문제 시작</button></div>';
   T.onCount = n => { quiz.n = n; saveQuiz(); viewQuiz(); };
   view.onchange = e => {

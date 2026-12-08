@@ -231,6 +231,7 @@ function viewExam(){
     '<div class="card"><div class="row"><b>문항 수</b><span class="spacer"></span><span class="small muted">무작위로 골라요</span></div>' + (pool.length ? T.countHTML(examCount(), pool.length) : '<p class="small muted">고른 단원·상태에 맞는 문항이 없어요.</p>') + '</div>' +
     '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">고른 단원에서 <b>' + examCount() + '문항</b>을 무작위로 골라요. 질문을 읽고 <b>준비 15초</b>, <b>25초 동안 답변</b>. 타이머를 누르면 멈추고, 아래 답변 상자를 누르면 뜻 → 정답 순서로 보여요.</p>' +
     '<label class="check" style="margin:4px 0 12px"><input type="checkbox" id="timed"' + (examTimed ? ' checked' : '') + '> 시험 타이머 쓰기 (질문 읽기 4초 + 준비 15초 + 답변 25초)</label>' +
+    T.rateHTML().replace('margin:12px 0 4px', 'margin:0 0 4px') + '<div style="height:12px"></div>' +
     '<button class="btn primary big" type="button" id="start" style="width:100%"' + (pool.length ? '' : ' disabled') + '>시작하기</button>' + '</div>' + (exam.results.length ? resultsHTML() : '');
   $('#start').onclick = () => runExam(); bindResults(); $('#timed').onchange = e => { examTimed = e.target.checked; T.save('tsc-p4-exam-timed', examTimed); };
   T.onCount = n => { examN = n; T.save('tsc-p4-exam-n', n); viewExam(); };

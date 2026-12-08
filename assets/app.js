@@ -12,7 +12,7 @@ T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null 
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */
-const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false, jj:false, voice:true}, T.load('tsc-settings', {}));
+const settings = T.settings = Object.assign({theme:'auto', py:true, hg:true, hz:true, brk:true, cover:true, pitch:true, posV:true, posA:false, posN:false, posF:false, posE:false, pat:true, mod:false, jj:false, voice:true, vrate:1}, T.load('tsc-settings', {}));
 T.applySettings = () => {
   const r = document.documentElement;
   if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = settings.theme;
@@ -649,12 +649,12 @@ T.zhVoice = () => { if (!('speechSynthesis' in window)) return null; const vs = 
   return vs.find(v => /CN|Hans/i.test(v.lang)) || vs.find(v => !/HK|yue/i.test(v.lang)) || vs[0] || null; };
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => {}); }
 T.voiceOn = () => settings.voice && !!T.zhVoice();
-T.speakZh = (hz, rate = 1) => { const v = T.zhVoice(); if (!v || !hz) return false; speechSynthesis.cancel();
+T.speakZh = (hz, rate = +settings.vrate || 1) => { const v = T.zhVoice(); if (!v || !hz) return false; speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(hz.replace(/[\/\s]/g, '')); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u); return true; };
 T.stopZh = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 T.qVoiceHTML = (hz, sayH, koH) => {
   if (!T.voiceOn() || !hz) return sayH + T.qKoHTML(koH);
-  return '<div class="qvoice" data-hz="' + esc(hz) + '"><div class="qv-btns"><button class="btn soft" type="button" data-qv="1">🔊 다시 듣기</button><button class="btn soft" type="button" data-qv="0.7">🐢 느리게</button></div>' +
+  return '<div class="qvoice" data-hz="' + esc(hz) + '"><div class="qv-btns"><button class="btn soft" type="button" data-qv="">🔊 다시 듣기</button><button class="btn soft" type="button" data-qv="slow">🐢 느리게</button></div>' +
     '<div class="qv-body" hidden>' + sayH + T.qKoHTML(koH) + '</div><button class="qv-show" type="button">👀 눌러서 병음 보기</button></div>'; };
 /* 문제를 그린 뒤 부르면 바로 읽고, 다 읽을 때까지(또는 ⏭·그만하기) 기다린다. 소리가 없으면 false */
 T.qVoicePlay = async (root, stop = () => false) => { const q = (root || document).querySelector('.qvoice'); if (!q || !T.speakZh(q.dataset.hz)) return false;
@@ -662,9 +662,17 @@ T.qVoicePlay = async (root, stop = () => false) => { const q = (root || document
   while ((speechSynthesis.speaking || speechSynthesis.pending) && !T.skipNow && !stop() && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 100));
   if (T.skipNow || stop()) T.stopZh(); else await new Promise(r => setTimeout(r, 400)); return true; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-qv]'); if (b) { T.speakZh(b.closest('.qvoice').dataset.hz, +b.dataset.qv); return; }
+  const b = e.target.closest('[data-qv]'); if (b) { const r = +settings.vrate || 1; T.speakZh(b.closest('.qvoice').dataset.hz, b.dataset.qv === 'slow' ? Math.max(.5, r * .7) : r); return; }
+  const vr = e.target.closest('[data-vrate]'); if (vr) { settings.vrate = +vr.dataset.vrate; T.save('tsc-settings', settings);
+    document.querySelectorAll('[data-vrate]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.vrate === settings.vrate)));
+    if (!T.speakZh('你好！我们开始吧。')) { const n = vr.closest('.vrate'); n && (n.querySelector('.vr-no').hidden = false); } return; }
   const s = e.target.closest('.qv-show'); if (s) { const q = s.closest('.qvoice'); q.querySelector('.qv-body').hidden = false; s.remove(); }
 });
+/* 실전 질문 듣기 속도 (2026-12-08 사용자 요청): 실전 시작 화면에서 고르고, 누르면 그 속도로 한 번 들려줌. settings.vrate */
+T.VRATES = [[0.6, '아주 느리게'], [0.8, '느리게'], [1, '보통'], [1.2, '빠르게']];
+T.rateHTML = () => settings.voice ? '<div class="vrate"><p class="small muted" style="margin:12px 0 4px">🔊 질문 듣기 속도 (누르면 들려줘요)</p><div class="row" style="gap:6px;flex-wrap:wrap">' +
+  T.VRATES.map(([r, l]) => '<button class="chip" type="button" data-vrate="' + r + '" aria-pressed="' + (r === (+settings.vrate || 1)) + '">' + l + ' <span class="n">' + r + '배</span></button>').join('') +
+  '</div><p class="small muted vr-no" hidden style="margin:4px 0 0">이 기기에서 중국어 목소리를 찾지 못했어요. 소리 없이 병음으로 풀어요.</p></div>' : '';
 /* 실전 문제 고르기: 표시 상태(✓ 맞춘 것 · ✗ 틀린 것 · ○ 안 푼 것) 복수 선택 (2026-12-08 사용자 요청) */
 T.ST = [['done', '✓ 맞춘 것'], ['wrong', '✗ 틀린 것'], ['none', '○ 안 푼 것']];
 T.stOf = (part, id) => T.markState(part, id) || 'none';
