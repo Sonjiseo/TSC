@@ -350,7 +350,7 @@ const render = () => VIEWS[st.tab]();
 function openMap(k){
   st.tab = 'book'; st.book = 'map'; onlyWrong = false; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render();
   const el = view.querySelector('[data-mapid="' + CSS.escape(k) + '"]');
-  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, -56); el.classList.add('flash-in'); }, 80);
+  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, 2 - T.topOff()); el.classList.add('flash-in'); }, 80);
 }
 view.addEventListener('click', e => {
   const gl = e.target.closest('[data-go]'); if (gl) { T.pushSpot('#' + gl.dataset.go, openHash); return; }
@@ -378,7 +378,7 @@ function openHash(){
   if (!ok) return false;
   onlyWrong = false; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render();
   const el = view.querySelector('[data-id="' + CSS.escape(id) + '"]');
-  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, -56); el.classList.add('flash-in'); }, 80);
+  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, 2 - T.topOff()); el.classList.add('flash-in'); }, 80);
   return true;
 }
 T.tabs($('#tabs'), TABS, st.tab, go);

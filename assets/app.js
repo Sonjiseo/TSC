@@ -924,7 +924,7 @@ const openToc = attr => {
       const fa = e.target.closest('[data-foldall]'); if (fa) { T.foldAll(fa.dataset.foldall === '1'); sh.classList.remove('open'); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const b = [...document.querySelectorAll('#view .chips [' + sh.dataset.attr + ']')].find(x => x.getAttribute(sh.dataset.attr) === u.dataset.gotoUnit); sh.classList.remove('open'); if (b) { b.click(); scrollTo({top: 0}); } }
-      if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - 58; navHold = Date.now() + 700; scrollTo({top}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; sh.classList.remove('open'); if (t) { const top = t.el.getBoundingClientRect().top + scrollY - T.topOff(); navHold = Date.now() + 700; scrollTo({top}); } }
     }); }
   sh.dataset.attr = attr;
   const chips = [...document.querySelectorAll('#view .chips [' + attr + ']')].filter(b => b.getAttribute(attr) !== 'all');
@@ -947,6 +947,12 @@ addEventListener('scroll', () => { const el = document.getElementById('chapnav')
 /* ---------- 넓은 화면(PC): 목차를 왼쪽 빈 곳에 늘 보이기 (2026-12-03 사용자 요청) ---------- */
 /* 휴대폰 목차 시트와 같은 내용(모두 접기·이 화면 안·단원). 지금 보고 있는 항목은 스크롤에 따라 표시 */
 const wideMQ = matchMedia('(min-width:1180px)');
+/* PC에서 목차가 열려 있으면 위 막대는 목차 맨 위로 들어가고(2026-12-08 사용자 요청) 화면 위는 비어 있다 → 이동할 때 띄우는 간격 */
+const sideBar = () => wideMQ.matches && document.body.classList.contains('has-tocside') && !document.body.classList.contains('toc-closed');
+T.topOff = () => sideBar() ? 12 : 58;
+/* 목차 안 위 막대 높이 → 목차 내용이 그 아래에서 시작 */
+const tbWatch = new ResizeObserver(() => { const b = document.querySelector('.topbar'); if (b) document.body.style.setProperty('--tbh', (sideBar() ? b.offsetHeight : 47) + 'px'); });
+const tbObserve = () => { const b = document.querySelector('.topbar'); if (b && !b.dataset.tbw) { b.dataset.tbw = '1'; tbWatch.observe(b); } };
 let sideTick = 0, sideSig = '', spyTick = 0;
 const updateSide = () => {
   sideTick = 0;
@@ -966,7 +972,7 @@ const updateSide = () => {
       if (e.target.closest('[data-sidetoggle]')) { setSideClosed(true); return; }
       const u = e.target.closest('[data-goto-unit]'), it = e.target.closest('[data-goto-item]');
       if (u) { const a = el.dataset.attr, b = [...document.querySelectorAll('#view .chips [' + a + ']')].find(x => x.getAttribute(a) === u.dataset.gotoUnit); if (b) { b.click(); scrollTo({top: 0}); } }
-      if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - 58}); } }
+      if (it) { const t = tocItems()[+it.dataset.gotoItem]; if (t) { if (t.el.closest('.card.folded') && t.el.matches('.card-head')) t.el.click(); scrollTo({top: t.el.getBoundingClientRect().top + scrollY - T.topOff()}); } }
     }); }
   el.dataset.attr = attr;
   /* 머리 한 줄: 목차 · [접기][펼치기](상자 모두) · « 목차 숨기기 */
@@ -978,6 +984,7 @@ const updateSide = () => {
     (chips.length > 1 ? '<div class="toc-h">단원</div><div class="toc-list">' + chips.map(b => '<button type="button" class="toc-i' + (b.getAttribute('aria-pressed') === 'true' ? ' cur' : '') + '" data-goto-unit="' + esc(b.getAttribute(attr)) + '"><span>' + esc(chipLabel(b)) + '</span></button>').join('') + '</div>' : '');
   document.body.classList.add('has-tocside');
   document.body.classList.toggle('toc-closed', T.load('tsc-tocside', 'open') === 'closed');
+  tbObserve();
   if (!document.getElementById('tocside-open')) { const ob = document.createElement('button'); ob.type = 'button'; ob.id = 'tocside-open'; ob.className = 'tocside-open'; ob.setAttribute('aria-label', '목차 보이기'); ob.title = '목차 보이기';
     ob.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span>'; ob.addEventListener('click', () => setSideClosed(false)); document.body.append(ob); }
   spy();
@@ -993,7 +1000,7 @@ const spy = () => {
   spyTick = 0;
   const box = document.getElementById('tocside-items'); if (!box) return;
   const items = tocItems(); let cur = -1;
-  items.forEach((t, i) => { if (t.el.getBoundingClientRect().top < 108) cur = i; });
+  items.forEach((t, i) => { if (t.el.getBoundingClientRect().top < T.topOff() + 50) cur = i; });
   box.querySelectorAll('.toc-i').forEach((b, i) => b.classList.toggle('here', i === cur));
   const h = box.querySelector('.here'), side = document.getElementById('tocside');
   if (h && side) { const r = h.getBoundingClientRect(), sr = side.getBoundingClientRect(); if (r.top < sr.top + 40 || r.bottom > sr.bottom - 20) side.scrollTop += r.top - sr.top - sr.height / 3; }

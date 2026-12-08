@@ -299,7 +299,7 @@ T.onMark = () => {
   if (tab === 'fill') { const el = $('#fillstat'); if (el) { const d = prog.count(FILL.map(f => 'f:' + f.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / FILL.length * 100) + '%'; } }
 };
 T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a]), ...Object.values(NX), ...FILL.map(f => f.s)];
-view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p4-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -58); } }, true);
+view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p4-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -T.topOff()); } }, true);
 summary();
 go(tab);
 </script>
