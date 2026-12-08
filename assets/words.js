@@ -385,6 +385,7 @@ const GTIPS = [
   [['bǐ'], null, 'A bǐ B + 형용사. hěn·fēicháng은 못 써요(Tā bǐ wǒ hěn gāo ✗) → gāo yìdiǎnr · gāo duō le.', 'c07:0'],
   [['yě'], /도/, 'yě는 주어 뒤, 동사 앞: Wǒ yě qù. (Yě wǒ qù ✗) dōu와 함께면 yě dōu.', 'b04:2'],
   [['yǒu'], /있다/, '곳 + yǒu + 물건(무엇이 있는지): Zhuōzi shang yǒu yì běn shū. 물건 + zài + 곳(어디에 있는지): Shū zài zhuōzi shang.', 'b09:1'],
+  [['wǎngshàng', 'shàngwǎng'], null, 'wǎngshàng = 인터넷(에서), 장소 말: zài wǎngshàng mǎi (인터넷에서 사요). 동사 ‘인터넷을 하다’는 순서를 바꿔 shàngwǎng: Wǒ měitiān shàngwǎng. (매일 인터넷을 해요)', null],
   [['jǐ'], null, 'jǐ = 10보다 작을 것 같을 때, 세는 말과 함께(jǐ ge). 큰 수·값은 duōshao.', 'b07:4'],
 ];
 const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
