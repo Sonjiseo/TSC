@@ -66,7 +66,7 @@ U2 = [
   q=('매일 인터넷을 해요?', '你:nǐ 每天:měi_tiān:매일 上网:shàngwǎng:인터넷을 하다 吗:ma ？'),
   a=[('저는 매일 휴대폰으로 인터넷을 해요. 예를 들면 영화도 보고 음악도 듣고 게임도 하고요. 언제 어디서나 못 하는 게 없어요.',
       '我:wǒ 每天:měi_tiān 用:yòng:쓰다, ~로 手机:shǒujī:휴대폰 上网:shàngwǎng ， 比如说:bǐrú_shuō:예를 들면 ， 看看:kànkan:좀 보다 电影:diànyǐng 、 听听:tīngting:좀 듣다 音乐:yīnyuè:음악 、 玩玩儿:wánwanr:좀 놀다 游戏:yóuxì:게임 什么的:shénmede 。 随时随地:suíshí_suídì:언제 어디서나 、 无所不能:wú_suǒ_bù_néng:못 하는 것이 없다 。')],
-  note='yòng shǒujī shàngwǎng = 휴대폰으로 인터넷을 하다(yòng + 도구 + 동사). A、B、C shénmede = ‘A, B, C 등등’. suíshí suídì, wú suǒ bù néng은 3급보다 어려운 사자성어 — 쉬운 말: Shénme shíhou dōu kěyǐ shàngwǎng(언제든 인터넷을 할 수 있어요). 교재: bǐrú shuō： → 쉼표, kànkàn·tīngtīng → kànkan·tīngting(겹친 둘째 음절은 경성), wánwa r → wánwanr.'),
+  note='yòng shǒujī shàngwǎng = 휴대폰으로 인터넷을 하다(yòng + 도구 + 동사). A、B、C shénmede = ‘A, B, C 등등’. suíshí suídì, wú suǒ bù néng은 3급보다 어려운 사자성어 — 쉬운 말: Shénme shíhou、zài nǎr dōu kěyǐ shàngwǎng, shénme dōu néng zuò(언제 어디서나 인터넷을 할 수 있고, 뭐든지 할 수 있어요). shénme shíhou dōu = 언제든지(suíshí), zài nǎr dōu = 어디서나(suídì), shénme dōu néng zuò = 못 하는 게 없다(wú suǒ bù néng). 교재: bǐrú shuō： → 쉼표, kànkàn·tīngtīng → kànkan·tīngting(겹친 둘째 음절은 경성), wánwa r → wánwanr.'),
  dict(id='p5c2', title='이메일로 자주 연락하는지',
   q=('이메일로 다른 사람과 자주 연락해요?', '你:nǐ 经常:jīngcháng 用:yòng 电子邮件:diànzǐ_yóujiàn:이메일 / 跟:gēn 别人:biérén:다른 사람 联系:liánxì:연락하다 吗:ma ？'),
   a=[('저는 이메일을 자주 써요. 메일을 보내는 건 빠르고 편리하고, 게다가 무료이고, 고객이 언제든지 확인할 수 있어요.',
