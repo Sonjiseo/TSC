@@ -71,6 +71,7 @@ TSC(중국어 말하기 시험) 파트별 연습용 정적 사이트. GitHub Pag
 ## 수정본을 기다리는 자료 (2026-12-09 사용자 요청)
 - **4부분 05-1~05-8 빈출 40문항**(`tools/part4/data5.py`, 커밋 d135d65): 사용자가 나중에 수정본을 받으면 다시 보내 주기로 함. 받으면 data5.py의 문항(id p4u5q1~40, 쪽 순서대로 5문항씩)을 수정본과 한 문장씩 대조해 고치고 → `python3 tools/part4/build.py` → 직독직해(`node tools/jj/dump.js part4` → `tools/jj/part4.txt`의 '# 05 빈출 문제' 묶음 고침 → `python3 tools/jj/build.py`) → pos dump/build → search build → 검사 3개.
   - 지금 Claude가 채운 곳(수정본과 특히 비교): 05-5 1번 뒷부분(Xuéxí Yīngyǔ 이후) · 2번 뒷부분(yālì hěn dà 이후) · 3번 답 전체 · '더 길게' 문장 5개(05-4 1·2·3·5번, 05-6 5번).
+  - 원본에서 고친 곳(사용자 요청 2026-12-09): 05-1 2번 가족 여행 — 'Rúguǒ yùdào kùnnan de huà' 빼고 '…bú huì wúliáo, érqiě kěyǐ hùxiāng bāngzhù…'로 이음(note에 교재 원문).
   - 원본에서 고친 곳: 영업부→기술부(05-3 2번), 10:00·6:00→shí diǎn·liù diǎn, bǐrú shuō：→쉼표.
   - 원본 그대로 둔 의심 부분: 05-2 3번·4번 답이 서로 반대 · 05-4 3번 gèng zhòngyào(zuì 추천은 팁에) · ⭐ 출제 표시 3개(05-2 3번, 05-6 2번, 05-7 1번).
 
