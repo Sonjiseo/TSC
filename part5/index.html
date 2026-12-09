@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TSC 5부분 의견 제시하기</title>
+<meta name="description" content="TSC 5부분 의견 제시하기 — 생활·사회 질문에 내 생각을 길게 말하기, 만능 문장, 단어, 실전 연습">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/pos.js"></script>
+<script src="../assets/jj.js"></script>
+<script src="../assets/words.js"></script>
+<script src="data.js"></script>
+</head>
+<body class="has-bottom">
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">TSC PART 5</div>
+    <h1>5부분 의견 제시하기</h1>
+    <p>4문항 · 준비 30초 · 답변 50초. 생활·사회 질문에 <b>내 입장 첫 문장 + 이유·좋은 점 두세 개 + 마무리</b>로 길게 답해요. 교재 단원: 01 옷·음식·거주·교통 · 02 기타.</p>
+  </section>
+  <nav class="tabs bottom" id="tabs" aria-label="학습 메뉴"></nav>
+  <section id="view" aria-live="polite"></section>
+  <p class="foot">진도는 이 기기 브라우저에만 남아요.</p>
+</main>
+<script>
+const T = TSC, {esc, $, $$} = T;
+T.chapnav = {learn: 'data-unit'};
+T.VOICE = 1;
+T.topbar({title: '5부분 · 의견 제시하기', sub: 'TSC 중국어 말하기'});
+T.save('tsc-last', {href: 'part5/', name: '5부분 의견 제시하기'});
+
+/* 단어 표·문항·패턴은 data.js (tools/part5/data.py → build.py) */
+const W = window.P5.W, WX = {}, NEW = {};
+/* 문맥 뜻: 단어 표의 뜻이 하나뿐인 le·kěyǐ를 문장 앞뒤로 골라 말풍선 뜻만 바꾼다 */
+const PUNC = /^[，。？！、/]$/;
+const ctxKo = (keys, i, w) => {
+  const py = j => { const x = W[keys[j]] || WX[keys[j]]; return x ? x[1].toLowerCase() : keys[j]; };
+  const me = py(i), next = py(i + 1), endIt = !next || PUNC.test(next) || ['ma', 'ne', 'ba'].includes(next);
+  const before = []; for (let j = i - 1; j >= 0 && !/^[。？！]$/.test(keys[j]); j--) before.push(py(j));
+  if (me === 'le' && endIt) {
+    if (before.slice(0, 4).includes('tài')) return '(tài … le) 너무 ~하다';
+    if (before.some(b => /^(kuài|kuài yào|jiù yào|yào)$/.test(b)) && !before.includes('de')) return '(곧 ~하게 되다) 변화';
+    if (before[0] === 'sǐ') return '(sǐ le) ~해 죽겠다';
+    if (before[0] === 'dāngrán') return '(말투를 강하게) 물론이지';
+    if (before.some(b => /^bié\b/.test(b))) return '(bié … le) 그만 ~해';
+    if (before[0] === 'zěnme') return '(zěnme le) 왜 그래? 무슨 일이야?';
+    if (before[0] === 'dào' && before.includes('jiù')) return '(jiù … le) 금방 ~하게 되다';
+    if (before.includes('duō cháng shíjiān') || before[0] === 'lìshǐ') return '(지금까지) ~이 되다';
+    if (before.some(b => /(^|\s)(bù|bú)$/.test(b))) return '(변화) 이제 ~하게 되다';
+  }
+  if (me === 'zěnme' && next && !PUNC.test(next) && next !== 'le') { /* 왜(뒤에 méi·bù, 또는 … le?로 끝남) ↔ 어떻게 */
+    const rest = []; for (let j = i + 1; j < keys.length && !/^[。？！]$/.test(keys[j]); j++) rest.push(py(j));
+    return /^(méi|méiyǒu|bù|bú)$/.test(next) || (rest[rest.length - 1] === 'le' && !rest.includes('de')) ? '왜' : '어떻게'; }
+  if (me === 'kěyǐ') { const rest = keys.slice(i + 1); const q = rest.findIndex(k => /^[。？！]$/.test(k));
+    return rest.slice(0, q < 0 ? undefined : q).some((k, j) => py(i + 1 + j) === 'ma') ? '~해도 된다 (허락)' : '~할 수 있다'; }
+  return null;
+};
+const S = (ko, ...keys) => { const s = T.sentence(keys.map((k, i) => { const w = W[k]; if (!w) return k; const c = ctxKo(keys, i, w); return c ? [...w.slice(0, 4), c] : w; }), ko); s.words = keys.filter(k => W[k]); s.keys = keys; return s; };
+const koS = s => T.koHTML(s);
+const sayMulti = s => T.sayHTML(s);
+const mk = ([ko, keys]) => S(ko, ...keys);
+const UNITS = window.P5.units.map(u => ({id: u.id, name: u.name, items: u.items.map(it => ({id: it.id, title: it.title, q: mk(it.q), a: it.a.map(mk), note: it.note, sim: (it.sim || []).map(m => ({q: mk(m.q), a: m.a.map(mk)}))}))}));
+const ALL = UNITS.flatMap(u => u.items);
+const unitOf = x => UNITS.find(u => u.items.includes(x));
+let unit = T.load('tsc-p5-unit', UNITS[0].id); if (!UNITS.find(u => u.id === unit)) unit = UNITS[0].id;
+let ITEMS = UNITS.find(u => u.id === unit).items;
+const NX = Object.fromEntries(Object.entries(window.P5.nx).map(([k, v]) => [k, mk(v)]));
+const PATTERNS = window.P5.patterns.map(p => Object.assign({}, p, {ex: [...(p.ex || []).map(id => ALL.find(x => x.id === id).a[0]), ...(p.nx || []).map(k => NX[k])], src: (p.ex || []).map(id => ALL.find(x => x.id === id))}));
+
+/* ===== 문장별 📘 문법 버튼: 패턴(형광펜) → 5부분 만능 문장 → 단어 팁 2개 ===== */
+const PG = {'~뿐만 아니라 ~도': 'c02:7', '~하기도 하고 ~하기도 해요': 'c02:1', '종합하면 (마무리)': 'ux:1'};
+const GPRI = ['bǐ', 'guo', 'yǒudiǎnr', 'yìdiǎnr', 'jiù', 'méi', 'bù', 'bú', 'èr', 'liǎng', 'jǐ', 'yě', 'zài', 'yǒu', 'ma', 'le', 'hěn', 'de'];
+const GS = [];
+const gslot = s => { GS.push(s); return '<div class="gram-slot" data-gs="' + (GS.length - 1) + '"></div>'; };
+const glink = id => id ? ' <a class="gram-a" href="../grammar/#' + encodeURIComponent(id) + '">문법 페이지에서 보기 ›</a>' : '';
+const pkeys = n => n.split(/\s*…\s*/).map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean);
+/* 팁이 그 문장 쓰임과 안 맞는 경우는 뺀다: 통째 표현 속 단어(méi wèntí) · 동사 바로 뒤 zài(fàng zài = 결과) ·
+   yǒu는 장소·명사 뒤(곳 + yǒu)일 때만 · hěn yǒu … 은 빼기 · jiù는 시간 뒤(10분이면 바로)일 때만 */
+const skipTip = (toks, j) => { const t = toks[j], prev = toks[j - 1], next = toks[j + 1], py = t.i.py, pc = c => prev && prev.el.classList.contains(c);
+  if (t.el.classList.contains('p-e')) return true;
+  if (py === 'zài' && pc('p-v')) return true;
+  if (py === 'yǒu' && (!pc('p-n') || /^\s*[,.?!]/.test((prev.el.nextSibling || {}).textContent || ''))) return true;
+  if (py === 'hěn' && next && next.i.py === 'yǒu') return true;
+  if (py === 'jiù' && !(prev && /fēnzhōng|diǎn|xiǎoshí|tiān|nián|yuè|zǎoshang|wǎnshang/.test(prev.i.py))) return true;
+  return false; };
+function gramFill(){
+  T.markChunks(view);
+  view.querySelectorAll('.gram-slot[data-gs]').forEach(slot => {
+    const s = GS[+slot.dataset.gs], rv = slot.previousElementSibling, pys = rv ? [...rv.querySelectorAll('.say .py')] : [];
+    slot.removeAttribute('data-gs'); if (!pys.length) { slot.remove(); return; }
+    const toks = pys.flatMap(py => [...py.querySelectorAll('.tw')]).map(el => { let i = {}; try { i = JSON.parse(el.dataset.tw); } catch {} return {el, i}; });
+    /* ① 문장에 칠해진 패턴 */
+    const auto = []; toks.forEach(t => (t.el.dataset.pat || '').split('|').filter(Boolean).forEach(v => { if (!auto.includes(v)) auto.push(v); }));
+    /* ② 이 문장이 예문인 3부분 패턴 — 같은 틀의 ①은 합침 */
+    const book = PATTERNS.filter(p => p.ex.includes(s)).map(p => {
+      const hit = auto.find(v => pkeys(v.split(' = ')[0]).every(k => p.f.includes(k)));
+      if (hit) auto.splice(auto.indexOf(hit), 1);
+      return {p, g: PG[p.t] || (hit && T.PATG[hit.split(' = ')[0]])};
+    });
+    /* ③ 단어 팁 (드문 것부터 2개) */
+    const tips = [];
+    toks.map((t, j) => ({t, r: !skipTip(toks, j) && T.gtipRow(t.i)})).filter(x => x.r)
+      .sort((a, b) => { const r = x => { const k = GPRI.indexOf(x.t.i.py.replace(/\s*\(.*$/, '').toLowerCase()); return k < 0 ? 99 : k; }; return r(a) - r(b); })
+      .forEach(x => { if (tips.length < 2 && !tips.some(y => y.r === x.r)) tips.push(x); });
+    const n = auto.length + book.length + tips.length;
+    if (!n) { slot.remove(); return; }
+    slot.outerHTML = '<details class="more gram"><summary>📘 문법 <span class="small muted">' + n + '</span></summary>' +
+      auto.map(v => { const [nm, m] = v.split(' = '); return '<div class="gram-i"><div class="gram-k">📐 문장 패턴</div><b class="gram-py">' + esc(nm) + '</b> = ' + esc(m) + glink(T.PATG[nm]) + '</div>'; }).join('') +
+      book.map(({p, g}) => '<div class="gram-i"><div class="gram-k">📘 5부분 만능 문장' + (p.tag ? ' (교재 밖)' : '') + '</div><b>' + esc(p.t) + '</b><div class="gram-py">' + esc(p.f) + '</div>' + glink(g) + '</div>').join('') +
+      tips.map(({t, r}) => '<div class="gram-i"><div class="gram-k">💡 <b class="gram-py">' + esc(t.i.py.replace(/\s*\(.*$/, '')) + '</b></div>' + esc(r[2]) + glink(r[3]) + '</div>').join('') + '</details>';
+  });
+}
+
+const prog = T.progress('p5'), wprog = T.progress('p5w');
+const WORDS = Object.entries(W);
+function summary(){ const s = T.load('tsc-summary', {}); s.p5 = {done: prog.count(ALL.map(x => x.id)) + wprog.count(WORDS.map(x => 'w:' + x[0])), total: ALL.length + WORDS.length}; T.save('tsc-summary', s); }
+const view = $('#view');
+const sayBlock = (s, label, open) => '<p class="small muted" style="margin:12px 0 0">' + label + '</p><p class="ko" style="margin:0">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s), open);
+
+/* ===== 학습 ===== */
+let onlyWrong = false, wordsWrong = false;
+function viewLearn(){
+  const done = prog.count(ITEMS.map(x => x.id));
+  let h = '<div class="card" id="statcard"><div class="row"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + ITEMS.length + '문항 외움</span></div><span class="spacer"></span><button class="btn soft" type="button" data-go="exam">⏱ 실전 연습</button></div><div class="progress" style="margin-top:10px"><i style="width:' + (done / ITEMS.length * 100) + '%"></i></div>' +
+    '<!--wrong-->' + T.tipHTML('① 질문의 말을 그대로 받아 내 입장(Nǐ jīngcháng zuò huǒchē ma? → Wǒ jīngcháng zuò huǒchē.) · ② 이유·좋은 점 두세 개(yòu … yòu … · búdàn … érqiě …) · ③ suǒyǐ / zhēn shì yì jǔ liǎng dé로 마무리. 교재 답은 50초보다 짧아요 — 만능 문장을 한두 개 더 붙여 길게 말해 보세요.', {label: '답변 공식', cls: 'brand', icon: '📌'}) + '</div>';
+  const wrongN = ALL.filter(x => T.markState('p5', x.id) === 'wrong').length;
+  h = h.replace('<!--wrong-->', '<div class="row" style="margin-top:10px">' + T.wrongToggle(onlyWrong, wrongN) + '</div>');
+  h = '<div class="chips" style="margin-top:14px">' + UNITS.map(u => '<button class="chip" type="button" data-unit="' + u.id + '" aria-pressed="' + (u.id === unit && !onlyWrong) + '">' + esc(u.name) + '<span class="n">' + prog.count(u.items.map(x => x.id)) + '/' + u.items.length + '</span></button>').join('') + '</div>' + h;
+  const list = onlyWrong ? ALL.filter(x => T.markState('p5', x.id) === 'wrong') : ITEMS;
+  if (!list.length) h += T.emptyWrong;
+  list.forEach(x => { const u = unitOf(x), i = u.items.indexOf(x);
+    h += '<article class="card' + (prog.has(x.id) ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p5', x.id) + '</div>' +
+      '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
+      x.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + T.tipHTML(x.note) +
+      x.sim.map(m => '<div class="simq"><p class="small" style="margin:0;font-weight:700">🔁 비슷한 질문 <span class="muted" style="font-weight:600">(교재 밖 · 위 답변 다시 쓰기)</span></p>' + sayBlock(m.q, '질문') + m.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + '</div>').join('') +
+      (() => { const ks = [...new Set([x.q, ...x.a, ...x.sim.flatMap(m => [m.q, ...m.a])].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
+  });
+  view.innerHTML = h; gramFill(); GS.length = 0;
+}
+
+/* ===== 만능 문장 ===== */
+function viewPattern(){
+  const card = (p, i) => '<article class="card" data-keys="' + esc(T.keysOf(p.f, 1).join(' ')) + '"><div class="card-head"><span class="badge">' + (i + 1) + '</span><span class="label" style="color:var(--ink);font-size:16px">' + esc(p.t) + '</span>' + T.bmBtn({k: 'p', t: p.t, f: p.f, d: p.d, ex: p.ex.slice(0, 2).map(s => ({py: s.py, hg: s.hg, tones: s.tones, ko: s.ko}))}) + '</div>' +
+      '<p style="font-size:18px;font-weight:650;margin:0 0 4px;color:var(--brand-text)">' + esc(p.f) + '</p><p class="small muted" style="margin:0">' + esc(p.d) + '</p>' +
+      (p.src.length ? '<p class="small muted" style="margin:6px 0 0">쓰인 문항: ' + p.src.map(x => '<a href="#" data-jump="' + x.id + '">' + esc(unitOf(x).name.split(' ')[0] + ' ' + (unitOf(x).items.indexOf(x) + 1) + '번') + '</a>').join(' · ') + '</p>' : '') +
+      p.ex.map(s => '<div style="margin-top:10px"><p class="ko" style="margin:0;font-size:15px">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s)) + '</div>').join('') + (PG[p.t] ? '<p class="small" style="margin:8px 0 0"><a class="gram-a" href="../grammar/#' + encodeURIComponent(PG[p.t]) + '">문법 페이지에서 보기 ›</a></p>' : '') + '</article>';
+  const base = PATTERNS.filter(p => !p.tag), extra = PATTERNS.filter(p => p.tag);
+  view.innerHTML = '<h2 style="margin-top:14px">교재 만능 문장</h2><p class="small muted">5부분 교재 답에 여러 번 나오는 덩어리예요. 하나만 외워도 여러 질문에 쓸 수 있어요. 예문은 교재 모범 답변이에요.</p>' + base.map(card).join('') +
+    '<h2 style="margin-top:28px">추가 패턴 <span class="badge accent" style="vertical-align:3px">교재 밖</span></h2><p class="small muted">교재에는 없지만 5부분 의견 질문에 쓰기 좋은 틀이에요. 예문은 새로 만든 문장이에요.</p>' + extra.map((p, i) => card(p, base.length + i)).join(''); T.markKeys(view);
+}
+
+/* ===== 단어 ===== */
+let wmode = 'list', deck = [], dpos = 0;
+function viewWords(){
+  const wrongWords = WORDS.filter(([k]) => T.markState('p5w', 'w:' + k) === 'wrong');
+  const shown = wordsWrong ? wrongWords : WORDS;
+  const ids = shown.map(x => 'w:' + x[0]);
+  let h = '<div class="row" style="margin-top:14px"><span class="seg" id="wmode"><button type="button" data-v="list" aria-pressed="' + (wmode === 'list') + '">목록</button><button type="button" data-v="card" aria-pressed="' + (wmode === 'card') + '">카드 넘기기</button></span><span class="spacer"></span><span class="small muted">외운 단어 ' + wprog.count(ids) + ' / ' + ids.length + '</span></div>';
+  h += '<div class="chips">' + T.wrongToggle(wordsWrong, wrongWords.length).replace('data-wrongonly', 'data-wordswrong') + '</div>';
+  if (!shown.length) h += T.emptyWrong;
+  else if (wmode === 'list') h += '<div class="card"><div class="words">' + shown.map(([k, wd]) => T.wordHTML(wd, T.markBtns('p5w', 'w:' + k))).join('') + '</div><p class="small muted" style="margin-bottom:0">단어를 누르면 예문과 비슷한 말·반대말이 나와요. ✓ 외웠어요 · ✗ 틀렸어요</p></div>';
+  else {
+    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = ids.slice().sort(() => Math.random() - .5); dpos = 0; }
+    if (dpos >= deck.length) h += '<div class="card center"><h3>한 바퀴 끝! 👏</h3><button class="btn primary" type="button" id="again">다시 섞어서 시작</button></div>';
+    else {
+      const wd = W[deck[dpos].slice(2)];
+      h += '<div class="small muted" style="margin-top:10px">' + (dpos + 1) + ' / ' + deck.length + '</div><div class="progress" style="margin:6px 0"><i style="width:' + (dpos / deck.length * 100) + '%"></i></div>' +
+        '<div class="flash" id="flash"><button class="inner" type="button" aria-label="카드 뒤집기"><div class="face"><div class="small muted">중국어로 말해 보세요</div><div class="big-ko">' + esc(wd[4]) + '</div><div class="small muted">눌러서 뒤집기</div></div>' +
+        '<div class="face back"><div class="say"><div class="line py" style="font-size:28px">' + esc(T.pinyinWithExpanded(wd[1])) + '</div><div class="line hg">' + T.toneHTML(wd[2].replaceAll('|', ''), T.hgTones(wd)) + '</div></div></div></button></div>' +
+        T.judgeBtns();
+    }
+  }
+  view.innerHTML = h;
+  $('#wmode').onclick = e => { const b = e.target.closest('button'); if (b) { wmode = b.dataset.v; deck = []; viewWords(); } };
+  const fl = $('#flash'); if (fl) fl.querySelector('.inner').onclick = () => fl.classList.toggle('flipped');
+  const next = ok => { const id = deck[dpos]; T.setMark('p5w', id, ok ? 'done' : 'wrong'); if (!ok) deck.push(id); dpos++; summary(); viewWords(); };
+  $('#yes') && ($('#yes').onclick = () => next(true));
+  $('#no') && ($('#no').onclick = () => next(false));
+  $('#again') && ($('#again').onclick = () => { deck = []; viewWords(); });
+}
+
+/* ===== 실전 ===== */
+const exam = {running: false, results: [], round: 1};
+const isWrong = x => T.markState('p5', x.id) === 'wrong';
+/* 실전 범위: 단원 여러 개를 골라 섞기 (저장 tsc-p5-exam-units) */
+let examUnits = T.load('tsc-p5-exam-units', null);
+if (!Array.isArray(examUnits) || !examUnits.length) examUnits = [unit];
+examUnits = examUnits.filter(id => UNITS.some(u => u.id === id));
+let examN = +T.load('tsc-p5-exam-n', 5) || 5;
+let examTimed = T.load('tsc-p5-exam-timed', true);
+const examCount = () => Math.max(1, Math.min(examN, examPool().length));
+let examSt = T.load('tsc-p5-exam-st', ['done', 'wrong', 'none']);
+const unitPool = () => UNITS.filter(u => examUnits.includes(u.id)).flatMap(u => u.items);
+const examPool = () => unitPool().filter(x => examSt.includes(T.stOf('p5', x.id)));
+function viewExam(){
+  const pool = examPool();
+  view.innerHTML = '<div class="card" style="margin-top:14px"><div class="row"><b>출제 범위</b><span class="spacer"></span><span class="small muted">' + examUnits.length + '개 단원 · ' + pool.length + '문항</span></div>' +
+    '<div class="msel">' + UNITS.map(u => '<button type="button" class="msel-b" data-exu="' + u.id + '" aria-pressed="' + examUnits.includes(u.id) + '"><span class="msel-c" aria-hidden="true">' + (examUnits.includes(u.id) ? '✓' : '') + '</span>' + esc(u.name) + '</button>').join('') + '</div>' +
+    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn soft" type="button" data-exall="1" style="flex:1">전체 선택</button><button class="btn soft" type="button" data-exall="0" style="flex:1">모두 해제</button></div></div>' +
+    (() => { const up = unitPool(), c = {done: 0, wrong: 0, none: 0}; up.forEach(x => c[T.stOf('p5', x.id)]++); return '<div class="card"><div class="row"><b>어떤 문항을 풀까요?</b><span class="spacer"></span><span class="small muted">여러 개 고르기</span></div>' + T.stHTML(examSt, c) + '</div>'; })() +
+    '<div class="card"><div class="row"><b>문항 수</b><span class="spacer"></span><span class="small muted">무작위로 골라요</span></div>' + (pool.length ? T.countHTML(examCount(), pool.length) : '<p class="small muted">고른 단원·상태에 맞는 문항이 없어요.</p>') + '</div>' +
+    '<div class="card"><h3 style="margin-top:0">⏱ 실전처럼 연습하기</h3><p class="small muted">고른 단원에서 <b>' + examCount() + '문항</b>을 무작위로 골라요. 질문을 읽고 <b>준비 30초</b>, <b>50초 동안 답변</b>. 타이머를 누르면 멈추고, 아래 답변 상자를 누르면 뜻 → 정답 순서로 보여요.</p>' +
+    '<label class="check" style="margin:4px 0 12px"><input type="checkbox" id="timed"' + (examTimed ? ' checked' : '') + '> 시험 타이머 쓰기 (질문 읽기 4초 + 준비 30초 + 답변 50초)</label>' +
+    T.rateHTML().replace('margin:12px 0 4px', 'margin:0 0 4px') + '<div style="height:12px"></div>' +
+    '<button class="btn primary big" type="button" id="start" style="width:100%"' + (pool.length ? '' : ' disabled') + '>시작하기</button>' + '</div>' + (exam.results.length ? resultsHTML() : '');
+  $('#start').onclick = () => runExam(); bindResults(); $('#timed').onchange = e => { examTimed = e.target.checked; T.save('tsc-p5-exam-timed', examTimed); };
+  T.onCount = n => { examN = n; T.save('tsc-p5-exam-n', n); viewExam(); };
+}
+async function runExam(list, round = 1){
+  exam.results = []; exam.running = true; exam.round = round;
+  let cancelled = false, cd = null;
+  const QS5 = list ? list.slice().sort(() => Math.random() - .5) : examPool().slice().sort(() => Math.random() - .5).slice(0, examCount());
+  for (let i = 0; i < QS5.length && !cancelled; i++) {
+    const x = QS5[i];
+    view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p5', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
+      T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
+      '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
+      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
+    T.onCyc = () => { x.peeked = true; };
+    T.skipNow = false;
+    $('#quit').onclick = () => { cancelled = true; T.stopZh(); cd && cd.cancel(); T.onSkip && T.onSkip(false); };
+    const voiced = T.qVoicePlay(view, () => cancelled);
+    if (!examTimed) { cd = null; if (!(await T.waitNext()) || cancelled) { cancelled = true; break; } exam.results.push({x, peeked: !!x.peeked}); delete x.peeked; continue; }
+    if (await voiced) { if (cancelled) break; } else { cd = T.countdown($('#tm'), 4, '질문 읽기', 'prep'); if (!(await cd)) { cancelled = true; break; } }
+    cd = T.countdown($('#tm'), 30, '준비', 'prep'); if (!(await cd)) { cancelled = true; break; }
+    cd = T.countdown($('#tm'), 50, '답변');
+    const ok = await cd;
+    if (!ok) { cancelled = true; break; }
+    exam.results.push({x, peeked: !!x.peeked}); delete x.peeked;
+  }
+  exam.running = false;
+  if (cancelled) { exam.results = []; viewExam(); return; }
+  view.innerHTML = resultsHTML() + '<div class="row end"><button class="btn primary" type="button" id="restart">새 문제로 한 번 더</button></div>';
+  bindResults(); $('#restart').onclick = () => runExam(); scrollTo({top: 0});
+}
+function resultsHTML(){
+  return retryHTML() + '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ✓, 못 말한 문항은 ✗로 표시하세요.</p>' + exam.results.map(({x, peeked}, i) =>
+    '<article class="card" data-q="' + x.id + '"><div class="card-head"><span class="badge">문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + (peeked ? ' <span class="badge accent" style="font-size:11px">힌트 봄</span>' : '') + '</span>' + T.markBtns('p5', x.id) + '</div>' +
+    '<p class="ko" style="margin:0">' + koS(x.q) + '</p>' + '<div class="reveal open">' + sayMulti(x.q) + '</div>' +
+    x.a.map((a, k) => sayBlock(a, x.lab ? '모범 답변 · ' + x.lab[k] : x.a.length > 1 ? '모범 답변 ' + (k ? '②' : '①') : '모범 답변', true)).join('') + '</article>').join('');
+}
+function bindResults(){ const b = $('#retry'); if (b) b.onclick = () => { const w = exam.results.map(r => r.x).filter(isWrong); if (w.length) runExam(w, exam.round + 1); }; }
+const retryN = () => exam.results.filter(r => isWrong(r.x)).length;
+const retryHTML = () => { const n = retryN();
+  return '<div class="card"><p style="margin:0 0 6px;font-weight:700">' + (exam.round > 1 ? '🔁 다시 풀기 ' + exam.round + '회차 끝' : '이번 실전 끝') + '</p>' +
+    '<p class="small muted" style="margin:0 0 10px">못 말한 문항은 ✗를 눌러 두세요. ✗ 문항만 다시 풀고, 또 못 하면 다시 ✗ → 다시 풀기를 반복해요. 잘 말했으면 ✓로 바꾸면 빠져요.</p>' +
+    '<button class="btn big" type="button" id="retry" style="width:100%;color:var(--bad);border-color:var(--bad)"' + (n ? '' : ' disabled') + '>✗ 틀린 문항 다시 풀기 (<span id="retryn">' + n + '</span>)</button></div>'; };
+
+/* ===== 탭 ===== */
+const TABS = [['learn','학습','📖'],['pattern','만능 문장','🧩'],['words','단어','🔤'],['exam','실전','⏱']];
+const VIEWS = {learn: viewLearn, pattern: viewPattern, words: viewWords, exam: viewExam};
+let tab = T.load('tsc-p5-tab', 'learn'); if (!VIEWS[tab]) tab = 'learn';
+function go(t){
+  if (exam.running) { T.toast('실전 연습 중이에요. ‘그만하기’를 먼저 눌러 주세요.'); T.tabs($('#tabs'), TABS, tab, go); return; }
+  tab = t; T.save('tsc-p5-tab', t); T.tabs($('#tabs'), TABS, t, go); VIEWS[t]();
+}
+view.addEventListener('click', e => {
+  const sb = e.target.closest('[data-st]'); if (sb && !exam.running) { examSt = T.stToggle(examSt, sb.dataset.st); T.save('tsc-p5-exam-st', examSt); exam.results = []; viewExam(); return; }
+  const eu = e.target.closest('[data-exu]'); if (eu) { const id = eu.dataset.exu; examUnits = examUnits.includes(id) ? examUnits.filter(x => x !== id) : [...examUnits, id]; T.save('tsc-p5-exam-units', examUnits); exam.results = []; viewExam(); return; }
+  const ea = e.target.closest('[data-exall]'); if (ea) { examUnits = ea.dataset.exall === '1' ? UNITS.map(u => u.id) : []; T.save('tsc-p5-exam-units', examUnits); exam.results = []; viewExam(); return; }
+}, true);
+view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; VIEWS[tab](); return; } const ub = e.target.closest('[data-unit]'); if (ub) { exam.results = []; unit = ub.dataset.unit; T.save('tsc-p5-unit', unit); ITEMS = UNITS.find(u => u.id === unit).items; onlyWrong = false; VIEWS[tab](); return; } if (e.target.closest('[data-wordswrong]')) { wordsWrong = !wordsWrong; deck = []; VIEWS[tab](); return; } const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); scrollTo({top: 0}); } });
+document.addEventListener('tsc:settings', () => { if (tab !== 'exam') VIEWS[tab](); });
+T.onMark = () => {
+  summary();
+  { const b = $('#retry'); if (b) { const n = retryN(); $('#retryn').textContent = n; b.disabled = !n; } }
+  if (tab === 'learn') { const el = $('#statcard'); if (el) { const d = prog.count(ITEMS.map(x => x.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / ITEMS.length * 100) + '%'; } }
+  if (tab === 'words' && wmode === 'list') viewWords();
+};
+T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a]), ...Object.values(NX)];
+view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p5-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -T.topOff()); } }, true);
+summary();
+go(tab);
+</script>
+</body>
+</html>

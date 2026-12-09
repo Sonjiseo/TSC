@@ -5,11 +5,11 @@ const path = require('path');
 const ROOT = 'file://' + path.resolve(__dirname, '..', '..') + '/';
 const CHECK = `(() => {
   const T = TSC;
-  const strip = py => py.replace(/\\s*\\([^)]*\\)/g, '').replace(/TSC /g, '');
+  const strip = py => py.replace(/\\s*\\([^)]*\\)/g, '').replace(/TSC /g, '').replace(/(^|\\s)T(?=\\s)/g, '$1');
   const expected = py => { let out = []; strip(py).split(/[,.?!，。？！…]|\\s\\/\\s/).forEach(seg => { out = out.concat(T.sandhi(T.tonesOf(seg))); }); return out; };
   const res = []; let n = 0;
   const check = (where, py, parts) => {
-    n++; parts = parts.filter(p => p[0] !== 'TSC');
+    n++; parts = parts.filter(p => p[0] !== 'TSC' && p[0] !== 'T');
     const exp = expected(py), got = parts.map(p => p[1]), raw = T.tonesOf(strip(py));
     if (exp.length !== got.length) return res.push(where + ' | ' + py + ' → 음절 수 다름 ' + exp.length + '/' + got.length);
     const bad = []; exp.forEach((e, i) => { if (e !== got[i]) bad.push(parts[i][0] + ': 병음 ' + raw[i] + (e !== raw[i] ? '→변조 ' + e : '') + ' / 표시 ' + got[i]); });
@@ -26,7 +26,7 @@ const CHECK = `(() => {
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   let total = 0;
-  for (const f of ['part1', 'part2', 'part3', 'part4', 'vocab', 'grammar']) {
+  for (const f of ['part1', 'part2', 'part3', 'part4', 'part5', 'vocab', 'grammar']) {
     await p.goto(ROOT + f + '/index.html'); await p.waitForTimeout(300);
     const {n, res} = await p.evaluate(CHECK); total += res.length;
     console.log('== ' + f + ': 검사 ' + n + '개, 문제 ' + res.length + '개'); res.forEach(r => console.log(' - ' + r));

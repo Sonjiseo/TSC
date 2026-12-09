@@ -18,7 +18,7 @@ const CHECK = `(() => {
 })()`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); let total = 0;
-  for (const f of ['part1', 'part2', 'part3', 'part4', 'vocab', 'grammar', 'make']) {
+  for (const f of ['part1', 'part2', 'part3', 'part4', 'part5', 'vocab', 'grammar', 'make']) {
     await p.goto(ROOT + f + '/index.html'); await p.waitForTimeout(300);
     const m = await p.evaluate(CHECK); total += m.length;
     console.log('== ' + f + ': 연결 안 된 단어 ' + m.length + '개'); m.forEach(x => console.log(' - ' + x));
