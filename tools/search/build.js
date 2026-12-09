@@ -25,7 +25,7 @@ const PAGES = {
     return o; })()`,
   part4: `(() => { const o = [];
     Object.values(W).forEach(w => o.push(['w', w[1], w[4], '4부분 단어']));
-    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a].forEach(s => o.push(['s', s.py, s.ko, '4부분 · ' + u.name + ' · ' + x.title]))));
+    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.more || [])].forEach(s => o.push(['s', s.py, s.ko, '4부분 · ' + u.name + ' · ' + x.title]))));
     FILL.forEach(f => o.push(['s', f.s.py, f.s.ko, '4부분 빈출 답변 · ' + f.p + '쪽']));
     PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '4부분 만능 문장']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '4부분 만능 문장 · ' + pt.t])); });
     return o; })()`,

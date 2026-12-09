@@ -258,6 +258,14 @@ const REL = {
   'jiézhàng': [{syn:[['mǎidān','마이|단','계산하다 (식당에서)'],['fù qián','푸 치엔','돈을 내다']]}],
   'mǎidān': [{syn:[['jiézhàng','지에|장','계산하다']]}],
   'fù qián': [{syn:[['jiézhàng','지에|장','계산하다']]}],
+  'nóngcūn': [{ant:[['chéngshì','츠엉|슬','도시']]}],
+  'chéngshì': [{ant:[['nóngcūn','농|추언','시골, 농촌']]}],
+  'duǎnqī kǎ': [{ant:[['chángqī kǎ','창|치 카','장기 회원권']]}],
+  'chángqī kǎ': [{ant:[['duǎnqī kǎ','돤|치 카','단기 회원권']]}],
+  'yícìxìng': [{ant:[['fēnqī','펀|치','기간을 나누다 (할부)']], note:'yícìxìng zhīfù = 일시불로 내다 ↔ fēnqī fùkuǎn = 할부로 내다'}],
+  'fēnqī': [{ant:[['yícìxìng','이|츠|싱','한 번에 (일시불)']], note:'yícìxìng zhīfù = 일시불로 내다 ↔ fēnqī fùkuǎn = 할부로 내다'}],
+  'tèchǎn': [{rel:[['jìniànpǐn','지|니엔|핀','기념품']]}],
+  'jìniànpǐn': [{rel:[['tèchǎn','트어|찬','특산품']]}],
 };
 T.REL = REL;
 const norm = py => (py || '').replace(/\s*\([^)]*\)/g, '').replace(/[’]/g, "'").trim().toLowerCase();
