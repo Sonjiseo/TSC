@@ -107,7 +107,8 @@ function studyNote(x){
 }
 const pairInner = x => '<p class="small muted" style="margin:4px 0 0">질문</p><p class="ko" style="margin:0">' + koR(x[0]) + '</p>' + sayRow(x[0]) +
   '<p class="small muted" style="margin:12px 0 0">답변</p><p class="ko" style="margin:0">' + koR(x[1]) + '</p>' + sayRow(x[1]) + studyNote(x);
-const pairCard = (x, id, label, extra = '') => '<article class="card' + (prog.has(id) ? ' done' : '') + '" data-id="' + id + '"><div class="card-head"><span class="badge">' + esc(label) + '</span><span class="label"></span>' + T.markBtns('p2', id) + '</div>' + extra + pairInner(x) + '</article>';
+const noteTips = x => { const n = D.notes[x[0][0] + x[1][0]]; if (!n) return []; const [title, grammar, tip] = D.rules[n[0]]; return [[title || '풀이', grammar], ['TIP', n[2] || tip]]; };
+const pairCard = (x, id, label, extra = '') => '<article class="card' + (prog.has(id) ? ' done' : '') + '" data-id="' + id + '"><div class="card-head"><span class="badge">' + esc(label) + '</span><span class="label"></span>' + T.qBm({qid: 'p2:' + id, t: label, u: '2부분 그림 보고 답하기', q: rowObj(x[0]), a: [rowObj(x[1])], tips: noteTips(x)}) + T.markBtns('p2', id) + '</div>' + extra + pairInner(x) + '</article>';
 function rowCard(r, id, note, word){
   return '<div class="card' + (prog.has(id) ? ' done' : '') + '" data-id="' + id + '" style="padding:14px 16px;margin:8px 0"><div class="row"><span class="ko" style="flex:1">' + koR(r) + '</span>' + (word ? '<button class="mark" type="button" aria-label="단어 자세히" title="단어 자세히" data-w="' + esc(JSON.stringify({py: r[1], hg: r[2], parts: r[3], ko: r[0]})) + '">' + T.icon.info + '</button>' : '') + T.markBtns('p2', id) + '</div>' + sayRow(r) +
     (note ? T.tipHTML(note) : '') + '</div>';

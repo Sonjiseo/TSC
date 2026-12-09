@@ -707,10 +707,11 @@ T.tipHTML = (text, opt = {}) => {
   let items = cut.map(x => x.trim()).filter(Boolean);
   if (opt.sep) items = items.flatMap(x => x.split(opt.sep)).map(x => x.trim()).filter(Boolean);
   const isFix = x => /^교재(:|는|에는)/.test(x), fix = items.filter(isFix), main = items.filter(x => !isFix(x));
+  const bm = x => opt.noBm ? '' : T.bmBtn({k: 't', h: (opt.icon || '💡') + ' ' + (opt.label || 'TIP'), x});
   const row = x => { const m = x.match(/^(.{1,60}?)\s=\s(.+)$/);
     const pre = m && m[1].includes(': ') ? m[1].slice(0, m[1].lastIndexOf(': ') + 1) + ' ' : '', key = m ? m[1].slice(pre ? pre.length - 1 : 0) : '';
-    return '<li>' + (m ? (pre ? tipPy(pre) : '') + '<span class="tk">' + tipPy(key.trim()) + '</span><span class="te">=</span><span class="tv">' + tipPy(m[2].replace(/^‘(.*)’\.?$/, '$1').replace(/^‘(.*?)’(.*)$/, '$1$2')) + '</span>' : tipPy(x)) + '</li>'; };
-  return '<div class="tip2' + (opt.cls ? ' ' + opt.cls : '') + '"><div class="tip2-h">' + (opt.icon || '💡') + ' ' + esc(opt.label || 'TIP') + '</div><ul>' + main.map(row).join('') + '</ul>' +
+    return '<li>' + (m ? (pre ? tipPy(pre) : '') + '<span class="tk">' + tipPy(key.trim()) + '</span><span class="te">=</span><span class="tv">' + tipPy(m[2].replace(/^‘(.*)’\.?$/, '$1').replace(/^‘(.*?)’(.*)$/, '$1$2')) + '</span>' : tipPy(x)) + bm(x) + '</li>'; };
+  return '<div class="tip2' + (opt.cls ? ' ' + opt.cls : '') + '"><div class="tip2-h">' + (opt.head != null ? opt.head : (opt.icon || '💡') + ' ' + esc(opt.label || 'TIP')) + '</div><ul>' + main.map(row).join('') + '</ul>' +
     (fix.length ? '<p class="tip2-fix">✏️ ' + fix.map(esc).join(' ') + '</p>' : '') + '</div>';
 };
 
@@ -806,7 +807,11 @@ const openSearch = () => {
 /* ---------- 🔖 책갈피(내 모음): 단어(w)·패턴(p)·문장(s)을 표시해 첫 화면 '내 모음'에서 모아 본다. 저장 tsc-bm ---------- */
 const BM_KEY = 'tsc-bm';
 T.bmAll = () => T.load(BM_KEY, {});
-const bmId = it => it.k === 's' ? 's:' + it.py : it.k === 'w' ? 'w:' + it.py + '|' + it.ko : 'p:' + it.t + '|' + (it.f || '');
+const bmId = it => it.k === 's' ? 's:' + it.py : it.k === 'w' ? 'w:' + it.py + '|' + it.ko : it.k === 'q' ? 'q:' + it.qid
+  : it.k === 't' ? 't:' + it.h + '|' + (it.x || '') + '|' + (it.w || []).map(a => a[0]).join(',') : 'p:' + it.t + '|' + (it.f || '');
+/* 문항 통째 담기(2026-12-09 사용자 요청): 질문·답변·더 길게·팁을 함께. 문장은 말풍선용 wl까지 */
+T.bmRow = r => r ? {py: r.py, hg: r.hg || '', tones: r.tones || null, ko: r.ko, wl: r.wl || undefined} : null;
+T.qBm = o => T.bmBtn({k: 'q', qid: o.qid, t: o.t, u: o.u || '', q: T.bmRow(o.q), a: (o.a || []).map(T.bmRow), more: (o.more || []).map(T.bmRow), my: (o.my || []).map(T.bmRow), lab: o.lab || null, tips: (o.tips || []).filter(t => t && t[1]), star: o.star ? 1 : 0});
 const BM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
 T.bmBtn = it => { const id = bmId(it), on = !!T.bmAll()[id];
   return '<span class="bm" role="button" tabindex="0" aria-label="내 모음에 담기" aria-pressed="' + on + '" data-bmid="' + esc(id) + '" data-bm="' + esc(JSON.stringify(it)) + '">' + BM_SVG + '</span>'; };
@@ -819,7 +824,9 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   const all = T.bmAll(), id = b.dataset.bmid;
   if (all[id]) delete all[id];
-  else { const it = JSON.parse(b.dataset.bm); all[id] = Object.assign(it, {src: it.src || bmWhere(), href: it.href ?? bmHref(), at: Date.now()}); }
+  else { const it = JSON.parse(b.dataset.bm);
+    if (it.k === 't' && !it.c) { const c = b.closest('.card'), l = c && c.querySelector('.card-head .label'); if (l && l.textContent.trim()) it.c = l.textContent.trim(); }
+    all[id] = Object.assign(it, {src: it.src || bmWhere(), href: it.href ?? bmHref(), at: Date.now()}); }
   T.save(BM_KEY, all);
   T.$$('.bm[data-bmid]').forEach(x => { if (x.dataset.bmid === id) x.setAttribute('aria-pressed', String(!!all[id])); });
   T.toast && T.toast(all[id] ? '🔖 내 모음에 담았어요' : '내 모음에서 뺐어요');

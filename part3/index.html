@@ -362,7 +362,7 @@ function viewLearn(){
   if (!list.length) h += T.emptyWrong;
   list.forEach(x => { const u = unitOf(x), i = u.items.indexOf(x);
     const on = prog.has(x.id);
-    h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' · ')[0].split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.markBtns('p3', x.id) + '</div>' +
+    h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' · ')[0].split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.qBm({qid: 'p3:' + x.id, t: x.title, u: u.name, q: x.q, a: x.a, lab: x.lab, my: x.my && x.my.map(a => a.s), tips: [['TIP', x.note]]}) + T.markBtns('p3', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
       x.a.map((a, k) => sayBlock(a, x.lab ? x.lab[k] : x.a.length > 1 ? (k ? '답변 ② 이어서' : '답변 ① 반응') : '모범 답변') + gslot(a)).join('') +
       (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map(a => '<p class="ko" style="margin:6px 0 0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + gslot(a.s) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +

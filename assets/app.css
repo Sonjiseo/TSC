@@ -657,3 +657,16 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .kwbox{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--line-strong);border-radius:10px;font-size:17px;line-height:1.7}
 .kwbox .kwt{font-size:13px;color:var(--muted);margin-right:4px;white-space:nowrap}
 .kwbox .kw{font-weight:600;white-space:nowrap}
+/* 🔖 말풍선·팁 항목 담기 (2026-12-09) */
+.tw-top{display:flex;align-items:flex-start;gap:6px}
+.tw-top .w-py{flex:1;min-width:0}
+.tw-top .bm{margin:-6px -10px -4px 0}
+.tw-sh{display:flex;align-items:center;gap:4px}
+.tw-sh .bm,.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm,.tip2 li > .bm{width:34px;height:30px;opacity:.55}
+.tw-sh .bm{margin:-8px -10px -8px auto}
+.tw-sh .bm svg,.tw-gt > .bm svg,.tw-pat > .bm svg,.tw-nt > .bm svg,.tip2 li > .bm svg{width:15px;height:15px}
+.tw-gt,.tw-pat,.tw-nt{position:relative;padding-right:28px!important}
+.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm{position:absolute;right:-4px;top:-2px}
+.tip2 li{padding-right:28px}
+.tip2 li > .bm{position:absolute;right:-10px;top:-5px}
+.bm[aria-pressed=true]{opacity:1!important}

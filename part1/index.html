@@ -152,7 +152,7 @@ function viewLearn(){
   list.forEach(q => { const i = QS.indexOf(q);
     const a = A[i], on = prog.has(q.id);
     h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + q.id + '">' +
-      '<div class="card-head"><span class="badge">문제 ' + (i + 1) + '</span><span class="label">' + q.topic + '</span>' + T.markBtns('p1', q.id) + '</div>' +
+      '<div class="card-head"><span class="badge">문제 ' + (i + 1) + '</span><span class="label">' + q.topic + '</span>' + T.qBm({qid: 'p1:' + q.id, t: q.topic, u: '1부분 자기소개', q: q.q, a: a ? [a] : [], lab: ['내 답변'], tips: [['TIP', q.tip]]}) + T.markBtns('p1', q.id) + '</div>' +
       T.sayHTML(q.q) +
       '<p class="muted" style="margin:6px 0 10px">' + T.koHTML(q.q) + '</p>' +
       '<details class="more"><summary>단어 풀이 (' + q.words.length + ')</summary><div class="words">' + q.words.map(k => wordBtn(W[k])).join('') + '</div></details>' +

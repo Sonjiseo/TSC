@@ -133,7 +133,7 @@ function viewLearn(){
   const list = onlyWrong ? ALL.filter(x => T.markState('p4', x.id) === 'wrong') : ITEMS;
   if (!list.length) h += T.emptyWrong;
   list.forEach(x => { const u = unitOf(x), i = u.items.indexOf(x);
-    h += '<article class="card' + (prog.has(x.id) ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span>' + (x.star ? '<span class="badge star" title="시험에 나온 문제">⭐ 출제</span>' : '') + '<span class="label">' + esc(x.title) + '</span>' + T.markBtns('p4', x.id) + '</div>' +
+    h += '<article class="card' + (prog.has(x.id) ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span>' + (x.star ? '<span class="badge star" title="시험에 나온 문제">⭐ 출제</span>' : '') + '<span class="label">' + esc(x.title) + '</span>' + T.qBm({qid: 'p4:' + x.id, t: x.title, u: u.name, q: x.q, a: x.a, more: x.more, star: x.star, tips: [['TIP', x.note]]}) + T.markBtns('p4', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
       x.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + moreHTML(x) + T.tipHTML(x.note) +
       x.sim.map(m => '<div class="simq"><p class="small" style="margin:0;font-weight:700">🔁 비슷한 질문 <span class="muted" style="font-weight:600">(교재 밖 · 위 답변 다시 쓰기)</span></p>' + sayBlock(m.q, '질문') + m.a.map(a => sayBlock(a, '모범 답변') + gslot(a)).join('') + '</div>').join('') +

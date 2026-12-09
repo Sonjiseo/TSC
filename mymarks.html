@@ -16,6 +16,9 @@
 .mm-w .say{flex:1;margin:0;min-width:0}
 .mm-w .say .py{font-size:17px}
 .mm-w .vk{font-size:14.5px;font-weight:650;min-width:0;flex:1}
+.mm-t{margin:10px 0}
+.mm-t .tip2{margin-top:0}
+.tip2-h .bm{float:right;margin:-8px -8px 0 0;width:34px;height:30px}
 .mm-f{font-size:17px;font-weight:650;margin:0 0 4px;color:var(--brand-text)}
 </style>
 </head>
@@ -23,7 +26,7 @@
 <main class="wrap">
   <section class="hero">
     <div class="eyebrow">🔖 내 모음</div>
-    <h1>내가 담은 단어·패턴·문장</h1>
+    <h1>내가 담은 문항·단어·팁·문장</h1>
     <p>페이지 곳곳의 🔖 버튼을 누르면 여기에 모여요. 다시 누르면 빠져요.</p>
   </section>
   <div id="view"></div>
@@ -34,12 +37,28 @@ const T = TSC, {esc, $} = T;
 T.topbar({title: '내 모음', sub: 'TSC 중국어 말하기', home: ''});
 const view = $('#view');
 let kind = T.load('tsc-bm-view', 'all');
-const KINDS = [['all', '전체'], ['w', '단어'], ['p', '패턴'], ['s', '문장']];
+const KINDS = [['all', '전체'], ['q', '문항'], ['w', '단어'], ['t', '팁'], ['p', '패턴'], ['s', '문장']];
 const items = () => Object.entries(T.bmAll()).map(([id, it]) => Object.assign({id}, it)).sort((a, b) => (b.at || 0) - (a.at || 0));
 /* 단어를 눌렀을 때 예문은 내가 담은 문장에서 찾는다 */
-T.exampleSource = () => items().filter(it => it.k === 's');
+T.exampleSource = () => items().flatMap(it => it.k === 's' ? [it] : it.k === 'q' ? [it.q, ...(it.a || []), ...(it.more || []), ...(it.my || [])].filter(Boolean) : []);
 const src = it => it.href != null ? '<a class="mm-src" href="' + esc(it.href || './') + '">' + esc(it.src || '') + ' ›</a>' : '<span class="mm-src">' + esc(it.src || '') + '</span>';
-const sentRow = r => ({py: r.py, hg: r.hg, tones: r.tones || undefined, ko: r.ko});
+const sentRow = r => ({py: r.py, hg: r.hg, tones: r.tones || undefined, ko: r.ko, wl: r.wl || undefined});
+const sayB = (r, label) => '<p class="small muted" style="margin:12px 0 0">' + esc(label) + '</p><p class="ko" style="margin:0">' + T.koHTML(sentRow(r)) + '</p>' + T.revealHTML(T.sayHTML(sentRow(r), {noBm: true}));
+/* 문항 통째: 질문 · 답변 · 더 길게 · 내 답변 · 팁 */
+function qHTML(it){
+  return '<article class="card"><div class="card-head"><span class="badge">문항</span>' + (it.star ? '<span class="badge star">⭐ 출제</span>' : '') + '<span class="label">' + esc(it.t || '') + '</span>' + T.bmBtn(it) + '</div>' +
+    (it.u ? '<p class="small muted" style="margin:0">' + esc(it.u) + '</p>' : '') + (it.q ? sayB(it.q, '질문 — 중국어로 말해 보세요') : '') +
+    (it.a || []).map((r, k) => sayB(r, it.lab && it.lab[k] ? it.lab[k] : (it.a.length > 1 ? '답변 ' + (k + 1) : '모범 답변'))).join('') +
+    (it.more || []).map(r => sayB(r, '➕ 더 길게 말하기')).join('') + (it.my || []).map(r => sayB(r, '🙋 내 답변')).join('') +
+    (it.tips || []).map(([l, x]) => T.tipHTML(x, {label: l, noBm: true})).join('') + src(it) + '</article>';
+}
+/* 팁 항목 하나: 글(x) 또는 단어 목록(w) */
+function tipItemHTML(it){
+  const body = it.x ? T.tipHTML(it.x, {head: esc(it.h) + T.bmBtn(it), noBm: true}) : '<div class="tip2"><div class="tip2-h">' + esc(it.h) + T.bmBtn(it) + '</div><div class="tw-sl">' +
+    (it.w || []).map(([py, ko]) => '<span class="tw-si"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join(it.sc ? '<span class="tw-sa">›</span>' : '') + '</div>' +
+    (it.n ? '<div class="tw-sn">' + esc(it.n) + '</div>' : '') + '</div>';
+  return '<div class="mm-t">' + body + (it.c ? '<span class="mm-src">' + esc(it.c) + ' · </span>' : '') + src(it) + '</div>';
+}
 function wordHTML(it){
   return '<div class="mm-w"><div class="say" data-w="' + esc(JSON.stringify({py: it.py, hg: it.hg, parts: it.parts, ko: it.ko})) + '" role="button" tabindex="0" style="cursor:pointer"><div class="line py">' + esc(T.pinyinWithExpanded(it.py)) + '</div>' +
     (it.hg ? '<div class="line hg">' + T.toneHTML(it.hg, it.parts || []) + '</div>' : '') + '</div><div class="vk">' + esc(it.ko) + '<br>' + src(it) + '</div>' + T.bmBtn(it) + '</div>';
@@ -56,9 +75,11 @@ function sentHTML(it){
 function render(){
   const all = items(), n = k => all.filter(it => it.k === k).length;
   let h = '<div class="chips" style="margin-top:14px">' + KINDS.map(([k, l]) => '<button class="chip" type="button" data-kind="' + k + '" aria-pressed="' + (kind === k) + '">' + l + ' <span class="n">' + (k === 'all' ? all.length : n(k)) + '</span></button>').join('') + '</div>';
-  if (!all.length) h += '<div class="card center"><h3 style="margin-top:0">아직 담은 것이 없어요</h3><p class="muted small">단어 상세 창·단어장 목록, 2·3부분 패턴 카드, 문장 오른쪽 위의 🔖를 눌러 담아 보세요.</p></div>';
+  if (!all.length) h += '<div class="card center"><h3 style="margin-top:0">아직 담은 것이 없어요</h3><p class="muted small">문항 제목 줄, 단어 말풍선·상세 창, 팁 항목 오른쪽, 패턴 카드, 문장 오른쪽 위의 🔖를 눌러 담아 보세요.</p></div>';
   const show = k => (kind === 'all' || kind === k) && n(k);
+  if (show('q')) h += '<h2 style="margin-top:18px">문항 <span class="small muted">' + n('q') + '</span> <span class="small muted" style="font-weight:500">· 질문·답변·팁 통째로</span></h2>' + all.filter(it => it.k === 'q').map(qHTML).join('');
   if (show('w')) h += '<h2 style="margin-top:18px">단어 <span class="small muted">' + n('w') + '</span></h2><div class="card" style="padding:4px 14px">' + all.filter(it => it.k === 'w').map(wordHTML).join('') + '</div>';
+  if (show('t')) h += '<h2 style="margin-top:18px">팁 <span class="small muted">' + n('t') + '</span></h2>' + all.filter(it => it.k === 't').map(tipItemHTML).join('');
   if (show('p')) h += '<h2 style="margin-top:18px">패턴 <span class="small muted">' + n('p') + '</span></h2>' + all.filter(it => it.k === 'p').map(patHTML).join('');
   if (show('s')) h += '<h2 style="margin-top:18px">문장 <span class="small muted">' + n('s') + '</span> <span class="small muted" style="font-weight:500">· 한국어를 보고 먼저 말해 보세요</span></h2>' + all.filter(it => it.k === 's').map(sentHTML).join('');
   view.innerHTML = h; T.markKeys(view);

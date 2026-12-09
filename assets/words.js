@@ -397,7 +397,9 @@ const SCALES = [
 ];
 const sk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’…·.,?!-]/g, '');
 T.scaleOf = info => SCALES.find(g => g.keys.some(k => sk(k) === sk(info.py)) && (!g.ko || g.ko.test(info.ko || '')));
-const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바꿔 쓸 수 있는 말 · ' + esc(g.t) + '</div><div class="tw-sl">' +
+/* 말풍선 안 항목 담기(2026-12-09 사용자 요청): h 제목, x 글, w [[병음, 뜻]], n 메모, sc 화살표 */
+const tbm = (h, o) => T.bmBtn ? T.bmBtn(Object.assign({k: 't', h}, o)) : '';
+const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바꿔 쓸 수 있는 말 · ' + esc(g.t) + tbm('🔁 바꿔 쓸 수 있는 말 · ' + g.t, {w: g.w.map(a => [a[0], a[1]]), n: g.note || '', sc: g.scale ? 1 : 0}) + '</div><div class="tw-sl">' +
   g.w.map(([py, ko]) => { const base = sk(py.replace(/^…\s*/, '').split(/[\s(]/)[0]), me = sk(info.py), cur = base === me || sk(py) === me || (base === 'kuài' && me.startsWith('kuài'));
     return '<span class="tw-si' + (cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>'; }).join(g.scale ? '<span class="tw-sa">›</span>' : '') +
   '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>';
@@ -427,7 +429,7 @@ T.setOf = info => { const me = sk(info.py), ko = info.ko || '';
     for (const [a, are] of al || []) if (sk(a) === me && (!are || are.test(ko))) return {g, cur: py};
   }
   return null; };
-const setHTML = m => '<div class="tw-sc"><div class="tw-sh">🧺 같은 묶음 · ' + esc(m.g.t) + '</div><div class="tw-sl">' +
+const setHTML = m => '<div class="tw-sc"><div class="tw-sh">🧺 같은 묶음 · ' + esc(m.g.t) + tbm('🧺 같은 묶음 · ' + m.g.t, {w: m.g.w.map(a => [a[0], a[1]]), n: m.g.note || ''}) + '</div><div class="tw-sl">' +
   m.g.w.map(([py, ko]) => '<span class="tw-si' + (py === m.cur ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
   '</div>' + (m.g.note ? '<div class="tw-sn">' + esc(m.g.note) + '</div>' : '') + '</div>';
 /* ---------- 품사 표시 + 성조·소리가 비슷한 말 (2026-12-03) ---------- */
@@ -489,7 +491,7 @@ T.toneOf = info => { const me = tk(info.py), ko = info.ko || '';
     if (i >= 0) return {g, i}; } return null; };
 const toneHTML = info => { const r = T.toneOf(info); if (!r) return '';
   const {g, i} = r, t = g.t || '성조가 다르면 다른 말';
-  return '<div class="tw-sc"><div class="tw-sh">🎵 ' + esc(t) + '</div><div class="tw-sl">' +
+  return '<div class="tw-sc"><div class="tw-sh">🎵 ' + esc(t) + tbm('🎵 ' + t, {w: g.w.map(a => [a[0], a[1]]), n: g.note || ''}) + '</div><div class="tw-sl">' +
     g.w.map(([py, ko], j) => '<span class="tw-si' + (j === i ? ' cur' : '') + '"><b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>').join('') +
     '</div>' + (g.note ? '<div class="tw-sn">' + esc(g.note) + '</div>' : '') + '</div>'; };
 /* 꼭 알아야 할 문법 팁 (2026-12-03, 꼭 필요한 것만): [병음들, 뜻 조건, 팁, 문법 페이지 항목 id] — 병음은 성조 그대로 */
@@ -517,7 +519,7 @@ const GTIPS = [
 const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
 T.gtipRow = info => { const me = gk(info.py), ko = info.ko || ''; return GTIPS.find(([ps, re]) => ps.some(p => gk(p) === me) && (!re || re.test(ko))) || null; };
 T.gtipOf = info => { const t = T.gtipRow(info); return t ? t[2] : ''; };
-const gtipHTML = info => { const t = T.gtipOf(info); return t ? '<div class="tw-gt"><b>💡 문법 팁</b> ' + esc(t) + '</div>' : ''; };
+const gtipHTML = info => { const t = T.gtipOf(info); return t ? '<div class="tw-gt">' + tbm('💡 문법 팁 · ' + info.py, {x: t}) + '<b>💡 문법 팁</b> ' + esc(t) + '</div>' : ''; };
 T.wordExtraHTML = info => posHTML(info) + gtipHTML(info) + toneHTML(info);
 /* 문장 속 단어 → 뜻 말풍선 */
 let tip = null, tipFor = null;
@@ -537,10 +539,10 @@ document.addEventListener('click', e => {
   tip = document.createElement('div'); tip.className = 'tw-tip'; tip.setAttribute('role', 'tooltip'); tip.dataset.info = el.dataset.tw;
   const r = T.relOf(info);
   const pairs = r && (r.syn || r.ant || r.rel);
-  tip.innerHTML = '<div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
+  tip.innerHTML = '<div class="tw-top"><div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
     posHTML(info) + gtipHTML(info) +
-    (r && r.note ? '<div class="small muted" style="margin-top:4px">💡 ' + esc(r.note) + '</div>' : '') +
-    (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">📐 패턴 ' + esc(x) + '</div>').join('') : '') +
+    (r && r.note ? '<div class="small muted tw-nt" style="margin-top:4px">' + tbm('💡 ' + info.py, {x: r.note}) + '💡 ' + esc(r.note) + '</div>' : '') +
+    (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">' + tbm('📐 패턴', {x}) + '📐 패턴 ' + esc(x) + '</div>').join('') : '') +
     (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
     (T.setOf(info) ? setHTML(T.setOf(info)) : '') +
     toneHTML(info) +
