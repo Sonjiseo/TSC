@@ -37,7 +37,7 @@ ADV_BY = {'cháng': '자주', 'duō': ('훨씬', '(duō', '많이', '얼마나')
 VF = S('bú tài; kuài yào; kuàiyào; yīnggāi; zhèngzài; zhèngyào; zài yě bù; kǒngpà; yíxià; jiù; le')
 VF_PAREN = ('동사', '형용사', 'tài', 'sǐ le', '문장 끝', '변화', '결과')
 # 동사 (짐작이 기능어·명사인 것)
-VERB = S('huàdào; jiègěi; juéde; kàn qǐlai; pàidào; rènwéi; sòng gěi; sòngdào; sònggěi; tíngzài; tīngshuō; wàngzài; zuòzài; yǐwéi; shì; dǎsuan; chīle; huàzhe; kànzhe; qízhe; tīngzhe; tǎngzhe; xiàle; dào le; mángzhe; qǐlai; lái; liǎo')
+VERB = S('huàdào; jiègěi; juéde; kàn qilai; pàidào; rènwéi; sòng gěi; sòngdào; sònggěi; tíngzài; tīngshuō; wàngzài; zuòzài; yǐwéi; shì; dǎsuan; chīle; huàzhe; kànzhe; qízhe; tīngzhe; tǎngzhe; xiàle; dào le; mángzhe; qǐlai; lái; liǎo')
 VERB_EXC = {'shì': '~이다', 'dǎsuan': '~할'}  # 이 뜻일 때만
 NOUN = S('xióngmāo; tóngshì')
 # 형용사: 병음 → (뜻에 들어 있어야 하는 말 또는 None)

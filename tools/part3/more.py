@@ -63,8 +63,8 @@ U3 = [
  dict(id='u3q5', title='새로 나온 자동차를 볼 때',
   q=('이건 오늘 새로 나온 자동차예요.', '这:zhè 是:shì 今天:jīntiān 新:xīn:새로 出:chū:나오다 的:de 汽车:qìchē:자동차 。'),
   a=[('차가 정말 예뻐 보이네요! 색깔도 디자인도 다 마음에 들어요. 얼마예요? 아 참, 신용카드로 계산할 수 있어요?',
-      '汽车:qìchē 看起来:kàn_qǐlai:~해 보이다 很:hěn 漂亮:piàoliang:예쁘다 ！ 颜色:yánsè:색깔 、 样式:yàngshì:디자인, 스타일 / 我:wǒ 都:dōu 喜欢:xǐhuan 。 多少钱:duōshao_qián ？ 对了:duì_le ， 可以:kěyǐ 用:yòng 信用卡:xìnyòngkǎ 结账:jiézhàng 吗:ma ？')],
-  note='kàn qǐlai + 형용사 = ‘~해 보이다’. A、B wǒ dōu xǐhuan = ‘A도 B도 다 좋아요’ — 목적어를 앞에 두고 dōu로 받아요.'),
+      '汽车:qìchē 看起来:kàn_qilai:~해 보이다 很:hěn 漂亮:piàoliang:예쁘다 ！ 颜色:yánsè:색깔 、 样式:yàngshì:디자인, 스타일 / 我:wǒ 都:dōu 喜欢:xǐhuan 。 多少钱:duōshao_qián ？ 对了:duì_le ， 可以:kěyǐ 用:yòng 信用卡:xìnyòngkǎ 结账:jiézhàng 吗:ma ？')],
+  note='kàn qilai + 형용사 = ‘~해 보이다’(교재: kàn qǐlai → 사전: 동사 뒤 qilai는 경성). A、B wǒ dōu xǐhuan = ‘A도 B도 다 좋아요’ — 목적어를 앞에 두고 dōu로 받아요.'),
  dict(id='u3q6', title='노트북을 언제 샀는지 물을 때',
   q=('노트북 언제 샀어?', '你:nǐ 什么时候:shénme_shíhou:언제 / 买:mǎi 的:de:(이미 한 일을 강조) 笔记本电脑:bǐjìběn_diànnǎo:노트북 ？'),
   a=[('작년에 샀어. 컴퓨터 속도가 너무 느리고 툭하면 멈춰.',
@@ -151,10 +151,10 @@ U4 = [
       '别:bié 紧张:jǐnzhāng ！ 我:wǒ 相信:xiāngxìn:믿다 你:nǐ 没问题:méi_wèntí:문제없다 的:de:(확신을 나타냄) ， 加油:jiāyóu:힘내 吧:ba ！')],
   note='kuài yào … le = ‘곧 ~하다’. bié + 동사 = ‘~하지 마’. wǒ xiāngxìn … = ‘~라고 믿어’.'),
  dict(id='u4q10', title='피곤해 보이는 동료에게',
-  q=('요즘 피곤해 보이네. 일이 바빠?', '你:nǐ 最近:zuìjìn 看起来:kàn_qǐlai 很:hěn 累:lèi ， 你:nǐ 工作:gōngzuò 忙:máng 吗:ma ？'),
+  q=('요즘 피곤해 보이네. 일이 바빠?', '你:nǐ 最近:zuìjìn 看起来:kàn_qilai 很:hěn 累:lèi ， 你:nǐ 工作:gōngzuò 忙:máng 吗:ma ？'),
   a=[('일이 바빠. 우리 부서가 신제품을 개발하고 있어서 툭하면 야근이야. 피곤해 죽겠어!',
       '我:wǒ 工作:gōngzuò 很:hěn 忙:máng 。 我们:wǒmen 部门:bùmén / 正在:zhèngzài 开发:kāifā 新:xīn 产品:chǎnpǐn ， 动不动:dòngbudòng 就:jiù 加班:jiābān ， 累:lèi 死:sǐ 了:le ！')],
-  note='kàn qǐlai hěn lèi = ‘피곤해 보이다’. 1번 문항의 답변을 그대로 쓸 수 있어요.'),
+  note='kàn qilai hěn lèi = ‘피곤해 보이다’(교재: kàn qǐlai → 사전: qilai 경성). 1번 문항의 답변을 그대로 쓸 수 있어요.'),
 ]
 
 U5 = [

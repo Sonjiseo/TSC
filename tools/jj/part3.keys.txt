@@ -99,7 +99,7 @@ wǒ|mǎi|le|yì|dǐng|màozi|sònggěi|wǒ|de|māma
 bǎihuòshāngdiàn|zhèngzài|gǎo|huódòng|xiànzài|mǎi|fēicháng|huásuàn
 bǎihuòshāngdiàn|zhèngzài|dǎzhé|hěn|piányi
 zhè|shì|jīntiān|xīn|chū|de|qìchē
-qìchē|kànqǐlai|hěn|piàoliang
+qìchē|kànqilai|hěn|piàoliang
 yánsè|yàngshì|wǒ|dōu|xǐhuan
 duōshaoqián
 nǐ|shénmeshíhou|mǎi|de|bǐjìběndiànnǎo
@@ -152,7 +152,7 @@ kuàiyào|kǎoshì|le|wǒ|hěn|jǐnzhāng
 bié|jǐnzhāng
 wǒ|xiāngxìn|nǐ|méiwèntí|de
 jiāyóu|ba
-nǐ|zuìjìn|kànqǐlai|hěn|lèi
+nǐ|zuìjìn|kànqilai|hěn|lèi
 nǐ|gōngzuò|máng|ma
 wǒ|gōngzuò|hěn|máng
 nǐ|píngshí|zuòcài|ma
