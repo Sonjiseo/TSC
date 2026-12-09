@@ -22,6 +22,7 @@ zuò|dìtiě|yòu|kuài|yòu|fāngbiàn|hái|bù|dǔchē|zhēn|shì|yìjǔliǎng
 nǐ|jīngcháng|zuò|huǒchē|ma
 wǒ|jīngcháng|zuò|huǒchē
 zuò|huǒchē|yòu|kuài|yòu|fāngbiàn|érqiě|gānjìng|shūshì|fúwù|zhōudào
+suǒyǐ|wǒ|jīngcháng|zuò|huǒchē
 nǐ|jīngcháng|zuò|chūzūchē|ma
 wǒ|jīngcháng|zuò|chūzūchē
 chūzūchē|yòu|kuài|yòu|fāngbiàn|kěyǐ|xiǎng|qù|nǎr|jiù|qù|nǎr
