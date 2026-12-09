@@ -268,7 +268,7 @@ T.onMark = () => {
   if (tab === 'learn') { const el = $('#statcard'); if (el) { const d = prog.count(ITEMS.map(x => x.id)); el.querySelector('.stat b').textContent = d; el.querySelector('.progress i').style.width = (d / ITEMS.length * 100) + '%'; } }
   if (tab === 'words' && wmode === 'list') viewWords();
 };
-T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a]), ...Object.values(NX)];
+T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a, ...x.sim.flatMap(m => [m.q, ...m.a])]), ...Object.values(NX)];
 view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p5-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -T.topOff()); } }, true);
 summary();
 go(tab);

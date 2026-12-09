@@ -31,7 +31,7 @@ const PAGES = {
     return o; })()`,
   part5: `(() => { const o = [];
     Object.values(W).forEach(w => o.push(['w', w[1], w[4], '5부분 단어']));
-    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a].forEach(s => o.push(['s', s.py, s.ko, '5부분 · ' + u.name + ' · ' + x.title]))));
+    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.sim || []).flatMap(m => [m.q, ...m.a])].forEach(s => o.push(['s', s.py, s.ko, '5부분 · ' + u.name + ' · ' + x.title]))));
     PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '5부분 만능 문장']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '5부분 만능 문장 · ' + pt.t])); });
     return o; })()`,
   vocab: `(() => { const o = [];

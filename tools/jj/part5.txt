@@ -8,7 +8,6 @@ zuò zhěngróng shǒushù | kěyǐ zēngjiā zìxìn | érqiě | duì zhǎo gō
 nǐ juéde | wèile jiànkāng | duō chī shénme | shǎo chī shénme | hǎo = 너는 생각해? | 건강을 위해 | 무엇을 많이 먹고 | 무엇을 적게 먹는 게 | 좋다고
 wǒ juéde | wèile jiànkāng | yào duō chī | shūcài hé shuǐguǒ | shǎo chī ròu | bù chī kuàicān = 나는 생각해요 | 건강을 위해 | 많이 먹어야 해요 | 채소와 과일을 | 고기는 적게 먹고 | 패스트푸드는 안 먹어요
 yīnwèi | rèliàng tài gāo | róngyì fāpàng = 왜냐하면 | 열량이 너무 높아서 | 살찌기 쉬워요
-wǒ xǐhuan | kāfēi de xiāngwèi | hé | kāfēiguǎn de qìfēn = 나는 좋아해요 | 커피의 향과 | 그리고 | 카페의 분위기를
 hé péngyou | hēhe kāfēi | liáoliao tiān | néng huǎnjiě yālì | hái néng zēngjiā gǎnqíng = 친구와 | 커피를 좀 마시고 | 이야기를 좀 하면 | 스트레스를 풀 수 있고 | 또 정을 늘릴 수 있어요
 nǐ píngshí | xǐhuan chuān | yùndòngxié | háishi píxié = 너는 평소에 | 신는 걸 좋아해? | 운동화를 | 아니면 구두를
 yùndòngxié | chuān qilai | yòu fāngbiàn yòu shūfu | kàn qilai | hěn yǒu huólì | gōngzuò xiàolǜ | yě búcuò = 운동화는 | 신어 보면 | 편리하고 편안해요 | 보기에 | 활력이 아주 있어요 | 일의 효율도 | 괜찮아요
@@ -59,3 +58,8 @@ wǒ xǐhuan | chuān yùndòngxié = 나는 좋아해요 | 운동화 신는 걸
 wǒ méi chídào guo = 나는 지각한 적 없어요
 nǐ jīngcháng zuò huǒchē ma = 너는 자주 기차를 타?
 suǒyǐ | wǒ | jīngcháng | zuò huǒchē = 그래서 | 나는 | 자주 | 기차를 타
+kāfēi | yòu hǎohē yòu piányi | érqiě | kěyǐ tíshén = 커피는 | 맛있고 싸 | 게다가 | 정신을 맑게 할 수 있어
+suǒyǐ | wǒ xǐhuan | hē kāfēi = 그래서 | 나는 좋아해 | 커피 마시는 걸
+zài gōngsī gōngzuò zhōng | rúguǒ | bù néng jízhōng | zhùyìlì de huà | nǐ | huì zěnme zuò = 회사에서 일하는 중에 | 만약 | 모을 수 없으면 | 주의력을 | 너는 | 어떻게 할 거야?
+bù néng jízhōng | zhùyìlì de huà = 모을 수 없으면 | 주의력을
+wǒ | jiù hē | yì bēi kāfēi | búdàn | kěyǐ tíshén | hái | kěyǐ tígāo | gōngzuò xiàolǜ = 나는 | 바로 마셔 | 커피 한 잔을 | ~뿐만 아니라 | 정신을 맑게 할 수 있어 | 또 | 높일 수 있어 | 일의 효율을
