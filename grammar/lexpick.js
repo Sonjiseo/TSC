@@ -21,9 +21,12 @@ T.lexPick = (key, list, c) => {
     case 'de': if (RES.test(c.next || '')) return by('할 수 있다');
       if (endLike) {
         if (/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen)$/.test(c.prev || '')) return by('의 것');
-        const si = c.keys.indexOf('shì'); if (si > -1 && si < c.i) return by('강조');
+        if ((c.keys.indexOf('huì') > -1 && c.keys.indexOf('huì') < c.i) || c.prev === 'wèntí') return by('확신') || by('한 것');
+        if (/^(bìyè|mǎi|lái|qù|chūshēng)$/.test(c.prev || '')) return by('강조');
+        const si = c.keys.indexOf('shì'); if (si > -1 && si < c.i && !/(sè|^là|^tián|^dà|^xiǎo|^xīn|^jiù|^guì|^piányi)$/.test(c.prev || '')) return by('강조');
         return by('한 것'); }
-      if (['hěn', 'bù', 'bú', 'bú tài', 'bù tài', 'fēicháng', 'tài', 'tǐng', 'méiyǒu', 'bùdéliǎo', 'duō', 'lìhai', 'zhēn', 'tèbié'].includes(c.next === '/' ? c.next2 : c.next) && !/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen)$/.test(c.prev || '')) return by('정도');
+      if (c.next === 'shì' && /^(lái|qù|mǎi)$/.test(c.prev || '') && c.keys.slice(0, c.i).includes('shì')) return by('강조');
+      if (['hěn', 'bù', 'bú', 'bú tài', 'bù tài', 'fēicháng', 'tài', 'tǐng', 'méiyǒu', 'bùdéliǎo', 'duō', 'lìhai', 'zhēn', 'tèbié', 'zuì', 'yuèláiyuè', 'bǐjiào'].includes(c.next === '/' ? c.next2 : c.next) && !/^(wǒ|nǐ|tā|wǒmen|nǐmen|tāmen|jīntiān|zuótiān|míngtiān|jīnnián|qùnián)$/.test(c.prev || '')) return by('정도');
       if (['shuō', 'wèn', 'xiě', 'zǒu', 'kàn'].includes(c.next)) return by('하게'); return by('~의');
     case 'kuài': if (after.includes('le') && !NUM.test(c.prev || '') && !['hěn', 'tài'].includes(c.prev)) return by('곧');
       if (['xiàlai', 'pǎo', 'qù', 'lái', 'huí'].includes(c.next)) return by('빨리'); break;
