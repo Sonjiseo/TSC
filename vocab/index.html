@@ -12,6 +12,7 @@
 <script src="data.js"></script>
 <script src="measure.js"></script>
 <script src="lexpick.js"></script>
+<script src="visual.js"></script>
 </head>
 <body class="has-bottom">
 <main class="wrap">
@@ -61,6 +62,16 @@ function wordRow(w){
     (w.ex ? '<div class="vex" hidden>' + w.ex.map(exRow).join('') + '</div>' : '') +
     '</div>';
 }
+/* 🖼 한눈에 보기 (visual.js) — 주제 하나를 골랐을 때 목록 맨 위 */
+const shortKo = k => (k || '').split(/[,(]/)[0].trim();
+function vzHTML(cat){
+  const f = window.VOC_VIS && VOC_VIS[cat]; if (!f) return '';
+  const W = (py, em = '', ko) => { const w = ALLW.find(x => x.cat.id === cat && x.py === py) || ALLW.find(x => x.py === py);
+    if (!w) { console.warn('vz 없음', py); return ''; }
+    return '<span class="vzw" role="button" tabindex="0" data-w="' + esc(JSON.stringify({py: w.py, hg: w.hg, parts: w.parts, ko: w.ko})) + '">' + (em ? '<i>' + em + '</i>' : '') + '<b>' + esc(w.py) + '</b>' + (ko === '' ? '' : '<small>' + esc(ko || shortKo(w.ko)) + '</small>') + '</span>'; };
+  const P = (py, ko, em = '') => '<span class="vzw vzp">' + (em ? '<i>' + em + '</i>' : '') + '<b>' + esc(py) + '</b><small>' + esc(ko) + '</small></span>';
+  return '<section class="card vz" data-id="vz-' + cat + '"><div class="card-head"><span class="label">🖼 한눈에 보기</span></div>' + f(W, P) + '<p class="vz-note" style="margin-top:6px">단어를 누르면 한글 발음·예문이 나와요.</p></section>';
+}
 function wordList(list){
   const groups = st.cat === 'all' ? CATS.map(c => [c, list.filter(w => w.cat === c)]).filter(g => g[1].length) : [[list[0].cat, list]];
   return groups.map(([c, ws]) => '<section class="card vlist">' + (st.cat === 'all' ? '<h3 class="vcat">' + esc(c.name) + '<span>' + ws.length + '</span></h3>' : '') + ws.map(wordRow).join('') + '</section>').join('');
@@ -81,7 +92,7 @@ function render(){
   const list = pool();
   let h = controls();
   if (!list.length) h += st.onlyWrong ? T.emptyWrong : '<div class="card empty">이 주제에는 ★ 핵심 단어가 없어요. ‘★ 핵심만’을 끄면 전체 단어가 보여요.</div>';
-  else if (st.mode === 'list') h += wordList(list) + '<p class="small muted">단어를 누르면 상세, 예문 버튼을 누르면 예문이 열려요.</p>';
+  else if (st.mode === 'list') h += (st.cat !== 'all' ? vzHTML(st.cat) : '') + wordList(list) + '<p class="small muted">단어를 누르면 상세, 예문 버튼을 누르면 예문이 열려요.</p>';
   else {
     const ids = list.map(w => w.id);
     if (!deck.length || !deck.every(id => ids.includes(id))) { deck = ids.slice().sort(() => Math.random() - .5); dpos = 0; }
