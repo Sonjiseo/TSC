@@ -521,6 +521,10 @@ body.patu .say .tw.pat:not(.gkey){background:var(--pat-bg);border-radius:4px;box
 .wd-extra{margin-top:6px}
 .tw-gt{margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--accent-soft);font-size:12.5px;line-height:1.5;color:var(--ink)}
 .tw-gt b{color:var(--accent-text)}
+.tw-kr{margin-top:6px;padding:5px 8px;border-radius:8px;border:1px dashed var(--line-strong);font-size:12.5px;line-height:1.5;color:var(--ink)}
+.tw-kr b{color:var(--brand)}
+.tw-kr.warn{border-color:var(--bad);background:var(--bad-soft)}
+.tw-kr .small{color:var(--muted)}
 /* 바로 가기로 연 카드 잠깐 강조 */
 .card.flash-in{animation:flashin 2.4s ease-out}
 @keyframes flashin{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:var(--shadow)}}
@@ -662,11 +666,11 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .tw-top .w-py{flex:1;min-width:0}
 .tw-top .bm{margin:-6px -10px -4px 0}
 .tw-sh{display:flex;align-items:center;gap:4px}
-.tw-sh .bm,.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm,.tip2 li > .bm{width:34px;height:30px;opacity:.55}
+.tw-sh .bm,.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm,.tw-kr > .bm,.tip2 li > .bm{width:34px;height:30px;opacity:.55}
 .tw-sh .bm{margin:-8px -10px -8px auto}
-.tw-sh .bm svg,.tw-gt > .bm svg,.tw-pat > .bm svg,.tw-nt > .bm svg,.tip2 li > .bm svg{width:15px;height:15px}
-.tw-gt,.tw-pat,.tw-nt{position:relative;padding-right:28px!important}
-.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm{position:absolute;right:-4px;top:-2px}
+.tw-sh .bm svg,.tw-gt > .bm svg,.tw-pat > .bm svg,.tw-nt > .bm svg,.tw-kr > .bm svg,.tip2 li > .bm svg{width:15px;height:15px}
+.tw-gt,.tw-pat,.tw-nt,.tw-kr{position:relative;padding-right:28px!important}
+.tw-gt > .bm,.tw-pat > .bm,.tw-nt > .bm,.tw-kr > .bm{position:absolute;right:-4px;top:-2px}
 .tip2 li{padding-right:28px}
 .tip2 li > .bm{position:absolute;right:-10px;top:-5px}
 .bm[aria-pressed=true]{opacity:1!important}

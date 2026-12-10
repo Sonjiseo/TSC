@@ -724,7 +724,59 @@ const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\
 T.gtipRow = info => { const me = gk(info.py), ko = info.ko || ''; return GTIPS.find(([ps, re]) => ps.some(p => gk(p) === me) && (!re || re.test(ko))) || null; };
 T.gtipOf = info => { const t = T.gtipRow(info); return t ? t[2] : ''; };
 const gtipHTML = info => { const t = T.gtipOf(info); return t ? '<div class="tw-gt">' + tbm('💡 문법 팁 · ' + info.py, {x: t}) + '<b>💡 문법 팁</b> ' + esc(t) + '</div>' : ''; };
-T.wordExtraHTML = info => posHTML(info) + gtipHTML(info) + toneHTML(info);
+/* 🇰🇷 한국어와 소리가 비슷한 말 (2026-12-10 사용자 요청: 억지로 말고 소리·뜻이 모두 비슷한 것만).
+   [병음(사이트 표기 그대로), 한국어 말, 주의(뜻이 다를 때만)] — 한자어 + 외래어 몇 개. */
+const KR = [
+  // 사람·나라·이름
+  ['shēngrì', '생일'], ['chūshēng', '출생'], ['jìshùbù', '기술부'], ['Sānxīng', '삼성'], ['fùmǔ', '부모'], ['qīnqi', '친척'], ['xiōngdì jiěmèi', '형제자매'], ['liànrén', '연인'],
+  ['xuésheng', '학생'], ['zhíyuán', '직원'], ['ǒuxiàng', '우상'], ['xìnggé', '성격'], ['rénpǐn', '인품'], ['cōngming', '총명(하다)'],
+  ['Zhōngguó', '중국'], ['Hánguó', '한국'], ['Hánguórén', '한국인'], ['Měiguó', '미국'], ['Měiguórén', '미국인'], ['wàiguó', '외국'], ['wàiguórén', '외국인'], ['guówài', '국외'], ['guójiā', '국가'],
+  ['Běijīng', '북경'], ['Shànghǎi', '상해'], ['Xī\'ān', '서안'], ['Dōngnányà', '동남아'], ['Gùgōng', '고궁'], ['Tiān\'ānmén', '천안문'], ['Wànlǐ Chángchéng', '만리장성'], ['míngshèng gǔjì', '명승고적'],
+  ['Shèngdàn Jié', '성탄절'], ['Chūnjié', '춘절'], ['Yīngyǔ', '영어'], ['Yīngwén', '영문'], ['Zhōngwén', '중문'], ['Hànzì', '한자'],
+  // 장소·물건
+  ['gōngyuán', '공원'], ['chúfáng', '주방'], ['yīyuàn', '의원'], ['dòngwùyuán', '동물원'], ['dòngwù', '동물'], ['shīzi', '사자'], ['túshūguǎn', '도서관'], ['shūdiàn', '서점'], ['shāngdiàn', '상점'], ['fàndiàn', '반점', '‘○○반점’ 같은 중국집 이름에 쓰는 말이에요'],
+  ['jiàoshì', '교실'], ['yùndòngchǎng', '운동장'], ['yínháng', '은행'], ['shìchǎng', '시장'], ['shítáng', '식당', '중국어 shítáng은 회사·학교의 구내식당이에요'], ['bǔxíbān', '보습반', '‘보습 학원’의 보습이에요'], ['hǎibiān', '해변'], ['nóngcūn', '농촌'], ['fùjìn', '부근'], ['zhōuwéi', '주위'], ['shēnbiān', '신변'], ['dàochù', '도처'],
+  ['yǎnjìng', '안경'], ['cídiǎn', '사전'], ['dìtú', '지도'], ['yǔsǎn', '우산'], ['qiānbǐ', '연필'], ['xiāngzi', '상자'], ['huāpíng', '화병'], ['huācǎo', '화초'], ['yīfu', '의복'], ['yùndòngfú', '운동복'], ['fúzhuāng', '복장'],
+  ['diànhuà', '전화'], ['xìnyòngkǎ', '신용카드'], ['xiànjīn', '현금'], ['shāngpǐn', '상품'], ['shípǐn', '식품'], ['yòngpǐn', '용품'], ['jìniànpǐn', '기념품'], ['tèchǎn', '특산(품)'], ['zázhì', '잡지'], ['xiǎoshuō', '소설'], ['diànzǐshū', '전자책 (전자)'], ['diànzǐ yóujiàn', '전자 우편'],
+  ['yǐnliào', '음료'], ['guǒzhī', '과즙'], ['jiǎozi', '교자 (만두)'], ['kāfēi', '커피'], ['kělè', '콜라'], ['shāfā', '소파'], ['hànbǎobāo', '햄버거'], ['hànbǎo', '햄버거'], ['qiǎokèlì', '초콜릿'], ['yújiā', '요가'],
+  ['báisè', '백색'], ['hēisè', '흑색'], ['huángsè', '황색'], ['lǜsè', '녹색'],
+  // 때·날씨·자연
+  ['xiànzài', '현재'], ['shíjiān', '시간'], ['zhōumò', '주말'], ['jīnnián', '금년'], ['zuìjìn', '최근'], ['zuìhòu', '최후'], ['yǐqián', '이전'], ['tóngshí', '동시'], ['shídài', '시대'], ['jìjié', '계절'], ['rèdài', '열대'],
+  ['yùbào', '예보'], ['qìwēn', '기온'], ['língshàng', '영상'], ['shuǐwēn', '수온'], ['kōngqì', '공기'], ['fēngjǐng', '풍경'], ['huánjìng', '환경'], ['zhōngjiān', '중간'], ['píngshí', '평시'], ['yìbān', '일반'], ['dàgài', '대개'],
+  // 몸·건강
+  ['shēntǐ', '신체'], ['jiànkāng', '건강'], ['hūxī', '호흡'], ['tóuténg', '두통'], ['xiāohuà', '소화'], ['shǒushù', '수술'], ['zhòngbìng', '중병'], ['yíngyǎng', '영양'], ['rèliàng', '열량'], ['wèishēng', '위생'], ['huólì', '활력'], ['xiūxi', '휴식'], ['qǐchuáng', '기상', '아침에 일어나는 ‘기상’이에요'],
+  // 학교·회사·일
+  ['zhǔnbèi', '준비'], ['huìyì', '회의'], ['kāihuì', '개회'], ['zīliào', '자료'], ['wèntí', '문제'], ['fānyì', '번역'], ['bàogào', '보고(서)'], ['kāifā', '개발'], ['bùmén', '부문'], ['jìhuà', '계획'], ['ānpái', '안배'], ['juédìng', '결정'],
+  ['dàiyù', '대우'], ['shōurù', '수입'], ['jīhuì', '기회'], ['xiàolǜ', '효율'], ['jīngyàn', '경험'], ['jīnglì', '경력'], ['jìngzhēnglì', '경쟁력'], ['nénglì', '능력'], ['chéngjì', '성적'], ['chénggōng', '성공'], ['nǔlì', '노력'], ['chéngjiùgǎn', '성취감'],
+  ['dàxué', '대학'], ['liúxué', '유학'], ['fùxí', '복습'], ['shēngdiào', '성조'], ['tǐyù', '체육'], ['zhǎnlǎn', '전람(회)'], ['yīnyuè', '음악'], ['yīnyuèhuì', '음악회'], ['dúshū', '독서'], ['wénhuà', '문화'], ['lìshǐ', '역사'], ['tǎolùn', '토론'], ['huàtí', '화제'],
+  // 생활·교통·쇼핑
+  ['shēnghuó', '생활'], ['xíguàn', '습관'], ['huódòng', '활동'], ['lǚxíng', '여행'], ['xiūjià', '휴가'], ['sànbù', '산보'], ['yóuyǒng', '유영'], ['jūzhù', '거주'], ['jiéhūn', '결혼'], ['àihào', '애호'],
+  ['jiāotōng', '교통'], ['jiāotōngfèi', '교통비'], ['gōnggòng jiāotōng', '공공 교통'], ['shìgù', '사고'], ['xiàchē', '하차'], ['tíngchē', '정차'], ['chūfā', '출발'], ['sùdù', '속도'], ['lùshang', '노상'],
+  ['jiàgé', '가격'], ['dàxíng', '대형'], ['dàxíng chāoshì', '대형 (마트)'], ['gòumǎi', '구매'], ['zhīfù', '지불'], ['shǐyòng', '사용'], ['wàiguān', '외관'], ['yàngshì', '양식'], ['quēdiǎn', '결점'], ['duǎnqī kǎ', '단기 카드'], ['chángqī kǎ', '장기 카드'], ['fùdān', '부담'], ['làngfèi', '낭비'], ['jīngjì', '경제'], ['bǎozhàng', '보장'],
+  // 마음·생각·성질 (하다 말)
+  ['róngyì', '용이(하다)'], ['ānquán', '안전(하다)'], ['jiǎndān', '간단(하다)'], ['tèbié', '특별(하다)'], ['zhòngyào', '중요(하다)'], ['dāngrán', '당연(하다)'], ['xīnxiān', '신선(하다)'], ['fēngfù', '풍부(하다)'], ['zìyóu', '자유(롭다)'], ['xìngfú', '행복(하다)'], ['gūdú', '고독(하다)'], ['shènzhòng', '신중(하다)'], ['yángé', '엄격(하다)'], ['lěngjìng lěngjìng', '냉정'], ['jǐnzhāng', '긴장(하다)'], ['chōngdòng', '충동'], ['shīwàng', '실망(하다)'], ['shāngxīn', '상심(하다)'], ['shíyòng', '실용(적이다)'], ['shìhé', '적합(하다)'], ['fādá', '발달(하다)'], ['tūrán', '돌연'], ['wàixiàng', '외향(적이다)'], ['rèqíng', '열정(적이다)'], ['chōngmǎn', '충만(하다)'], ['zìxìn', '자신(감)'], ['xīnqíng', '심정'], ['gǎnqíng', '감정'], ['guānxīn', '관심'], ['guānxi', '관계'], ['yìnxiàng', '인상'], ['yì jǔ liǎng dé', '일거양득'],
+  // 움직임 (하다 말)
+  ['kāishǐ', '개시(하다)'], ['cānjiā', '참가(하다)'], ['tuījiàn', '추천(하다)'], ['jiǎnchá', '검사(하다)'], ['duànliàn', '단련(하다)'], ['yùndòng', '운동(하다)'], ['bǎohù', '보호(하다)'], ['fāshēng', '발생(하다)'], ['zhùyì', '주의(하다)'], ['zhùyìlì', '주의력'], ['jízhōng', '집중(하다)'],
+  ['jiějué', '해결(하다)'], ['zhuǎndá', '전달(하다)'], ['tóngyì', '동의(하다)'], ['kǎolǜ', '고려(하다)'], ['xuǎnzé', '선택(하다)'], ['shìyìng', '적응(하다)'], ['quèrèn', '확인(하다)'], ['fāxiàn', '발견(하다)'], ['jìnrù', '진입(하다)'], ['wūrǎn', '오염(시키다)'], ['qìngzhù', '경축(하다)'], ['zēngjiā', '증가(하다)'], ['tígāo', '제고(하다)'], ['tōngguò', '통과(하다)'], ['huídá', '회답(하다)'], ['rènshi', '인식(하다)'], ['pīpíngle', '비평(하다)'], ['chénglì', '성립(하다)'], ['yǐngxiǎng', '영향'],
+  // 그 밖
+  ['bǐjiào', '비교(적)'], ['yālì', '압력'], ['yǒu bìyào', '필요가 있다'], ['wèile', '위해(위하여)'], ['yǐwài', '이외'], ['yuánlái', '원래'], ['yuányīn', '원인'], ['kěnéng', '가능'], ['zìjǐ', '자기'], ['fāngfǎ', '방법'], ['fāngmiàn', '방면'], ['tèyǒu', '특유'], ['zhǔyào', '주요'], ['lèixíng', '유형'], ['gōngjù', '공구'], ['guīdìng', '규정'], ['dìngqī', '정기(적)'], ['qíngkuàng', '정황'], ['jìniàn', '기념'], ['xiāoxi', '소식'], ['zuìxīn', '최신'], ['dìfāng', '지방'], ['dì-yī', '제일(제1)'], ['dì-èr', '제이(제2)'], ['suíshí', '수시(로)'], ['guójìhuà', '국제화'], ['máodùn', '모순'],
+  // ⚠ 소리는 비슷한데 뜻이 다른 말
+  ['qìchē', '기차', '⚠ 뜻이 달라요: qìchē = 자동차예요. 한국어 ‘기차’는 huǒchē'],
+  ['zhìliàng', '질량', '⚠ 뜻이 달라요: zhìliàng = 품질이에요(한국어 ‘질량’은 무게라는 뜻)'],
+  ['àirén', '애인', '⚠ 뜻이 달라요: àirén = 배우자(남편·아내)예요. 연인은 liànrén'],
+  ['jiǔdiàn', '주점', '⚠ 뜻이 달라요: jiǔdiàn = 호텔이에요. 술집은 jiǔbā'],
+  ['fàngxué', '방학', '⚠ 뜻이 달라요: fàngxué = (그날) 학교가 끝나다예요. 방학은 fàngjià'],
+  ['wúliáo', '무료(하다)', '⚠ ‘공짜’ 무료가 아니라 ‘무료하다(심심하다)’의 무료예요. 공짜는 miǎnfèi'],
+  ['xīnwén', '신문', '⚠ 조금 달라요: xīnwén = 뉴스예요. 종이 신문은 bàozhǐ'],
+];
+const krk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
+const KRM = {}; KR.forEach(r => { KRM[krk(r[0])] = r; });
+T.krOf = info => KRM[krk(info.py)] || null;
+const krHTML = info => { const r = T.krOf(info); if (!r) return '';
+  const warn = r[2] && r[2][0] === '⚠', t = '🇰🇷 한국어 ‘' + r[1] + '’와 소리가 비슷해요' + (r[2] ? ' — ' + r[2].replace(/^⚠\s*/, '') : '');
+  return '<div class="tw-kr' + (warn ? ' warn' : '') + '">' + tbm('🇰🇷 ' + info.py, {x: t}) + '🇰🇷 한국어 <b>' + esc(r[1]) + '</b>와 소리가 비슷해요' + (r[2] ? '<br><span class="small">' + esc(r[2]) + '</span>' : '') + '</div>'; };
+
+T.wordExtraHTML = info => posHTML(info) + krHTML(info) + gtipHTML(info) + toneHTML(info);
 /* 문장 속 단어 → 뜻 말풍선 */
 let tip = null, tipFor = null;
 const closeTip = () => { if (tip) tip.remove(); tip = null; if (tipFor) tipFor.classList.remove('on'); tipFor = null; };
@@ -744,7 +796,7 @@ document.addEventListener('click', e => {
   const r = T.relOf(info);
   const pairs = r && (r.syn || r.ant || r.rel);
   tip.innerHTML = '<div class="tw-top"><div class="w-py">' + esc(T.pinyinWithExpanded(info.py)) + '</div>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '</div>' + (info.hg ? '<div class="hgw">' + T.toneHTML(info.hg, info.parts || []) + '</div>' : '') + '<div class="tw-ko">' + esc(info.ko) + '</div>' +
-    posHTML(info) + gtipHTML(info) +
+    posHTML(info) + krHTML(info) + gtipHTML(info) +
     (r && r.note ? '<div class="small muted tw-nt" style="margin-top:4px">' + tbm('💡 ' + info.py, {x: r.note}) + '💡 ' + esc(r.note) + '</div>' : '') +
     (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">' + tbm('📐 패턴', {x}) + '📐 패턴 ' + esc(x) + '</div>').join('') : '') +
     (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
