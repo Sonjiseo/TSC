@@ -856,9 +856,8 @@ const findTarget = (f, el) => {
   for (const root of roots) {
     if (f.k === 'w') {
       if (root === el && !root.matches('#view')) return el;
-      const c = [...root.querySelectorAll('.word[data-w], .vrow')].find(x => { if (x.dataset.w) { try { return pyNorm(JSON.parse(x.dataset.w).py) === want; } catch (e) { return false; } }
-        const p = x.querySelector('.vpy, .w-py'); return p && pyNorm(p.textContent) === want; });
-      if (c) return c;
+      const c = [...root.querySelectorAll('[data-w]')].find(x => { try { return pyNorm(JSON.parse(x.dataset.w).py) === want; } catch (e) { return false; } });
+      if (c) return c.closest('.vrow, .word, .card') || c;
     } else if (f.k === 'g') {
       if (root === el && !root.matches('#view')) return el;
       const c = [...root.querySelectorAll('.card')].find(x => { const l = x.querySelector('.card-head .label'); return l && l.textContent.trim() === f.py.trim(); });
