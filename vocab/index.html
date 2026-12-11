@@ -184,6 +184,12 @@ function go(t){
   st.mode = t; deck = []; saveSt();
   T.tabs($('#tabs'), TABS, t, go); render(); scrollTo({top: 0});
 }
+/* 검색 결과 바로 가기: 자리 = 'list|주제id|단어id' · 'mw|양사id' · 'mws'(양사 실전 문장) (app.js T.findRun) */
+T.onFind = loc => { const [t, a, b] = loc.split('|');
+  if (t === 'list') { st.mode = 'list'; st.cat = a || 'all'; st.onlyStar = false; st.onlyWrong = false; deck = []; saveSt(); T.tabs($('#tabs'), TABS, 'list', go); render(); return b ? view.querySelector('.vrow[data-id="' + CSS.escape(b) + '"]') : null; }
+  st.mode = 'mw'; saveSt(); T.tabs($('#tabs'), TABS, 'mw', go);
+  if (t === 'mw') { const w = MW.words.find(x => x.id === a); mwSt.sub = 'list'; mwSt.grade = w ? w.grade : 'all'; saveMw(); render(); return a ? view.querySelector('.vrow[data-id="' + CSS.escape(a) + '"]') : null; }
+  mwSt.sub = 'rule'; saveMw(); render(); return null; };
 T.tabs($('#tabs'), TABS, st.mode, go);
 summary();
 render();

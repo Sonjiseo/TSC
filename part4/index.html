@@ -321,6 +321,11 @@ T.onMark = () => {
 };
 T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a, ...x.more, ...x.sim.flatMap(m => [m.q, ...m.a])]), ...Object.values(NX), ...FILL.map(f => f.s)];
 view.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); const x = ALL.find(y => y.id === j.dataset.jump); unit = unitOf(x).id; T.save('tsc-p4-unit', unit); ITEMS = unitOf(x).items; onlyWrong = false; go('learn'); const c = view.querySelector('[data-q="' + x.id + '"]'); if (c) { c.scrollIntoView(); scrollBy(0, -T.topOff()); } }, true);
+/* 검색 결과 바로 가기: 자리 = 'learn|문항id' · 'pattern' · 'words' ... (app.js T.findRun) */
+T.onFind = loc => { const [t, id] = loc.split('|'); if (!VIEWS[t]) return null; onlyWrong = false; wordsWrong = false; fillWrong = false;
+  if (t === 'learn' && id) { const x = ALL.find(y => y.id === id); if (x) { unit = unitOf(x).id; T.save('tsc-p4-unit', unit); ITEMS = unitOf(x).items; } }
+  if (t === 'words') wmode = 'list';
+  go(t); return t === 'learn' && id ? view.querySelector('[data-q="' + id + '"]') : null; };
 summary();
 go(tab);
 </script>

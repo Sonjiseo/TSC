@@ -308,6 +308,10 @@ T.lexPick = (key, list, c) => {
   return null;
 };
 T.exampleSource = () => [...QS.map(q => q.q), ...answers().filter(Boolean), ...QS.flatMap(q => q.more.map(([hz, py, ko]) => ({py, ko})))];
+/* 검색 결과 바로 가기: 자리 = 'learn|문항id' · 'me' · 'words' (app.js T.findRun) */
+T.onFind = loc => { const [t, id] = loc.split('|'); if (!VIEWS[t]) return null; onlyWrong = false;
+  if (t === 'words') { wordMode = 'list'; wordSet = 'all'; }
+  go(t); return t === 'learn' && id ? view.querySelector('[data-q="' + id + '"]') : null; };
 summary();
 go(tab);
 </script>

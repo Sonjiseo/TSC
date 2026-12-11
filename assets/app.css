@@ -349,10 +349,27 @@ details.howto summary{cursor:pointer;min-height:34px;display:flex;align-items:ce
 .sq{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .sres{margin-top:10px}
 .sr-h{font-size:13px;font-weight:750;color:var(--brand-text);margin:14px 0 4px}
-.sr-i{padding:8px 2px;border-top:1px solid var(--line)}
+.sr-i{display:block;padding:10px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;min-height:44px}
+.sr-i:hover,.sr-i:focus-visible{background:var(--brand-soft)}
+.sr-i:active{background:var(--brand-soft)}
 .sr-py{font-weight:650;color:var(--ink)}
 .sr-ko{font-size:14.5px;color:var(--ink);margin-top:2px}
-.sr-src{display:inline-block;font-size:12px;color:var(--muted);margin-top:3px;text-decoration:none}
+.sr-src{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.sr-src>span:first-child{min-width:0;overflow-wrap:anywhere}
+.sr-go{flex:none;color:var(--brand-text);font-weight:700}
+.sres mark{background:var(--pat-bg);color:inherit;border-radius:3px;padding:0 1px}
+.sq-wrap{flex:1;min-width:0;position:relative;display:flex}
+.sq-wrap .sq{padding-right:40px}
+.sq-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.sr-kind{margin:10px 0 0}
+.sr-kind[hidden],.sq-x[hidden]{display:none}
+.sq::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sr-clear{border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 6px;min-height:34px}
+.sr-recent{margin:2px 0 6px}
+/* 검색 결과로 온 자리 표시 */
+.find-hit{animation:findhit 2.6s ease-out;border-radius:10px}
+@keyframes findhit{0%,35%{box-shadow:0 0 0 3px var(--brand);background-color:var(--brand-soft)}100%{box-shadow:0 0 0 3px transparent;background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.find-hit{animation:none;box-shadow:0 0 0 3px var(--brand)}}
 @media (min-width:641px){.search-sheet.open{align-items:flex-start}.search-sheet .panel{border-radius:22px;margin-top:40px}}
 
 /* 힌트 단계 */

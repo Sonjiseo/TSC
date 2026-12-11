@@ -326,6 +326,12 @@ T.lexPick = (key, list, c) => {
   }
 };
 T.exampleSource = () => [...D.patterns, ...D.ex.flat(), ...D.app, ...D.appendix.flat(), ...X.patterns.flatMap(p => p.ex)].map(r => ({py: r[1], hg: r[2], tones: r[3], ko: r[0]}));
+/* 검색 결과 바로 가기: 자리 = 'ex|번호' · 'ap|번호' · 'vocab|주제' · 'pattern' (app.js T.findRun) */
+T.onFind = loc => { const [t, n] = loc.split('|'), i = +n; onlyWrong = false;
+  if (t === 'ex') { page = Math.floor(i / 4); T.save('tsc-p2-page', page); }
+  else if (t === 'ap') { const r = RANGES.findIndex(([a, b]) => i + 1 >= a && i + 1 <= b); if (r >= 0) { apage = r; T.save('tsc-p2-apage', apage); } }
+  else if (t === 'vocab') { topic = i; T.save('tsc-p2-topic', topic); vmode = 'list'; deck = []; }
+  const tt = t === 'ap' ? 'appendix' : t; if (!VIEWS[tt]) return null; go(tt); return null; };
 summary();
 go(tab);
 </script>

@@ -761,10 +761,11 @@ const koNorm = s => String(s || '').replace(/\s+/g, '');
 let searchIdx = null;
 const loadSearch = () => new Promise(res => {
   if (searchIdx) return res(searchIdx);
-  if (window.TSC_SEARCH) { searchIdx = window.TSC_SEARCH.map(r => ({k: r[0], py: r[1], ko: r[2], src: r[3], href: r[4], np: pyNorm(r[1]), nk: koNorm(r[2]), nt: koNorm(r[1]), ng: r[0] === 'g' ? pyNorm(r[1] + ' ' + r[2]) : ''})); return res(searchIdx); }
+  if (window.TSC_SEARCH) { searchIdx = window.TSC_SEARCH.map(r => ({k: r[0], py: r[1], ko: r[2], src: r[3], href: r[4], loc: r[5] || '', np: pyNorm(r[1]), nk: koNorm(r[2]), nt: koNorm(r[1]), ng: r[0] === 'g' ? pyNorm(r[1] + ' ' + r[2]) : ''})); return res(searchIdx); }
   const sc = document.createElement('script'); sc.src = SITE + 'assets/search.js'; sc.onload = () => { window.TSC_SEARCH = window.TSC_SEARCH || []; loadSearch().then(res); }; sc.onerror = () => res([]); document.head.append(sc);
 });
 const KIND = {w: '단어', g: '문법', s: '문장'};
+const RECENT_KEY = 'tsc-search-recent';
 const searchRun = q => {
   const hasKo = /[가-힣]/.test(q), nq = hasKo ? koNorm(q) : pyNorm(q);
   if (!nq || (!hasKo && nq.length < 2)) return null;
@@ -776,33 +777,121 @@ const searchRun = q => {
     if (score >= 0) hits[r.k].push([score, r.np.length, r]);
   });
   Object.values(hits).forEach(a => a.sort((x, y) => x[0] - y[0] || x[1] - y[1]));
+  hits.q = q; hits.hasKo = hasKo; hits.nq = nq;
   return hits;
 };
-const searchItem = r => '<div class="sr-i"><div class="sr-py">' + esc(r.k === 'g' ? r.py : r.py.replace(/ \/ /g, ' ')) + '</div><div class="sr-ko">' + esc(r.ko) + '</div>' +
-  '<a class="sr-src" href="' + esc(SITE + r.href) + '">' + esc(r.src) + ' ›</a></div>';
+/* 찾은 말 칠하기: 한국어는 글자 그대로(띄어쓰기 무시), 병음은 성조 없이 맞는 단어들 */
+const markKo = (txt, nq) => { if (!nq) return esc(txt);
+  const map = []; let flat = ''; [...txt].forEach((ch, i) => { if (!/\s/.test(ch)) { map.push(i); flat += ch; } });
+  const at = flat.indexOf(nq); if (at < 0) return esc(txt);
+  const s0 = map[at], s1 = map[at + nq.length - 1] + 1, chars = [...txt];
+  return esc(chars.slice(0, s0).join('')) + '<mark>' + esc(chars.slice(s0, s1).join('')) + '</mark>' + esc(chars.slice(s1).join('')); };
+const markPy = (txt, nq) => { const ws = txt.split(' '), ns = ws.map(pyNorm);
+  for (let i = 0; i < ws.length; i++) { let acc = ''; for (let j = i; j < ws.length; j++) { acc += ns[j]; const at = acc.indexOf(nq); if (at >= 0) { if (at >= ns[i].length && ns[i]) break;
+    return esc(ws.slice(0, i).join(' ')) + (i ? ' ' : '') + '<mark>' + esc(ws.slice(i, j + 1).join(' ')) + '</mark>' + (j + 1 < ws.length ? ' ' : '') + esc(ws.slice(j + 1).join(' ')); } } }
+  return esc(txt); };
+const findHref = r => SITE + r.href + (r.loc ? '#find=' + encodeURIComponent(r.loc) + '&k=' + r.k + '&py=' + encodeURIComponent(r.py) : '');
+const searchItem = (r, h) => { const py = r.k === 'g' ? r.py : r.py.replace(/ \/ /g, ' ');
+  return '<a class="sr-i" href="' + esc(findHref(r)) + '"><div class="sr-py">' + (h && !h.hasKo ? markPy(py, h.nq) : esc(py)) + '</div><div class="sr-ko">' + (h && h.hasKo ? markKo(r.ko, h.nq) : esc(r.ko)) + '</div>' +
+    '<div class="sr-src"><span>📍 ' + esc(r.src) + '</span><span class="sr-go">' + (r.loc ? '그 자리로 ›' : '열기 ›') + '</span></div></a>'; };
+const recentAll = () => T.load(RECENT_KEY, []);
+const recentAdd = q => { q = q.trim(); if (q.length < 2) return; T.save(RECENT_KEY, [q, ...recentAll().filter(x => x !== q)].slice(0, 8)); };
+const searchIntro = () => { const rc = recentAll();
+  return (rc.length ? '<div class="sr-h">최근 검색 <button class="sr-clear" type="button" data-rclear>지우기</button></div><div class="chips sr-recent">' + rc.map(q => '<button class="chip" type="button" data-rq="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' : '') +
+    '<p class="small muted">한국어 뜻(예: 병원, ~해 본 적)이나 병음(성조 없이: shuo de, meiyou)으로 찾아요. 결과를 누르면 그 페이지의 <b>그 문장·단어 자리</b>로 바로 가요.</p>'; };
 const openSearch = () => {
   let sh = document.getElementById('searchsheet');
   if (!sh) {
     sh = document.createElement('div'); sh.id = 'searchsheet'; sh.className = 'sheet search-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', '검색');
-    sh.innerHTML = '<div class="panel"><div class="row" style="gap:8px"><input type="search" id="sq" class="sq" placeholder="한국어 뜻 또는 병음 (예: 하지만, danshi)" autocomplete="off" enterkeyhint="search"><button class="btn ghost" type="button" data-close>닫기</button></div><div id="sres" class="sres"><p class="small muted">한국어 뜻(예: 병원, ~해 본 적)이나 병음(성조 없이: shuo de, meiyou)으로 찾아요. 단어·문법·문장을 함께 보여 줘요.</p></div></div>';
+    sh.innerHTML = '<div class="panel"><div class="row" style="gap:8px"><div class="sq-wrap"><input type="search" id="sq" class="sq" placeholder="한국어 뜻 또는 병음 (예: 하지만, danshi)" autocomplete="off" enterkeyhint="search"><button class="sq-x" type="button" data-sqx aria-label="검색어 지우기" hidden>✕</button></div><button class="btn ghost" type="button" data-close>닫기</button></div><div id="skind" class="chips sr-kind" hidden></div><div id="sres" class="sres"></div></div>';
     document.body.append(sh);
-    sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('[data-close]')) sh.classList.remove('open');
-      const more = e.target.closest('[data-more]'); if (more) { const k = more.dataset.more; more.outerHTML = (sh._hits[k] || []).slice(30).map(x => searchItem(x[2])).join(''); } });
-    let t = 0;
-    sh.querySelector('#sq').addEventListener('input', e => { clearTimeout(t); t = setTimeout(async () => {
-      const q = e.target.value.trim(), box = sh.querySelector('#sres');
-      if (!q) { box.innerHTML = ''; return; }
-      await loadSearch(); const hits = searchRun(q); sh._hits = hits;
-      if (!hits) { box.innerHTML = '<p class="small muted">조금 더 입력해 주세요.</p>'; return; }
-      const n = Object.values(hits).reduce((a, x) => a + x.length, 0);
+    const inp = sh.querySelector('#sq'), box = sh.querySelector('#sres'), kbox = sh.querySelector('#skind');
+    sh._kind = 'all';
+    const draw = () => {
+      const hits = sh._hits, q = inp.value.trim(); sh.querySelector('[data-sqx]').hidden = !q;
+      if (!q) { kbox.hidden = true; box.innerHTML = searchIntro(); return; }
+      if (!hits) { kbox.hidden = true; box.innerHTML = '<p class="small muted">조금 더 입력해 주세요.</p>'; return; }
+      const n = ['w', 'g', 's'].reduce((a, k) => a + hits[k].length, 0);
+      kbox.hidden = !n;
+      kbox.innerHTML = [['all', '전체', n], ...['w', 'g', 's'].map(k => [k, KIND[k], hits[k].length])].filter(x => x[2] || x[0] === 'all').map(([k, l, c]) => '<button class="chip" type="button" data-kind="' + k + '" aria-pressed="' + (sh._kind === k) + '">' + l + '<span class="n">' + c + '</span></button>').join('');
+      const ks = sh._kind === 'all' ? ['w', 'g', 's'] : [sh._kind], lim = sh._kind === 'all' ? 30 : 60;
       box.innerHTML = !n ? '<p class="small muted">찾은 것이 없어요. 병음은 성조 없이(예: xihuan), 뜻은 짧게(예: 좋아하다) 넣어 보세요.</p>' :
-        ['w', 'g', 's'].filter(k => hits[k].length).map(k => '<div class="sr-h">' + KIND[k] + ' <span class="muted">' + hits[k].length + '</span></div>' + hits[k].slice(0, 30).map(x => searchItem(x[2])).join('') + (hits[k].length > 30 ? '<button class="btn soft" type="button" data-more="' + k + '" style="width:100%;margin-top:6px">' + KIND[k] + ' 더 보기 (' + (hits[k].length - 30) + ')</button>' : '')).join('');
-    }, 150); });
+        ks.filter(k => hits[k].length).map(k => '<div class="sr-h">' + KIND[k] + ' <span class="muted">' + hits[k].length + '</span></div>' + hits[k].slice(0, lim).map(x => searchItem(x[2], hits)).join('') + (hits[k].length > lim ? '<button class="btn soft" type="button" data-more="' + k + '" data-from="' + lim + '" style="width:100%;margin-top:6px">' + KIND[k] + ' 더 보기 (' + (hits[k].length - lim) + ')</button>' : '')).join('');
+    };
+    sh._draw = draw;
+    const run = async () => { const q = inp.value.trim(); try { sessionStorage.setItem('tsc-search-q', q); } catch (e) {}
+      if (!q) { sh._hits = null; draw(); return; }
+      await loadSearch(); sh._hits = searchRun(q); sh._kind = 'all'; draw(); };
+    sh.addEventListener('click', e => {
+      if (e.target === sh || e.target.closest('[data-close]')) { sh.classList.remove('open'); return; }
+      const more = e.target.closest('[data-more]'); if (more) { const k = more.dataset.more; more.outerHTML = (sh._hits[k] || []).slice(+more.dataset.from).map(x => searchItem(x[2], sh._hits)).join(''); return; }
+      const kd = e.target.closest('[data-kind]'); if (kd) { sh._kind = kd.dataset.kind; draw(); return; }
+      const rq = e.target.closest('[data-rq]'); if (rq) { inp.value = rq.dataset.rq; run(); return; }
+      if (e.target.closest('[data-rclear]')) { T.save(RECENT_KEY, []); draw(); return; }
+      if (e.target.closest('[data-sqx]')) { inp.value = ''; run(); inp.focus(); return; }
+      const a = e.target.closest('a.sr-i'); if (a) { recentAdd(inp.value); sh.classList.remove('open');
+        /* 같은 페이지면 새로 불러오지 않고 그 자리로 */
+        const u = new URL(a.href, location.href); if (u.pathname === location.pathname && u.hash.startsWith('#find=')) { e.preventDefault(); if (location.hash === u.hash) T.findRun(); else location.hash = u.hash; } }
+    });
+    let t = 0;
+    inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); recentAdd(inp.value); const a = box.querySelector('a.sr-i'); if (a) a.click(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') sh.classList.remove('open'); });
+    let last = ''; try { last = sessionStorage.getItem('tsc-search-q') || ''; } catch (e) {}
+    inp.value = last; if (last) run(); else draw();
   }
   sh.classList.add('open'); loadSearch();
-  setTimeout(() => sh.querySelector('#sq').focus(), 50);
+  setTimeout(() => { const i = sh.querySelector('#sq'); i.focus(); i.select(); }, 50);
 };
+
+/* ---------- 검색 결과 바로 가기 (2026-12-11): 주소 #find=<자리>&k=<w|g|s>&py=<병음>
+   페이지가 T.onFind(자리)로 그 탭·단원을 열면, 여기서 같은 병음의 문장·단어를 찾아 펼치고 스크롤 + 잠깐 표시 ---------- */
+T.onFind = null;
+const findParse = () => { const m = location.hash.match(/^#find=([^&]*)&k=(\w)&py=(.*)$/); if (!m) return null;
+  try { return {loc: decodeURIComponent(m[1]), k: m[2], py: decodeURIComponent(m[3])}; } catch (e) { return null; } };
+const sayNorm = el => pyNorm([...el.querySelectorAll('.line.py')].map(l => l.textContent).join(' '));
+const findTarget = (f, el) => {
+  const view = document.getElementById('view') || document.body, roots = el ? [el, view] : [view];
+  const want = pyNorm(f.py);
+  for (const root of roots) {
+    if (f.k === 'w') {
+      if (root === el && !root.matches('#view')) return el;
+      const c = [...root.querySelectorAll('.word[data-w], .vrow')].find(x => { if (x.dataset.w) { try { return pyNorm(JSON.parse(x.dataset.w).py) === want; } catch (e) { return false; } }
+        const p = x.querySelector('.vpy, .w-py'); return p && pyNorm(p.textContent) === want; });
+      if (c) return c;
+    } else if (f.k === 'g') {
+      if (root === el && !root.matches('#view')) return el;
+      const c = [...root.querySelectorAll('.card')].find(x => { const l = x.querySelector('.card-head .label'); return l && l.textContent.trim() === f.py.trim(); });
+      if (c) return c;
+    } else {
+      const says = [...root.querySelectorAll('.say')].filter(x => x.querySelector('.line.py'));
+      const c = says.find(x => sayNorm(x) === want) || says.find(x => { const n = sayNorm(x); return n && n.includes(want); }) || says.find(x => { const n = sayNorm(x); return n.length > 6 && want.includes(n); });
+      if (c) return c.closest('.saywrap') || c;
+    }
+  }
+  return el || null;
+};
+const showTarget = t => {
+  for (let a = t; a && a !== document.body; a = a.parentElement) {
+    if (a.tagName === 'DETAILS') a.open = true;
+    if (a.hidden) { a.hidden = false; const row = a.closest('.vrow'), xb = row && row.querySelector('[data-ex]'); if (xb) xb.setAttribute('aria-expanded', 'true'); }
+    if (a.classList.contains('reveal') && !a.classList.contains('cyc')) a.classList.add('open');
+    if (a.classList.contains('card') && a.classList.contains('folded')) { const h = a.querySelector(':scope > .card-head'); h && h.click(); }
+  }
+  requestAnimationFrame(() => { scrollTo({top: Math.max(0, t.getBoundingClientRect().top + scrollY - T.topOff() - 16)});
+    t.classList.remove('find-hit'); void t.offsetWidth; t.classList.add('find-hit'); setTimeout(() => t.classList.remove('find-hit'), 2600); });
+};
+T.findRun = () => {
+  const f = findParse(); if (!f) return false;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const sh = document.getElementById('searchsheet'); if (sh) sh.classList.remove('open');
+  if (!T.onFind) return false;
+  let el = null; try { el = T.onFind(f.loc, f) || null; } catch (e) { console.error(e); }
+  setTimeout(() => { const t = findTarget(f, el); T._findLast = t; if (t) showTarget(t); else T.toast && T.toast('그 자리를 찾지 못했어요. 이 페이지에서 찾아 보세요.'); }, 120);
+  return true;
+};
+addEventListener('hashchange', () => { if (location.hash.startsWith('#find=')) T.findRun(); });
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => T.findRun(), 30));
 
 /* ---------- 🔖 책갈피(내 모음): 단어(w)·패턴(p)·문장(s)을 표시해 첫 화면 '내 모음'에서 모아 본다. 저장 tsc-bm ---------- */
 const BM_KEY = 'tsc-bm';

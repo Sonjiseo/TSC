@@ -368,7 +368,10 @@ const TABS = [['book', '교재 문법', '📘'], ['extra', '추가 문법', '➕
 function go(t){ st.tab = t; onlyWrong = false; deck = []; saveSt(); T.tabs($('#tabs'), TABS, t, go); render(); scrollTo({top: 0}); }
 /* 바로 가기: grammar/#항목id (3부분 문장별 문법 버튼에서 연결) — 그 탭·책·과를 열고 카드로 이동 */
 function openHash(){
-  const id = decodeURIComponent(location.hash.slice(1)); if (!id) return false;
+  const id = decodeURIComponent(location.hash.slice(1)); if (!id || id.startsWith('find=')) return false;
+  return openId(id);
+}
+function openId(id, quiet){
   if (id.startsWith('map:')) { openMap(id.slice(4)); return true; }
   let ok = false;
   for (const [b, B] of Object.entries(BOOKS)) { const u = B.find(x => x.points.some(p => p.id === id)); if (u) { st.tab = 'book'; st.book = b; st.unit = u.id; ok = true; break; } }
@@ -378,11 +381,16 @@ function openHash(){
   if (!ok) return false;
   onlyWrong = false; saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render();
   const el = view.querySelector('[data-id="' + CSS.escape(id) + '"]');
-  if (el) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, 2 - T.topOff()); el.classList.add('flash-in'); }, 80);
+  if (el && !quiet) setTimeout(() => { if (el.classList.contains('folded')) el.querySelector(':scope > .card-head').click(); el.scrollIntoView({block: 'start'}); scrollBy(0, 2 - T.topOff()); el.classList.add('flash-in'); }, 80);
   return true;
 }
 T.tabs($('#tabs'), TABS, st.tab, go);
 summary();
+/* 검색 결과 바로 가기: 자리 = 'id|항목id' · 'memo' · 'neg'(bù vs méi, 한눈에) (app.js T.findRun) */
+T.onFind = loc => { const [t, id] = loc.split('|'); onlyWrong = false;
+  if (t === 'id') { openId(id, true); return view.querySelector('[data-id="' + CSS.escape(id) + '"]'); }
+  if (t === 'neg') { st.tab = 'book'; st.book = 'map'; } else if (t === 'memo') { st.tab = 'memo'; st.memo = 'all'; } else return null;
+  saveSt(); T.tabs($('#tabs'), TABS, st.tab, go); render(); return null; };
 if (!openHash()) render();
 addEventListener('hashchange', () => { if (!T.popping) openHash(); });
 /* ↩ 돌아가기: 같은 페이지 안 이동 전 보기 상태 저장·복원 (app.js T.pushSpot) */

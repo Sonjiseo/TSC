@@ -6,47 +6,48 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGES = {
   part1: `(() => { const o = [];
-    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '1부분 단어']));
-    QS.forEach(q => { o.push(['s', q.q.py, q.q.ko, '1부분 질문']); q.more.forEach(([hz, py, ko]) => o.push(['s', py, ko, '1부분 다른 답'])); });
-    answers().forEach(a => a && o.push(['s', a.py, a.ko, '1부분 내 답변']));
+    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '1부분 단어', 'words']));
+    QS.forEach(q => { o.push(['s', q.q.py, q.q.ko, '1부분 질문', 'learn|' + q.id]); q.more.forEach(([hz, py, ko]) => o.push(['s', py, ko, '1부분 다른 답', 'learn|' + q.id])); });
+    answers().forEach(a => a && o.push(['s', a.py, a.ko, '1부분 내 답변', 'me']));
     return o; })()`,
   part2: `(() => { const o = [];
-    P2.v.forEach(([name, rows]) => rows.forEach(r => o.push(['w', r[1], r[0], '2부분 단어 · ' + name])));
-    [...P2.patterns, ...P2.ex.flat(), ...P2.app].forEach(r => o.push(['s', r[1], r[0], '2부분 예제·패턴']));
-    P2.appendix.flat().forEach(r => o.push(['s', r[1], r[0], '2부분 부록']));
-    if (window.P2X) P2X.patterns.forEach(p => p.ex.forEach(r => o.push(['s', r[1], r[0], '2부분 추가 패턴'])));
+    P2.v.forEach(([name, rows], t) => rows.forEach(r => o.push(['w', r[1], r[0], '2부분 단어 · ' + name, 'vocab|' + t])));
+    [...P2.patterns, ...P2.app].forEach(r => o.push(['s', r[1], r[0], '2부분 문장 패턴', 'pattern'])); P2.ex.forEach((x, i) => x.forEach(r => o.push(['s', r[1], r[0], '2부분 교재 예제 · ' + (Math.floor(i / 4) + 9) + '쪽 ' + (i % 4 + 1) + '번', 'ex|' + i])));
+    P2.appendix.forEach((x, i) => x.forEach(r => o.push(['s', r[1], r[0], '2부분 부록 ' + (i + 1) + '번', 'ap|' + i])));
+    if (window.P2X) P2X.patterns.forEach(p => p.ex.forEach(r => o.push(['s', r[1], r[0], '2부분 추가 패턴', 'pattern'])));
     return o; })()`,
   part3: `(() => { const o = [];
-    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '3부분 단어']));
+    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '3부분 단어', 'words']));
     const uname = {}; UNITS.forEach(u => (u.items || []).forEach(it => uname[it.id] = u.name));
     ALL.forEach(x => { const src = '3부분 · ' + (uname[x.id] || '') + ' · ' + x.title;
-      [x.q, ...x.a, ...(x.alt || []).map(a => a.s)].forEach(s => s && o.push(['s', s.py, s.ko, src])); (x.my || []).forEach(a => o.push(['s', a.s.py, a.s.ko, src + ' · 내 답변'])); });
-    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '3부분 패턴']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '3부분 패턴 · ' + pt.t])); });
+      [x.q, ...x.a, ...(x.alt || []).map(a => a.s)].forEach(s => s && o.push(['s', s.py, s.ko, src, 'learn|' + x.id])); (x.my || []).forEach(a => o.push(['s', a.s.py, a.s.ko, src + ' · 내 답변', 'learn|' + x.id])); });
+    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '3부분 패턴', 'pattern']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '3부분 패턴 · ' + pt.t, 'pattern'])); });
     return o; })()`,
   part4: `(() => { const o = [];
-    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '4부분 단어']));
-    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.more || [])].forEach(s => o.push(['s', s.py, s.ko, '4부분 · ' + u.name + ' · ' + x.title]))));
-    FILL.forEach(f => o.push(['s', f.s.py, f.s.ko, '4부분 빈출 답변 · ' + f.p + '쪽']));
-    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '4부분 만능 문장']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '4부분 만능 문장 · ' + pt.t])); });
+    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '4부분 단어', 'words']));
+    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.more || []), ...(x.sim || []).flatMap(m => [m.q, ...m.a])].forEach(s => o.push(['s', s.py, s.ko, '4부분 · ' + u.name + ' · ' + x.title, 'learn|' + x.id]))));
+    FILL.forEach(f => o.push(['s', f.s.py, f.s.ko, '4부분 빈출 답변 · ' + f.p + '쪽', 'fill']));
+    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '4부분 만능 문장', 'pattern']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '4부분 만능 문장 · ' + pt.t, 'pattern'])); });
+    GOOD.forEach(g => g.items.forEach(x => o.push(['s', x.s.py, x.s.ko, '4부분 좋은 점 덩어리 · ' + g.g, 'pattern'])));
     return o; })()`,
   part5: `(() => { const o = [];
-    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '5부분 단어']));
-    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.sim || []).flatMap(m => [m.q, ...m.a])].forEach(s => o.push(['s', s.py, s.ko, '5부분 · ' + u.name + ' · ' + x.title]))));
-    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '5부분 만능 문장']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '5부분 만능 문장 · ' + pt.t])); });
+    Object.values(W).forEach(w => o.push(['w', w[1], w[4], '5부분 단어', 'words']));
+    UNITS.forEach(u => u.items.forEach(x => [x.q, ...x.a, ...(x.sim || []).flatMap(m => [m.q, ...m.a])].forEach(s => o.push(['s', s.py, s.ko, '5부분 · ' + u.name + ' · ' + x.title, 'learn|' + x.id]))));
+    PATTERNS.forEach(pt => { o.push(['g', pt.t, pt.f + ' — ' + pt.d, '5부분 만능 문장', 'pattern']); pt.ex.forEach(s => o.push(['s', s.py, s.ko, '5부분 만능 문장 · ' + pt.t, 'pattern'])); });
     return o; })()`,
   vocab: `(() => { const o = [];
-    VOC.forEach(c => c.words.forEach(w => { o.push(['w', w.py, w.ko + (w.star ? ' ★' : ''), '단어장 · ' + c.name]); (w.ex || []).forEach(e => o.push(['s', e.py, e.ko, '단어장 예문 · ' + w.py])); }));
-    MW.words.forEach(w => { o.push(['w', w.py, '양사: ' + w.ko, '단어장 · 양사']); w.ph.forEach(e => o.push(['s', e.py, e.ko, '양사 · ' + w.py])); });
-    MW.sents.forEach(e => o.push(['s', e.py, e.ko, '양사 실전 문장']));
+    VOC.forEach(c => c.words.forEach(w => { const loc = 'list|' + c.id + '|' + w.id; o.push(['w', w.py, w.ko + (w.star ? ' ★' : ''), '단어장 · ' + c.name, loc]); (w.ex || []).forEach(e => o.push(['s', e.py, e.ko, '단어장 예문 · ' + w.py, loc])); }));
+    MW.words.forEach(w => { o.push(['w', w.py, '양사: ' + w.ko, '단어장 · 양사', 'mw|' + w.id]); w.ph.forEach(e => o.push(['s', e.py, e.ko, '양사 · ' + w.py, 'mw|' + w.id])); });
+    MW.sents.forEach(e => o.push(['s', e.py, e.ko, '양사 실전 문장', 'mws']));
     return o; })()`,
   grammar: `(() => { const o = [];
-    const pt = (p, src) => { o.push(['g', p.t, [p.key, p.f, p.term].filter(Boolean).join(' · '), src]); p.ex.forEach(e => o.push(['s', e.py, e.ko, src + ' · ' + p.t])); };
+    const pt = (p, src) => { o.push(['g', p.t, [p.key, p.f, p.term].filter(Boolean).join(' · '), src, 'id|' + p.id]); p.ex.forEach(e => o.push(['s', e.py, e.ko, src + ' · ' + p.t, 'id|' + p.id])); };
     GR.book.forEach(u => u.points.forEach(p => pt(p, '문법 기초 ' + u.lesson)));
     GR.book2.forEach(u => u.points.forEach(p => pt(p, '문법 심화 ' + u.lesson)));
     GR.extra.forEach(p => pt(p, '추가 문법')); GR.up.forEach(p => pt(p, '표현'));
     GR.conj.forEach(g => g.points.forEach(p => pt(p, '접속사 · ' + g.name)));
-    GR.neg.rows.forEach(e => o.push(['s', e.py, e.ko, 'bù vs méi · ' + e.t]));
-    GR.memo.forEach(m => m.rows.forEach(e => o.push(['s', e.py, e.ko, '통암기 · ' + m.part])));
+    GR.neg.rows.forEach(e => o.push(['s', e.py, e.ko, 'bù vs méi · ' + e.t, 'neg']));
+    GR.memo.forEach(m => m.rows.forEach(e => o.push(['s', e.py, e.ko, '통암기 · ' + m.part, 'memo'])));
     return o; })()`,
 };
 (async () => {
@@ -56,10 +57,10 @@ const PAGES = {
     await p.goto('file://' + path.join(ROOT, page, 'index.html')); await p.waitForTimeout(400);
     const rows = await p.evaluate(code);
     let n = 0;
-    rows.forEach(([k, py, ko, src]) => {
+    rows.forEach(([k, py, ko, src, loc]) => {
       if (!py || !ko) return;
       const key = k + '|' + py + '|' + ko; if (seen.has(key)) return; seen.add(key);
-      out.push([k, py, ko, src, page + '/']); n++;
+      out.push(loc ? [k, py, ko, src, page + '/', loc] : [k, py, ko, src, page + '/']); n++;
     });
     console.log(page, n);
   }

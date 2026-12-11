@@ -540,6 +540,11 @@ T.onMark = () => {
   if (tab === 'words' && wmode === 'list') viewWords();
 };
 T.exampleSource = () => [...ALL.flatMap(x => [x.q, ...x.a, ...(x.alt || []).map(a => a.s), ...(x.my || []).map(a => a.s)]), ...Object.values(NEW), ...Object.values(NX)];
+/* 검색 결과 바로 가기: 자리 = 'learn|문항id' · 'pattern' · 'words' ... (app.js T.findRun) */
+T.onFind = loc => { const [t, id] = loc.split('|'); if (!VIEWS[t]) return null; onlyWrong = false; wordsWrong = false;
+  if (t === 'learn' && id) { const x = ALL.find(y => y.id === id); if (x) { unit = unitOf(x).id; T.save('tsc-p3-unit', unit); ITEMS = unitOf(x).items; } }
+  if (t === 'words') wmode = 'list';
+  go(t); return t === 'learn' && id ? view.querySelector('[data-q="' + id + '"]') : null; };
 summary();
 go(tab);
 </script>
