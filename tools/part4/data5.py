@@ -207,9 +207,9 @@ P7 = [
   'zuò jìhuà = 계획을 세우다. ànzhào jìhuà zuò shì = 계획대로 일하다(àn = ànzhào). bù róngyì fāshēng wèntí = 문제가 잘 안 생겨요. 첫 문장을 Wǒ shì yí ge àn jìhuà shēnghuó de rén.(질문 그대로 받기)으로 말해도 좋아요. nǐ shì yí ge ~ de rén ma? = 당신은 ~한 사람이에요?(질문 틀, ~에 사람을 꾸미는 말: àn jìhuà shēnghuó · xǐhuan yùndòng 등). 답은 Wǒ shì yí ge ~ de rén. / Wǒ bú shì yí ge ~ de rén..'),
  Q(35, '아르바이트 경험',
   ('아르바이트 경험을 말해 보세요.', '请:qǐng:~해 주세요 说:shuō:말하다 一下:yíxià 你:nǐ 打工:dǎgōng:아르바이트하다 的:de 经历:jīnglì:경험 。'),
-  [('학교 다닐 때 다른 사람에게 영어를 가르친 적 있어요. 제 노력으로 그 학생의 성적이 올라서 아주 뿌듯했어요.',
-    '上学:shàngxué:학교에 다니다 的:de 时候:shíhou ， 我:wǒ 教:jiāo:가르치다 过:guo 别人:biérén:다른 사람 英语:Yīngyǔ:영어 。 通过:tōngguò:~을 통해 我:wǒ 的:de 努力:nǔlì:노력 ， 她:tā 提高:tígāo:높이다 了:le 成绩:chéngjì:성적 ， 所以:suǒyǐ 很:hěn 有:yǒu 成就感:chéngjiùgǎn 。')],
-  'jiāo + 사람 + 과목 = ~에게 …을 가르치다(jiāo guo biérén Yīngyǔ). tōngguò wǒ de nǔlì = 제 노력으로. hěn yǒu chéngjiùgǎn = 아주 뿌듯해요(02-2 등산 답과 같은 말).'),
+  [('학교 다닐 때 다른 사람에게 영어를 가르친 적 있어요. 그 학생은 영어 대회에 나가서 1등을 했어요. 저는 정말 행복했고, 그 학생도 아주 기뻐했어요.',
+    '上学:shàngxué:학교에 다니다 的:de 时候:shíhou ， 我:wǒ 教:jiāo:가르치다 过:guo 别人:biérén:다른 사람 英语:Yīngyǔ:영어 。 她:tā 参加:cānjiā 过:guo 英语:Yīngyǔ:영어 比赛:bǐsài:경기, 대회 ， 得:dé:얻다, 받다 了:le 第一名:dì_yī_míng:1등 。 我:wǒ 觉得:juéde 非常:fēicháng 幸福:xìngfú:행복하다 ， 她:tā 也:yě:~도 非常:fēicháng 高兴:gāoxìng:기쁘다 。')],
+  'jiāo + 사람 + 과목 = ~에게 …을 가르치다(jiāo guo biérén Yīngyǔ). 둘째 문장부터는 02-2 1번(수영 대회) 답과 같은 틀: cānjiā guo … bǐsài = ~ 대회에 나가 본 적 있다, dé le dì yī míng = 1등을 했다, wǒ juéde fēicháng xìngfú, … yě fēicháng gāoxìng = 나는 정말 행복했고 …도 아주 기뻐했다. 교재 원문 뒷부분: Tōngguò wǒ de nǔlì, tā tígāo le chéngjì, suǒyǐ hěn yǒu chéngjiùgǎn. — 사용자 요청으로 바꿨어요.'),
 ]
 
 P8 = [
