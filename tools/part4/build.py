@@ -65,6 +65,7 @@ for p in data.PATTERNS:
     for i in p.get('nx', []):
         if i not in nx: errors.append('패턴 새 예문 없음: ' + i)
     pats.append({k: p[k] for k in ('t', 'f', 'd', 'ex', 'nx', 'tag') if k in p})
+good = [{'g': g, 'items': [{'s': sent(ko, sp), 'o': o_} for ko, sp, o_ in its]} for g, its in data.GOOD]
 fill = []
 for f in data.FILL:
     spec = f['s'].split(' '); star = []
@@ -93,7 +94,7 @@ for u in data.UNITS:
 if errors: print('\n'.join(sorted(set(errors)))); sys.exit(1)
 with open(os.path.join(ROOT, 'part4', 'data.js'), 'w') as f:
     f.write('// 4부분 데이터 — tools/part4/data.py를 고친 뒤 python3 tools/part4/build.py로 만든다. 직접 고치지 않는다.\n')
-    f.write('window.P4 = ' + json.dumps({'W': W, 'units': units, 'nx': nx, 'patterns': pats, 'fill': fill}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    f.write('window.P4 = ' + json.dumps({'W': W, 'units': units, 'nx': nx, 'patterns': pats, 'fill': fill, 'good': good}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 new = [r for k, r in W.items() if k.startswith('w_')]
 print('단어', len(W), '(새 단어', len(new), ') 문항', sum(len(u['items']) for u in units), '패턴', len(pats), '빈출', len(fill))
 for r in new: print('  새:', r[0], r[1], r[2], r[3], r[4])
