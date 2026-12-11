@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한자음으로 외우기</title>
+<meta name="description" content="한국어 한자어 소리와 중국어 병음의 대응 규칙(받침·첫소리)을 사이트 단어로 정리하고 연습">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/pos.js"></script>
+<script src="../assets/words.js"></script>
+<script src="data.js"></script>
+<style>
+/* 단어 짝 칩: 한국어 한자어 + 병음(같은 글자 강조) */
+.kps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.kp{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;justify-content:center}
+.kp .k{font-size:15px;font-weight:600;line-height:1.3}
+.kp .p{font-size:14px;color:var(--brand-text);line-height:1.3}
+.kp .k b,.kp .p b{color:var(--accent-text);background:var(--accent-soft);border-radius:4px;padding:0 2px;font-weight:800}
+.kp .x{font-size:12px;color:var(--muted)}
+.kp.warn{border-color:var(--bad);background:var(--bad-soft)}
+/* 원리 그림: 옛 끝소리 → 한국어 / 오늘 중국어 */
+.ori{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;gap:6px 0;align-items:stretch;margin:10px 0 4px;font-size:14px}
+.ori .h{font-size:12px;color:var(--muted);text-align:center;font-weight:600;align-self:end;padding-bottom:2px}
+.ori .c{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;text-align:center;min-height:46px}
+.ori .c b{font-size:19px}
+.ori .c .e{font-size:12px;color:var(--muted)}
+.ori .old{background:var(--surface);border-style:dashed}
+.ori .old b{font-size:16px;color:var(--muted)}
+.ori .kr b{color:var(--brand-text)}
+.ori .zh b{color:var(--accent-text)}
+.ori .zh.none b{font-size:15px}
+.ori .a{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
+/* 받침 표 */
+.fin{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start;margin-top:8px}
+.fin .jk{width:58px;height:58px;border-radius:14px;background:var(--brand-soft);color:var(--brand-text);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;line-height:1}
+.fin .jk small{font-size:11px;font-weight:600;margin-top:4px}
+.fin .rt{font-size:15px;font-weight:700}
+.fin .rt .to{color:var(--accent-text)}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:4px 0 2px;display:flex}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar i+i{background:var(--accent)}
+.bar i+i+i{background:var(--muted)}
+.bar i+i+i+i{background:var(--line-strong)}
+.cnt{font-size:12.5px;color:var(--muted)}
+/* 첫소리 표 */
+.ini{border-top:1px solid var(--line);padding:8px 0}
+.ini:first-of-type{border-top:0}
+.ini summary{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;cursor:pointer;list-style:none;min-height:40px}
+.ini summary::-webkit-details-marker{display:none}
+.ini .pi{font-size:18px;font-weight:800;color:var(--brand-text);text-align:center;border:1px solid var(--line-strong);border-radius:10px;padding:4px 0}
+.ini .lg{font-size:13.5px}
+.ini .lg span{margin-right:8px;white-space:nowrap}
+.ini .lg span b{font-size:15px}
+.ini .sub{font-size:12.5px;color:var(--muted);margin:6px 0 0 66px}
+.ini .bx{margin-left:66px}
+.ini .bx .t{font-size:13px;font-weight:700;margin-top:6px}
+.igh{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 2px}
+/* 소리 짝 묶음 */
+.hub{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0}
+.hub .hh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hub .hk{font-size:22px;font-weight:800}
+.hub .hp{font-size:18px;font-weight:700;color:var(--accent-text)}
+.hub .hn{font-size:12.5px;color:var(--muted)}
+/* 하나 ↔ 여럿 */
+.fan{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;border-top:1px solid var(--line);padding:10px 0}
+.fan:first-child{border-top:0}
+.fan .src{font-size:24px;font-weight:800;text-align:center;border-radius:14px;background:var(--brand-soft);color:var(--brand-text);padding:8px 0}
+.fan .src.p{font-size:18px;background:var(--accent-soft);color:var(--accent-text)}
+.fan .br{border-left:2px solid var(--line-strong);padding-left:10px}
+.fan .br>div{margin:2px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.fan .br>div .kps{margin:0}
+.fan .br .to{font-weight:800;font-size:16px;min-width:52px}
+.fan .br .hun{font-size:12.5px;color:var(--muted);margin-left:4px}
+/* 연습 */
+.qk{font-size:28px;font-weight:800;text-align:center;margin:10px 0 2px}
+.qs{font-size:13px;color:var(--muted);text-align:center}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qo button{min-height:52px;border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);padding:6px}
+.qo button.ok{border-color:var(--good);background:var(--good-soft)}
+.qo button.no{border-color:var(--bad);background:var(--bad-soft)}
+.qres{margin-top:12px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.seg2 button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:36px;font:inherit;font-size:14px;font-weight:600;color:var(--muted)}
+.seg2 button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.sum3{display:grid;gap:6px;margin-top:6px}
+.sum3 div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.sum3 b{color:var(--brand-text)}
+.lead{font-size:14.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">🇰🇷 한자음으로 외우기</div>
+    <h1>한국어 한자어 소리로 병음 짐작하기</h1>
+    <p>한국어 한자어와 중국어 병음은 같은 옛 중국어 소리에서 나와서 규칙적으로 닮았어요. 이 페이지의 예는 모두 우리 사이트에 나오는 단어예요. 단어를 누르면 뜻·발음 창이 열려요.</p>
+  </section>
+  <div id="view"></div>
+  <p class="foot">완전한 일대일 규칙은 아니에요. 짐작한 뒤에는 꼭 사전 표기(병음·성조)로 확인해요.</p>
+</main>
+<script>
+const T = TSC, {esc, $} = T, D = window.KRD;
+T.topbar({title: '한자음으로 외우기', sub: 'TSC 중국어 말하기'});
+T.save('tsc-last', {href: 'kr/', name: '한자음으로 외우기'});
+
+const W = {}; D.words.forEach(w => { W[w.py] = w; });
+const SYL = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜv]+(?:ngr|nr|ng|n|r)?(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])/gi;
+/* 병음의 i번째 음절 강조 */
+const pyMark = (py, i) => { let n = -1; return esc(py).replace(SYL, m => (++n === i ? '<b>' + m + '</b>' : m)); };
+const pyExp = py => { const e = T.pinyinWithExpanded(py); return e === py ? '' : ' ' + [...e.matchAll(/\([^)]*\)/g)].map(m => m[0]).join(' '); };
+/* 한국어의 i번째 글자(괄호 밖 한글) 강조 */
+const krMark = (kr, i) => { let n = -1, d = 0; return [...kr].map(c => { if (c === '(') d++; if (c === ')') d--; const h = !d && c >= '가' && c <= '힣';
+  if (h) n++; return h && n === i ? '<b>' + esc(c) + '</b>' : esc(c); }).join(''); };
+const info = w => ({py: w.py, hg: w.hg.replaceAll('|', ''), parts: T.hgTones(['', w.py, w.hg, w.t]), ko: w.ko || ''});
+/* 짝 칩 하나: [py, 글자 번호] */
+const kp = (py, i, opt = {}) => { const w = W[py]; if (!w) return '';
+  return '<button type="button" class="kp' + (w.note && w.note[0] === '⚠' ? ' warn' : '') + '" data-w="' + esc(JSON.stringify(info(w))) + '"><span class="k">' + (i == null ? esc(w.kr) : krMark(w.kr, i)) + '</span>'
+    + '<span class="p">' + (i == null ? esc(w.py) : pyMark(w.py, i)) + esc(pyExp(w.py)) + '</span>' + (opt.ko ? '<span class="x">' + esc(w.ko) + '</span>' : '') + '</button>'; };
+const kps = (list, max = 6) => '<div class="kps">' + list.slice(0, max).map(([py, i]) => kp(py, i)).join('') + '</div>';
+const card = (id, title, body, badge) => '<section class="card" data-id="' + id + '"><div class="card-head">' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '<span class="label">' + esc(title) + '</span></div>' + body + '</section>';
+
+/* ---------- 1. 한눈에 ---------- */
+const secSummary = () => card('sum', '한눈에: 이것만 기억해요', '<div class="sum3">'
+  + '<div>① 한국어 받침 <b>ㅇ</b> → 병음 끝 <b>-ng</b> (동 dòng, 공 gōng)</div>'
+  + '<div>② 한국어 받침 <b>ㄴ·ㅁ</b> → 병음 끝 <b>-n</b> (안 ān, 심 xīn)</div>'
+  + '<div>③ 한국어 받침 <b>ㄱ·ㄹ·ㅂ</b> → 병음은 <b>받침 없음</b> (학 xué, 발 fā, 법 fǎ)</div>'
+  + '<div>④ 첫소리: <b>f → ㅂ</b>, <b>r → ㅇ</b>, <b>k → ㄱ</b>(한자어에는 ㅋ이 거의 없어요), <b>j·q·x → ㄱ·ㅎ 또는 ㅈ·ㅊ·ㅅ</b></div>'
+  + '<div>⑤ 같은 한국 소리도 글자가 다르면 병음이 달라요(성 → chéng·shēng·xìng·xīng). 뜻이 다른 말(qìchē = 자동차)도 조심!</div></div>', '⭐');
+
+/* ---------- 2. 왜 닮았을까 (그림) ---------- */
+const ORI = [['ㅇ', 'ng', '동 dòng'], ['ㄴ', 'n', '안 ān'], ['ㅁ', 'm', '심 xīn'], ['ㄱ', 'k', '학 xué'], ['ㄹ', 't', '발 fā'], ['ㅂ', 'p', '법 fǎ']];
+const secOrigin = () => {
+  let g = '<div class="ori"><div class="h">한국어 받침</div><div></div><div class="h">옛 중국어 끝소리</div><div></div><div class="h">오늘 병음</div>';
+  ORI.forEach(([k, o, ex], r) => {
+    const row = 'grid-row:' + (r + 2);
+    g += '<div class="c kr" style="' + row + '"><b>' + k + '</b><span class="e">' + esc(ex.split(' ')[0]) + '</span></div><div class="a" style="' + row + '">←</div>'
+      + '<div class="c old" style="' + row + '"><b>-' + o + '</b></div><div class="a" style="' + row + '">→</div>';
+  });
+  g += '<div class="c zh" style="grid-column:5;grid-row:2"><b>-ng</b><span class="e">dòng</span></div>'
+    + '<div class="c zh" style="grid-column:5;grid-row:3/5"><b>-n</b><span class="e">ān · xīn<br>(m이 n으로 합쳐짐)</span></div>'
+    + '<div class="c zh none" style="grid-column:5;grid-row:5/8"><b>받침 없음</b><span class="e">xué · fā · fǎ<br>(끝소리가 사라짐)</span></div></div>';
+  return card('origin', '왜 닮았을까요?', '<p class="lead">옛 중국어 글자 소리가 한국에 들어와 <b>한국 한자음</b>이 됐어요. 한국어는 옛 끝소리 여섯 가지를 거의 그대로 지켰고(-t만 ㄹ로 바뀜), 오늘 중국어는 <b>-ng와 -n 두 가지만</b> 남았어요. 그래서 받침을 보면 병음 끝을 짐작할 수 있어요.</p>' + g);
+};
+
+/* ---------- 3. 받침 규칙 ---------- */
+const FINL = {ng: '-ng', n: '-n', '': '받침 없음'};
+const FINT = {'ㅇ': '가장 확실해요', 'ㄴ': '', 'ㅁ': 'xīn 심, pǐn 품처럼 ㅁ도 -n', 'ㄱ': '', 'ㄹ': '', 'ㅂ': '', '': '한국어에 받침이 없으면 병음도 모음으로 끝나요'};
+const secFinal = () => {
+  let h = '<p class="lead">우리 사이트 한자어의 글자 짝을 모두 세어 봤어요. <b>받침 규칙은 예외 없이 맞았어요.</b> 거꾸로, 병음이 모음으로 끝나면 한국어는 받침이 없거나 ㄱ·ㄹ·ㅂ 받침이에요.</p><div class="fin">';
+  D.fin.forEach(([j, rows]) => { const tot = rows.reduce((a, r) => a + r[1], 0), [f, n, ex] = rows[0];
+    h += '<div class="jk">' + (j || '—') + '<small>' + (j ? '받침' : '받침 없음') + '</small></div><div><div class="rt">→ <span class="to">' + FINL[f] + '</span>' + (FINT[j] ? ' <span class="cnt">' + esc(FINT[j]) + '</span>' : '') + '</div>'
+      + '<div class="bar">' + rows.map(r => '<i style="width:' + (r[1] / tot * 100) + '%"></i>').join('') + '</div><div class="cnt">사이트 글자 짝 ' + tot + '개 중 ' + n + '개 (' + Math.round(n / tot * 100) + '%)</div>' + kps(ex, j ? 4 : 3) + '</div>'; });
+  return card('final', '받침 규칙 (가장 쉬워요)', h + '</div>', '①');
+};
+
+/* ---------- 4. 첫소리 규칙 ---------- */
+const IG = [
+  ['거의 그대로', [['b', ''], ['p', ''], ['m', ''], ['g', ''], ['h', ''], ['s', ''], ['n', ''], ['y', '병음 y·w로 시작하면 한국어는 대개 ㅇ'], ['zh', ''], ['sh', '']]],
+  ['알아 두면 좋은 차이', [['f', '한국어에는 f 소리가 없어서 ㅂ(가끔 ㅍ)'], ['k', '한국 한자어에는 ㅋ이 거의 없어요 → ㄱ'], ['r', '예외 없이 ㅇ (rén 인, rè 열)'], ['w', 'ㅇ 아니면 ㅁ (wài 외 / wén 문)'],
+    ['l', 'ㄹ, 낱말 첫머리에서는 ㅇ·ㄴ (lǚxíng 여행, lùshang 노상 — 두음 법칙)'], ['d', 'ㄷ 아니면 ㅈ (dà 대 / diàn 전·dì 제)'], ['t', 'ㄷ·ㅌ 아니면 ㅈ·ㅊ (tóng 동 / tǐ 체)']]],
+  ['한 가지로 안 정해지는 소리', [['j', 'ㄱ이 가장 많고, 다음이 ㅈ'], ['q', 'ㄱ 아니면 ㅈ·ㅊ'], ['x', 'ㅅ 아니면 ㅎ (xīn 신 / xué 학)'], ['ch', 'ㅊ·ㅅ·ㅈ 여러 가지'], ['z', ''], ['c', '']]]];
+const secInitial = () => {
+  let h = '<p class="lead">첫소리는 받침보다 덜 정확해요. 그래도 아래처럼 <b>자주 나오는 짝</b>이 있어요. 줄을 누르면 예가 나와요.</p>';
+  IG.forEach(([g, list]) => { h += '<div class="igh">' + esc(g) + '</div>';
+    list.forEach(([p, note]) => { const rows = D.ini[p]; if (!rows) return; const tot = rows.reduce((a, r) => a + r[1], 0);
+      h += '<details class="ini"><summary><span class="pi">' + p + '</span><span><span class="lg">' + rows.filter(r => r[1] >= 2 || r === rows[0]).slice(0, 4).map(r => '<span><b>' + r[0] + '</b> ' + r[1] + '</span>').join('') + '</span>'
+        + '<div class="bar">' + rows.map(r => '<i style="width:' + (r[1] / tot * 100) + '%"></i>').join('') + '</div></span></summary>'
+        + (note ? '<div class="sub">' + esc(note) + '</div>' : '')
+        + '<div class="bx">' + rows.filter(r => r[1] >= 2 || r === rows[0]).slice(0, 4).map(([k, n, ex]) => '<div class="t">' + p + ' → ' + k + ' (' + n + '개)</div>' + kps(ex, 4)).join('') + '</div></details>'; }); });
+  return card('initial', '첫소리 규칙', h, '②');
+};
+
+/* ---------- 5. 소리 짝 하나 → 단어 여러 개 ---------- */
+let hubAll = false;
+const secHub = () => {
+  const list = D.groups.filter(g => g[2].length >= 4), show = hubAll ? list : list.slice(0, 8);
+  let h = '<p class="lead">소리 짝 하나(예: 국 = guó)를 알면 단어가 줄줄이 따라와요. 사이트에서 네 단어 이상 나오는 짝이에요. 짝이 같아도 글자는 다를 수 있지만(자 = zi: 한자·자유·사자의 ‘자’는 서로 다른 글자) 소리 대응은 그대로예요.</p>';
+  show.forEach(([p, k, ws]) => { h += '<div class="hub"><div class="hh"><span class="hk">' + esc(k) + '</span><span class="hp">= ' + esc(p) + '</span><span class="hn">단어 ' + ws.length + '개</span></div>' + kps(ws, 8) + '</div>'; });
+  if (list.length > 8) h += '<button class="btn ghost" type="button" data-hub style="width:100%">' + (hubAll ? '접기' : '더 보기 (' + list.length + '개 모두)') + '</button>';
+  return card('hub', '소리 짝 하나로 단어 넓히기', h, '③');
+};
+
+/* ---------- 6. 하나 ↔ 여럿 ---------- */
+const SEONG = [['chéng', '이룰 성', [['chénggōng', 0], ['chéngjì', 0]]], ['shēng', '소리 성', [['shēngdiào', 0]]], ['xìng', '성품 성', [['xìnggé', 0]]], ['xīng', '별 성', [['Sānxīng', 1]]]];
+const secFan = () => {
+  let h = '<p class="lead">한국어 소리는 같아도 <b>글자가 다르면</b> 병음이 달라요. 예를 들어 ‘성’은 네 가지 글자가 있어요.</p>'
+    + '<div class="fan"><div class="src">성</div><div class="br">' + SEONG.map(([p, hun, ex]) => '<div><span class="to">' + p + '<span class="hun">' + esc(hun) + '</span></span>' + kps(ex, 2) + '</div>').join('') + '</div></div>';
+  h += '<div class="igh">한국어 소리 하나 → 병음 여러 개</div>';
+  D.mk.filter(x => x[0] !== '성').slice(0, 3).forEach(([k, br]) => { h += '<div class="fan"><div class="src">' + esc(k) + '</div><div class="br">' + br.map(([p, ex]) => '<div><span class="to">' + esc(p) + '</span>' + kps(ex, 1) + '</div>').join('') + '</div></div>'; });
+  h += '<div class="igh">병음 하나 → 한국어 여러 개 (성조 빼고)</div>';
+  D.mp.slice(0, 2).forEach(([p, br]) => { h += '<div class="fan"><div class="src p">' + esc(p) + '</div><div class="br">' + br.map(([k, ex]) => '<div><span class="to">' + esc(k) + '</span>' + kps(ex, 1) + '</div>').join('') + '</div></div>'; });
+  return card('fan', '같은 소리, 다른 글자', h, '④');
+};
+
+/* ---------- 7. 뜻이 다른 말 ---------- */
+const secWarn = () => { const ws = D.words.filter(w => w.note && w.note[0] === '⚠');
+  return card('warn', '⚠ 소리는 닮았는데 뜻이 달라요', '<p class="lead">한자는 같아도 중국어에서 뜻이 바뀐 말이에요. 한국어 뜻으로 쓰면 틀려요.</p>'
+    + ws.map(w => '<div style="margin:8px 0">' + kp(w.py, null, {ko: 1}) + '<div class="cnt" style="margin-top:3px">' + esc(w.note.replace(/^⚠\s*/, '')) + '</div></div>').join(''), '⑤'); };
+
+/* ---------- 8. 연습 ---------- */
+const QK = 'tsc-kr-quiz';
+let qopt = Object.assign({dir: 'k2p'}, T.load(QK, {})), Q = null;
+const QPOOL = D.words.filter(w => w.m);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const qStart = () => { Q = {list: shuffle(QPOOL).slice(0, 10), i: 0, ok: 0, miss: []}; qDraw(); };
+const qDraw = () => {
+  const box = $('#quiz'); if (!box) return;
+  if (!Q) { box.innerHTML = '<p class="lead">한국어 한자어를 보고 병음을 고르거나(받침·첫소리 규칙으로 짐작해 봐요), 병음을 보고 한국어를 골라요. 10문제씩.</p>'
+    + '<div class="seg2">' + [['k2p', '한국어 → 병음'], ['p2k', '병음 → 한국어']].map(([d, t]) => '<button type="button" data-dir="' + d + '" aria-pressed="' + (qopt.dir === d) + '">' + t + '</button>').join('') + '</div>'
+    + '<button class="btn primary" type="button" data-qgo style="width:100%;margin-top:6px">시작하기</button>'; return; }
+  if (Q.i >= Q.list.length) { box.innerHTML = '<div class="qk">' + Q.ok + ' / ' + Q.list.length + '</div><div class="qs">' + (Q.ok === Q.list.length ? '🎉 모두 맞혔어요!' : '틀린 단어를 다시 봐요') + '</div>'
+    + (Q.miss.length ? '<div class="kps" style="justify-content:center">' + Q.miss.map(w => kp(w.py, null, {ko: 1})).join('') + '</div>' : '')
+    + '<button class="btn primary" type="button" data-qgo style="width:100%;margin-top:12px">다시 10문제</button><button class="btn ghost" type="button" data-qhome style="width:100%;margin-top:6px">처음으로</button>'; return; }
+  const w = Q.list[Q.i], n = w.m.length;
+  const pool = QPOOL.filter(x => x !== w && x.kr !== w.kr && x.py !== w.py);
+  const same = shuffle(pool.filter(x => x.m.length === n)), opts = shuffle([w, ...same.slice(0, 3)]);
+  const k2p = qopt.dir === 'k2p';
+  Q.cur = {w, opts, done: false};
+  box.innerHTML = '<div class="row" style="justify-content:space-between"><span class="small muted">' + (Q.i + 1) + ' / ' + Q.list.length + '</span><span class="small muted">맞힘 ' + Q.ok + '</span></div>'
+    + '<div class="qk">' + esc(k2p ? w.kr : w.py) + '</div><div class="qs">' + (k2p ? '어떤 병음일까요?' : '어떤 한국어 한자어와 닮았을까요?') + '</div>'
+    + '<div class="qo">' + opts.map((o, i) => '<button type="button" data-qo="' + i + '">' + esc(k2p ? o.py : o.kr) + '</button>').join('') + '</div><div class="qres" id="qres"></div>';
+};
+const qPick = i => { const c = Q.cur; if (c.done) return; c.done = true; const right = c.opts[i] === c.w;
+  if (right) Q.ok++; else Q.miss.push(c.w);
+  document.querySelectorAll('[data-qo]').forEach((b, j) => { if (c.opts[j] === c.w) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+  $('#qres').innerHTML = '<div class="kps" style="justify-content:center">' + kp(c.w.py, null, {ko: 1}) + '</div>' + (c.w.note ? '<div class="cnt" style="text-align:center">' + esc(c.w.note.replace(/^⚠\s*/, '')) + '</div>' : '')
+    + '<button class="btn primary" type="button" data-qnext style="width:100%;margin-top:10px">' + (Q.i + 1 < Q.list.length ? '다음 ›' : '결과 보기') + '</button>'; };
+const secQuiz = () => card('quiz', '🎯 연습: 짐작해서 고르기', '<div id="quiz"></div>', '⑥');
+
+/* ---------- 9. 전체 목록 ---------- */
+const secList = () => { const cats = [...new Set(D.words.map(w => w.c))];
+  return card('list', '전체 목록 (' + D.words.length + '개)', '<p class="lead">사이트 단어 중 한국어 한자어와 소리가 닮은 말이에요(외래어 몇 개 포함). 단어를 누르면 뜻·발음 창이 열려요.</p>'
+    + cats.map(c => '<details class="ini"><summary style="grid-template-columns:1fr"><b>' + esc(c) + ' <span class="cnt">' + D.words.filter(w => w.c === c).length + '</span></b></summary><div class="kps">' + D.words.filter(w => w.c === c).map(w => kp(w.py, null, {ko: 1})).join('') + '</div></details>').join(''), '⑦'); };
+
+const view = $('#view');
+const draw = () => { view.innerHTML = secSummary() + secOrigin() + secFinal() + secInitial() + secHub() + secFan() + secWarn() + secQuiz() + secList(); qDraw(); };
+view.addEventListener('click', e => {
+  const b = e.target.closest('[data-hub],[data-dir],[data-qgo],[data-qo],[data-qnext],[data-qhome]'); if (!b) return;
+  if (b.dataset.hub !== undefined) { hubAll = !hubAll; const c = view.querySelector('[data-id=hub]'); c.outerHTML = secHub(); if (!hubAll) view.querySelector('[data-id=hub]').scrollIntoView(); return; }
+  if (b.dataset.dir) { qopt.dir = b.dataset.dir; T.save(QK, qopt); qDraw(); return; }
+  if (b.dataset.qgo !== undefined) { qStart(); return; }
+  if (b.dataset.qhome !== undefined) { Q = null; qDraw(); return; }
+  if (b.dataset.qo !== undefined) { qPick(+b.dataset.qo); return; }
+  if (b.dataset.qnext !== undefined) { Q.i++; qDraw(); $('#quiz').closest('.card').scrollIntoView({block: 'start'}); scrollBy(0, -T.topOff()); }
+});
+draw();
+</script>
+</body>
+</html>
