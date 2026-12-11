@@ -849,7 +849,6 @@ const openSearch = () => {
 T.onFind = null;
 const findParse = () => { const m = location.hash.match(/^#find=([^&]*)&k=(\w)&py=(.*)$/); if (!m) return null;
   try { return {loc: decodeURIComponent(m[1]), k: m[2], py: decodeURIComponent(m[3])}; } catch (e) { return null; } };
-const sayNorm = el => pyNorm([...el.querySelectorAll('.line.py')].map(l => l.textContent).join(' '));
 const findTarget = (f, el) => {
   const view = document.getElementById('view') || document.body, roots = el ? [el, view] : [view];
   const want = pyNorm(f.py);
@@ -863,9 +862,12 @@ const findTarget = (f, el) => {
       const c = [...root.querySelectorAll('.card')].find(x => { const l = x.querySelector('.card-head .label'); return l && l.textContent.trim() === f.py.trim(); });
       if (c) return c;
     } else {
-      const says = [...root.querySelectorAll('.say')].filter(x => x.querySelector('.line.py'));
-      const c = says.find(x => sayNorm(x) === want) || says.find(x => { const n = sayNorm(x); return n && n.includes(want); }) || says.find(x => { const n = sayNorm(x); return n.length > 6 && want.includes(n); });
-      if (c) return c.closest('.saywrap') || c;
+      /* 여러 문장 답변은 .saywrap 하나에 .say 여러 개 → 묶어서 비교. 같으면 그것, 아니면 찾는 문장을 품은 것, 아니면 찾는 문장에 가장 길게 들어가는 것 */
+      const units = [...new Set([...root.querySelectorAll('.say')].filter(x => x.querySelector('.line.py')).map(x => x.closest('.saywrap') || x))]
+        .map(u => [u, pyNorm([...(u.matches('.say') ? [u] : u.querySelectorAll('.say'))].flatMap(x => [...x.querySelectorAll('.line.py')]).map(l => l.textContent).join(' '))]);
+      let c = units.find(([, n]) => n === want) || units.filter(([, n]) => n && n.includes(want)).sort((x, y) => x[1].length - y[1].length)[0]
+        || units.filter(([, n]) => n.length > 6 && want.includes(n)).sort((x, y) => y[1].length - x[1].length)[0];
+      if (c) return c[0];
     }
   }
   return el || null;
