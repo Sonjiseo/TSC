@@ -721,6 +721,7 @@ const GTIPS = [
   [['yǒu'], /있다/, '곳 + yǒu + 물건(무엇이 있는지): Zhuōzi shang yǒu yì běn shū. 물건 + zài + 곳(어디에 있는지): Shū zài zhuōzi shang.', 'b09:1'],
   [['chuān qilai', 'kàn qilai', 'kàn qǐlai'], null, '동사 + qilai = ~해 보니, ~하기에(해 본 느낌). 공식: 동사 + qilai + 형용사 — chuān qilai hěn shūfu (입어 보니 편해요), kàn qilai hěn lèi (보기에 피곤해 보여요), chī qilai hěn hǎochī (먹어 보니 맛있어요). 동사 뒤 qilai는 가볍게(경성) 읽어요. 혼자 쓴 qǐlái는 ‘일어나다’.', null],
   [['wǎngshàng', 'shàngwǎng'], null, 'wǎngshàng = 인터넷(에서), 장소 말: zài wǎngshàng mǎi (인터넷에서 사요). 동사 ‘인터넷을 하다’는 순서를 바꿔 shàngwǎng: Wǒ měitiān shàngwǎng. (매일 인터넷을 해요)', null],
+  [['yòng', 'búyòng', 'bú yòng', 'méi yòng'], null, 'yòng = 쓰다: yòng xìnyòngkǎ (신용카드를 써요). búyòng + 동사 = ~할 필요 없다: búyòng dài xiànjīn (현금을 가지고 다닐 필요 없어요). búyòng + 명사는 ‘안 써요’(습관): Wǒ búyòng xiànjīn. méi yòng은 두 가지 — 혼자 쓰면 ‘쓸모없다’: méi yòng de dōngxi (쓸모없는 물건), 뒤에 명사가 오면 ‘안 썼다’(지난 일): Zuótiān wǒ méi yòng xìnyòngkǎ. bù는 4성 yòng 앞이라 bú로 읽어요.', null],
   [['jǐ'], null, 'jǐ = 10보다 작을 것 같을 때, 세는 말과 함께(jǐ ge). 큰 수·값은 duōshao.', 'b07:4'],
 ];
 const gk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s.,?!]/g, '');
