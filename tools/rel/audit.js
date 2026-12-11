@@ -4,7 +4,7 @@
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const EXTRA = ['shàngbian', 'xiàbian', 'qiánbian', 'hòubian', 'zuǒbian', 'yòubian', 'lǐbian', 'wàibian']; // 문법 1권 09과 공식(위·아래·앞·뒤)
+const EXTRA = ['shàngbian', 'xiàbian', 'qiánbian', 'hòubian', 'zuǒbian', 'yòubian', 'lǐbian', 'wàibian', 'huìcān']; // 문법 1권 09과 공식(위·아래·앞·뒤) + 사용자 요청 짝(huìcān)
 const nk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’…·.,?!-]/g, '');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();

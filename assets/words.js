@@ -272,6 +272,7 @@ const REL = {
    REL_ADD = 사이트에 나오는 단어끼리 새로 찾은 짝(같은 단어가 REL에 있으면 그 칸에 더함, m = 뜻 조건) */
 const REL_OFF = new Set('zhīhòu ǎi qīng shàngchē xīngqīrì zhōngtóu gōngjiāochē fùqīn mǔqīn nánguò nánchī nánkàn wēixiǎn bái guān huán tǎoyàn ài fǎnduì dàodá jìde gùkè nèixiàng tuìkuǎn huàn'.split(' '));
 const REL_ADD = {
+  "jùcān": {"syn": [["huìcān", "후에이|찬", "회식하다"]], "note": "huìcān도 ‘회식(하다)’이에요. 회사 회식은 jùcān을 더 많이 써요."},
   "měi": {"m": "아름", "syn": [["měilì", "메이|리", "아름답다"]]},
   "měilì": {"syn": [["měi", "메이", "아름답다"]]},
   "shūfu": {"syn": [["shūshì", "슈|슬", "편안하다"]], "note": "shūshì는 장소·환경이 편안할 때 자주 써요(gānjìng shūshì)."},
