@@ -272,6 +272,8 @@ const REL = {
    REL_ADD = 사이트에 나오는 단어끼리 새로 찾은 짝(같은 단어가 REL에 있으면 그 칸에 더함, m = 뜻 조건) */
 const REL_OFF = new Set('zhīhòu ǎi qīng shàngchē xīngqīrì zhōngtóu gōngjiāochē fùqīn mǔqīn nánguò nánchī nánkàn wēixiǎn bái guān huán tǎoyàn ài fǎnduì dàodá jìde gùkè nèixiàng tuìkuǎn huàn'.split(' '));
 const REL_ADD = {
+  "jūzhù": {"syn": [["zhù", "주", "살다"]], "note": "jūzhù(거주하다)는 글말이에요. 질문에 jūzhù가 나와도 말할 때는 zhù zài …(~에 살아요)로 답해요."},
+  "zhù": {"m": "살", "syn": [["jūzhù", "쥐|주", "거주하다"]], "note": "회화에서는 zhù를 써요. jūzhù(거주하다)는 시험 질문·글에 나오는 공식적인 말이에요."},
   "jùcān": {"syn": [["huìcān", "후에이|찬", "회식하다"]], "note": "huìcān도 ‘회식(하다)’이에요. 회사 회식은 jùcān을 더 많이 써요."},
   "měi": {"m": "아름", "syn": [["měilì", "메이|리", "아름답다"]]},
   "měilì": {"syn": [["měi", "메이", "아름답다"]]},
