@@ -65,6 +65,9 @@ TSC(중국어 말하기 시험) 파트별 연습용 정적 사이트. GitHub Pag
 - 병음은 사전 표기 우선(2026-12-09 사용자 재확인): 동사 뒤 qilai는 경성 — 3부분·문법·단어장의 kàn qǐlai·kū qǐlai를 kàn qilai·kū qilai로 고침(3부분 note에 '교재: kàn qǐlai'). 5부분 원래 커피 답은 쓰지 않음(사용자 결정).
 - 1부분은 패턴 탭 없음. 4부분은 패턴 탭 이름이 '만능 문장'.
 
+## 배포가 안 될 때
+- GitHub Pages 배포는 Actions의 'pages build and deployment'. 확인: `gh api "repos/sonjiseo/TSC/actions/runs?per_page=3"` (사이트 주소·githubstatus.com은 이 환경에서 막힘). 2026-12-13: deploy 단계가 'Deployment failed, try again later'(GitHub 쪽 일시 오류)로 실패 → 실패한 단계 다시 실행은 대기열에서 멈춤(취소도 안 됨) → main에 새 커밋을 올려 새 배포를 시작함. 빈 커밋은 쓰지 않는다.
+
 ## 되돌릴 지점
 - `b5f9664` (2026-12-03, 꾸밈 관계 표시 작업 전). GitHub 태그는 이 환경에서 push가 막혀 커밋 번호로 기록.
 
