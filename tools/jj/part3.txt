@@ -499,7 +499,6 @@ wǒ | dì yī cì | bàomíng = 나는 | 처음 | 등록해
 shì de | wǒ | shì dì yī cì | bàomíng = 응 | 나는 | 처음이야 | 등록하는 게
 nǐ | yào xuéxí | shénme shíjiānduàn de | Hànyǔ kēmù = 너는 | 공부하려고 해 | 어느 시간대의 | 중국어 과목을?
 wǒ | yào xué | wǎnshang bā diǎn de = 나는 | 배우려고 해 | 저녁 8시 것을
-yīnwèi | wǒ | báitiān | yào shàngbān = 왜냐하면 | 나는 | 낮에 | 출근해야 해
 nǐ | huì shuō | jǐ mén wàiyǔ = 너는 | 말할 줄 알아 | 외국어 몇 개를?
 wǒ | huì shuō | liǎng mén wàiyǔ = 나는 | 말할 줄 알아 | 외국어 두 개를
 zhè cì Hànyǔ kǎoshì | hǎoxiàng | hěn róngyì | nǐ juéde ne = 이번 중국어 시험은 | ~인 것 같아 | 아주 쉬운 | 너는 어떻게 생각해?
