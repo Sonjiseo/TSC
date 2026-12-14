@@ -459,7 +459,8 @@ body.pitch .say .hg{line-height:2.2em;background-image:linear-gradient(to bottom
 .saywrap > .sv{position:absolute;top:26px;right:-8px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-size:15px;line-height:1;user-select:none;-webkit-user-select:none}
 .saywrap > .sv.on{background:var(--brand-soft);outline:2px solid var(--brand)}
 .saywrap.has-sv{min-height:58px}
-.reveal:not(.open) .saywrap > .sv,.qvoice .saywrap > .sv{display:none}
+.qvoice .saywrap > .sv{display:none}
+.reveal:not(.open) .saywrap > .sv{z-index:3;background:var(--surface);border:1px solid var(--line-strong)}
 .qvoice .saywrap.has-sv{min-height:0}
 .vrow .bm{width:34px;height:34px}
 .card-head .bm + .fold-btn,.card-head .bm{margin-left:auto}
