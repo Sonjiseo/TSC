@@ -548,7 +548,8 @@ document.addEventListener('toggle', e => { e.target.parentNode && e.target.paren
 T.koHTML = row => T.koLines(row).map(esc).join('<br>');
 T.sayHTML = (row, opt = {}) => {
   /* 문장마다 🔖 책갈피(오른쪽 위). 여러 줄 문장은 묶어서 하나 */
-  if (!opt.one && !opt.noBm && row && row.py && row.ko) return '<div class="saywrap">' + T.bmBtn({k: 's', py: row.py, hg: row.hg || '', tones: row.tones || null, ko: row.ko}) + T.sayHTML(row, Object.assign({}, opt, {noBm: true})) + '</div>';
+  if (!opt.one && !opt.noBm && row && row.py && row.ko) { const hz = opt.noVoice ? '' : T.hzOf(row);
+    return '<div class="saywrap' + (hz ? ' has-sv' : '') + '">' + T.bmBtn({k: 's', py: row.py, hg: row.hg || '', tones: row.tones || null, ko: row.ko}) + (hz ? T.svBtn(hz) : '') + T.sayHTML(row, Object.assign({}, opt, {noBm: true})) + '</div>'; }
   if (!opt.one) { const sp = T.splitRow(row); if (sp.length > 1) return sp.map(r => T.sayHTML(r, Object.assign({}, opt, {one: true}))).join(''); }
   /* 긴 문장은 쉼표마다 짝 — 화면에 그린 뒤 실제 폭을 재서 segFit이 다시 그린다 */
   if (!opt.noSeg && row.hg && row.tones && / /.test(row.py.trim())) { SEGROWS.push([row, opt]); return segHTML(row, opt, [row]).replace('<div class="say', '<div data-seg="' + (SEGROWS.length - 1) + '" class="say'); }
@@ -590,7 +591,6 @@ document.addEventListener('click', e => {
   if (!onText(rv, e.clientX, e.clientY)) { rv.classList.remove('open', 'hinted'); delete rv.dataset.hint; const hb2 = rv.querySelector('.hintbtn.step'); if (hb2) hb2.textContent = '💡 힌트'; }
 });
 
-/* 듣기(음성) 기능은 사용하지 않음 — 사용자 요청 */
 
 /* ---------- 타이머 ---------- */
 /* el 안에 원형 카운트다운. 반환: Promise (끝나면 true, 취소되면 false) */
@@ -668,6 +668,17 @@ document.addEventListener('click', e => {
     if (!T.speakZh('你好！我们开始吧。')) { const n = vr.closest('.vrate'); n && (n.querySelector('.vr-no').hidden = false); } return; }
   const s = e.target.closest('.qv-show'); if (s) { const q = s.closest('.qvoice'); q.querySelector('.qv-body').hidden = false; s.remove(); }
 });
+/* 문장 🔊 듣기(2026-12-14 사용자 요청 '학습에서도 질문·답변 재생'): T.sayHTML이 문장 묶음(.saywrap) 오른쪽 🔖 아래에 붙인다.
+   소리용 한자 = 문장의 hz(1·3·4·5부분·문법·단어장), 2부분은 질문만 P2HZ. 누르면 읽고, 읽는 중에 다시 누르면 멈춤. 속도는 보기 설정의 듣기 속도(settings.vrate). */
+T.hzOf = row => row.hz || (window.P2HZ && P2HZ[row.py]) || '';
+T.svBtn = hz => 'speechSynthesis' in window ? '<span class="sv" role="button" tabindex="0" aria-label="소리 듣기" data-sv="' + esc(hz) + '">🔊</span>' : '';
+let svOn = null;
+const svPlay = b => { const was = svOn; if (svOn) { svOn.classList.remove('on'); svOn = null; } T.stopZh(); if (was === b) return;
+  const v = T.zhVoice(); if (!v) { T.toast('이 휴대폰에서 중국어 목소리를 찾지 못했어요. 설정 → 텍스트 음성 변환에서 중국어 음성 데이터를 받아 주세요.'); return; }
+  const u = new SpeechSynthesisUtterance(b.dataset.sv.replace(/[\/\s]/g, '')); u.voice = v; u.lang = v.lang; u.rate = +settings.vrate || 1;
+  u.onend = u.onerror = () => { b.classList.remove('on'); if (svOn === b) svOn = null; }; b.classList.add('on'); svOn = b; speechSynthesis.speak(u); };
+document.addEventListener('click', e => { const b = e.target.closest('.sv[data-sv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); svPlay(b); }, true);
+document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.sv[data-sv]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); svPlay(b); } });
 /* 실전 질문 듣기 속도 (2026-12-08 사용자 요청): 실전 시작 화면에서 고르고, 누르면 그 속도로 한 번 들려줌. settings.vrate */
 T.VRATES = [[0.6, '아주 느리게'], [0.8, '느리게'], [1, '보통'], [1.2, '빠르게']];
 T.rateHTML = () => settings.voice ? '<div class="vrate"><p class="small muted" style="margin:12px 0 4px">🔊 질문 듣기 속도 (누르면 들려줘요)</p><div class="row" style="gap:6px;flex-wrap:wrap">' +
@@ -952,6 +963,9 @@ T.topbar = ({title, sub, home = '../'}) => {
   sheet.innerHTML = '<div class="panel"><div class="set-top"><h3>보기 설정</h3><button class="btn ghost" type="button" data-close>닫기</button></div>' +
     sec('공부 방식') + tg('cover', '답을 가리고 시작', '먼저 말해 본 뒤 눌러서 확인해요.') +
     (T.VOICE ? tg('voice', '실전 질문 소리로 듣기', '휴대폰의 중국어 목소리로 질문을 읽어요. 소리 → 눌러서 병음 → 한 번 더 누르면 뜻. 중국어 목소리가 없으면 소리 없이 병음부터 보여요.') : '') +
+    ('speechSynthesis' in window ? '<div class="vrate set-rate"><div class="small" style="margin:8px 0 4px">🔊 듣기 속도 <span class="muted">문장 옆 🔊·실전 질문 소리</span></div><div class="row" style="gap:6px;flex-wrap:wrap">' +
+      T.VRATES.map(([r, l]) => '<button class="chip" type="button" data-vrate="' + r + '" aria-pressed="' + (r === (+settings.vrate || 1)) + '">' + l + '</button>').join('') +
+      '</div><p class="small muted vr-no" hidden style="margin:4px 0 0">이 기기에서 중국어 목소리를 찾지 못했어요.</p></div>' : '') +
     sec('보이는 글자') + tg('py', '병음 보기') + tg('hg', '한글 발음 보기', '위의 선이 성조: ─1성 ／2성 ⌄3성 ＼4성') +
     tg('pitch', '성조 높낮이 표시', '한글 크기·높이로 성조 표시 (4성 크게·3성 작게)') + tg('brk', '끊어 읽기 표시', '/ 에서 잠깐 쉬어 읽어요.') +
     sec('병음 단어 색 <span class="muted">종류마다 켜고 끄기</span>') +
