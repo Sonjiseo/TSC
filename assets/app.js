@@ -948,7 +948,7 @@ T.markKeys = root => (root || document).querySelectorAll('[data-keys]').forEach(
 });
 
 /* ---------- 상단 바 + 설정 시트 ---------- */
-T.topbar = ({title, sub, home = '../'}) => {
+T.topbar = ({title, sub, home = '../', reset}) => {
   const bar = document.createElement('header');
   bar.className = 'topbar';
   bar.innerHTML = '<div class="wrap">' + (home ? '<a class="icon-btn" href="' + home + '" aria-label="처음 화면">' + I.home + '</a>' : '') +
@@ -974,15 +974,24 @@ T.topbar = ({title, sub, home = '../'}) => {
     tg('pat', '패턴 형광펜', '배운 틀(yǐjīng … le, yīnwèi … suǒyǐ 등)이 나오면 노란 형광펜. 누르면 뜻이 나와요.') +
     (T.JJ ? tg('jj', '직독직해 보기', '병음을 뜻 덩어리로 나누고 아래에 한국어 뜻을 중국어 순서대로 보여 줘요. (꾸밈 화살표는 이때 안 보여요)') : '') +
     (T.MODS ? tg('mod', '꾸밈 관계 표시', '꾸미는 말 위에 선 + 꾸밈받는 말을 가리키는 화살표. 점선 상자는 문장 전체를 꾸미는 말(때·조건·들은 말).') : '') +
+    (reset ? sec('체크 표시 초기화') + '<p class="set-note" style="margin-top:0">✓ 외웠어요 · ✗ 틀렸어요 표시를 모두 지워요. 지운 뒤에는 되돌릴 수 없어요.</p><div class="row set-reset" style="gap:6px;flex-wrap:wrap">' +
+      reset.map(([k, l]) => '<button class="btn ghost" style="border:1px solid var(--line-strong)" type="button" data-reset="' + esc(k) + '" data-label="' + esc(l) + '">↺ ' + esc(l) + ' <small class="muted" data-rc="' + esc(k) + '"></small></button>').join('') + '</div>' : '') +
     sec('화면 테마') + '<div class="seg set-seg" data-theme-seg>' + [['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (settings.theme === v) + '">' + l + '</button>').join('') + '</div>' +
     '</div>';
   document.body.append(sheet);
-  const open = () => sheet.classList.add('open'), close = () => sheet.classList.remove('open');
+  /* 체크 표시 개수: 시트를 열 때마다 새로 셈 (2026-12-15 사용자 요청 '체크 표시 초기화') */
+  const rcount = () => T.$$('[data-rc]', sheet).forEach(e => { const k = e.dataset.rc; e.textContent = '✓' + T.progress(k).count() + ' ✗' + T.progress(k + '-x').count(); });
+  const open = () => { rcount(); sheet.classList.add('open'); }, close = () => sheet.classList.remove('open');
   T.$('#open-settings').onclick = open;
   T.$('#open-search').onclick = openSearch;
   sheet.addEventListener('click', e => {
     if (e.target === sheet || e.target.closest('[data-close]')) close();
     const tb = e.target.closest('[data-theme-seg] button');
+    const rb = e.target.closest('[data-reset]');
+    if (rb) { const k = rb.dataset.reset;
+      if (!confirm(rb.dataset.label + '의 ✓·✗ 표시를 모두 지울까요?\n지운 뒤에는 되돌릴 수 없어요.')) return;
+      [k, k + '-x'].forEach(x => { try { localStorage.removeItem('tsc-progress-' + x); } catch (er) {} delete PROG[x]; });
+      location.reload(); return; }
     if (tb) { T.setSetting('theme', tb.dataset.v); T.$$('[data-theme-seg] button', sheet).forEach(b => b.setAttribute('aria-pressed', b === tb)); }
   });
   sheet.addEventListener('change', e => { const k = e.target.dataset.set; if (k) T.setSetting(k, e.target.checked); });
