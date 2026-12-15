@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 약점 노트</title>
+<meta name="description" content="학습하면서 자주 틀리거나 더듬은 단어·표현을 묶음별로 모아 가리고 외우기">
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/pos.js"></script>
+<script src="../assets/words.js"></script>
+<script src="data.js"></script>
+<style>
+.wk{padding:12px 0;border-top:1px solid var(--line)}
+.wk:first-of-type{border-top:0}
+.wk-h{display:flex;align-items:center;gap:6px}
+.wk-ko{flex:1;min-width:0;font-size:16px;font-weight:700}
+.wk .reveal{margin-top:8px}
+.wk .word{display:block}
+.wk .reveal:not(.open){min-height:0}
+.wk-more{margin-top:6px}
+.wk-note{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.wk-ex{display:block;margin-top:8px;padding:8px 10px;border:1px dashed var(--line-strong);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px}
+.wk-ex .p{color:var(--brand-text);font-weight:600}
+.wk-ex .k{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.wk-ex .s{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.gsub{margin:-4px 0 4px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">📌 내 약점 노트</div>
+    <h1>자주 틀리거나 더듬은 것</h1>
+    <p>한국어를 보고 먼저 말해 본 뒤 눌러서 확인해요. 예문을 누르면 그 문장이 있는 자리로 가요. ✓ 외웠어요 · ✗ 틀렸어요</p>
+  </section>
+  <div id="view"></div>
+  <p class="foot">손글씨 정리(2026-12-15)를 옮겼어요. 더 생기면 보내 주세요.</p>
+</main>
+<script>
+const T = TSC, {esc, $} = T;
+T.topbar({title: '내 약점 노트', sub: 'TSC 중국어 말하기', reset: [['weak', '약점 노트']]});
+T.save('tsc-last', {href: 'weak/', name: '내 약점 노트'});
+const G = window.WEAK, ALL = G.flatMap(g => g.items);
+const prog = T.progress('weak');
+const view = $('#view');
+let onlyWrong = false;
+const exHref = e => '../' + e[3] + (e[4] ? '#find=' + encodeURIComponent(e[4]) + '&k=s&py=' + encodeURIComponent(e[0]) : '');
+const info = x => { const t = T.sandhi(x.tones); let k = 0; return {py: x.py, hg: x.hg.replaceAll('|', ''), parts: x.hg.split(/[| ]+/).filter(Boolean).map(c => [c, t[k++] || 0]), ko: x.ko}; };
+function summary(){ const s = T.load('tsc-summary', {}); s.weak = {done: prog.count(ALL.map(x => x.id)), total: ALL.length}; T.save('tsc-summary', s); }
+function render(){
+  const done = prog.count(ALL.map(x => x.id));
+  const wrongN = ALL.filter(x => T.markState('weak', x.id) === 'wrong').length;
+  let h = '<div class="card"><div class="row"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + ALL.length + '개 외움</span></div></div><div class="progress" style="margin-top:10px"><i style="width:' + (done / ALL.length * 100) + '%"></i></div>' +
+    '<div class="row" style="margin-top:10px">' + T.wrongToggle(onlyWrong, wrongN) + '</div></div>';
+  G.forEach(g => {
+    const items = g.items.filter(x => !onlyWrong || T.markState('weak', x.id) === 'wrong');
+    if (!items.length) return;
+    h += '<article class="card" data-id="' + g.id + '"><div class="card-head"><span class="label">' + esc(g.t) + '</span><span class="badge">' + prog.count(g.items.map(x => x.id)) + '/' + g.items.length + '</span></div>' +
+      (g.n ? '<p class="gsub">' + esc(g.n) + '</p>' : '') +
+      items.map(x => '<div class="wk" data-q="' + esc(x.id) + '"><div class="wk-h"><span class="wk-ko">' + esc(x.ko) + '</span>' + T.markBtns('weak', x.id) + '</div>' +
+        T.revealHTML(T.wordChip(info(x))) +
+        (x.note || x.ex ? '<details class="more wk-more"><summary>' + (x.note ? '메모' : '') + (x.note && x.ex ? ' · ' : '') + (x.ex ? '예문' : '') + '</summary>' +
+          (x.note ? '<p class="wk-note">' + esc(x.note) + '</p>' : '') +
+          (x.ex ? '<a class="wk-ex" href="' + esc(exHref(x.ex)) + '"><span class="p">' + esc(x.ex[0]) + '</span><span class="k">' + esc(x.ex[1]) + '</span><span class="s">예문 · ' + esc(x.ex[2]) + ' ›</span></a>' : '') + '</details>' : '') +
+        '</div>').join('') + '</article>';
+  });
+  if (onlyWrong && !wrongN) h += '<div class="card center muted">✗ 표시한 것이 없어요.</div>';
+  view.innerHTML = h;
+  summary();
+}
+view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; render(); } });
+T.onMark = () => { const y = scrollY; render(); scrollTo({top: y}); };
+render();
+</script>
+</body>
+</html>
