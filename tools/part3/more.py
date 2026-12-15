@@ -955,14 +955,14 @@ U18 += [
   note='의사 선생님과의 대화예요. nǎr bù shūfu? = 어디가 불편해요? → 아픈 곳 + téng. shì cóng zuótiān kāishǐ … de = 어제부터 시작된 거예요(shì…de 강조). gěi wǒ kāi yào ba = 약 처방해 주세요.'),
  dict(id='u18q9', title='다음 주 신입 직원이 온다고 할 때',
   q=('다음 주에 우리 회사에 신입 직원이 온대.', '听说:tīngshuō:듣자니 ~래 下:xià:다음 周:zhōu:주 / 我们:wǒmen 公司:gōngsī / 来:lái 新:xīn:새로운 职员:zhíyuán:직원 。'),
-  a=[('신입 직원은 남자래. 잘생기고 똑똑하고, 게다가 일하는 능력도 뛰어나.',
-      '新:xīn:새로운 职员:zhíyuán:직원 / 是:shì 男:nán:남자 的:de:~의 것 ， 又:yòu 帅:shuài:잘생기다 又:yòu 聪明:cōngming:똑똑하다 ， 而且:érqiě 工作:gōngzuò 能力:nénglì:능력 / 很:hěn 强:qiáng:강하다, 뛰어나다 。')],
-  note='yòu shuài yòu cōngming = 잘생기고 똑똑해요(사람 칭찬 만능 덩어리). gōngzuò nénglì hěn qiáng = 일하는 능력이 뛰어나요. nán de = 남자(인 사람). 교재: cōngmíng → 사전 표기 cōngming. 10번 답과 거의 같은 말이에요.'),
+  a=[('신입 직원은 남자래. 잘생기고 똑똑하고, 게다가 외국어도 잘해.',
+      '新:xīn:새로운 职员:zhíyuán:직원 / 是:shì 男:nán:남자 的:de:~의 것 ， 又:yòu 帅:shuài:잘생기다 又:yòu 聪明:cōngming:똑똑하다 ， 而且:érqiě 外语:wàiyǔ:외국어 很:hěn 好:hǎo 。')],
+  note='yòu shuài yòu cōngming = 잘생기고 똑똑해요(사람 칭찬 만능 덩어리). wàiyǔ hěn hǎo = 외국어를 잘해요(사용자 요청으로 교재 gōngzuò nénglì hěn qiáng 일하는 능력이 뛰어나요를 바꿨어요). nán de = 남자(인 사람). 교재: cōngmíng → 사전 표기 cōngming. 10번 답과 거의 같은 말이에요.'),
  dict(id='u18q10', title='새로 온 직원인지 오래된 직원인지 물을 때',
   q=('그 사람은 새로 온 사람이야, 아니면 오래된 직원이야?', '他:tā 是:shì 新:xīn:새로 来:lái 的:de:~의 것 / 还是:háishi:아니면 老:lǎo:오래된 员工:yuángōng:직원 ？'),
-  a=[('그 사람은 새로 왔어. 잘생기고 똑똑하고, 게다가 일하는 능력도 뛰어나.',
-      '他:tā 是:shì 新:xīn:새로 来:lái 的:de:~의 것 。 又:yòu 帅:shuài:잘생기다 又:yòu 聪明:cōngming:똑똑하다 ， 而且:érqiě 工作:gōngzuò 能力:nénglì:능력 / 很:hěn 强:qiáng:강하다, 뛰어나다 。')],
-  note='A háishi B? = A야, 아니면 B야? → 하나를 골라 tā shì A. xīn lái de = 새로 온 사람. 9번 답과 같은 덩어리예요. 교재: cōngmíng → 사전 표기 cōngming.'),
+  a=[('그 사람은 새로 왔어. 잘생기고 똑똑하고, 게다가 외국어도 잘해.',
+      '他:tā 是:shì 新:xīn:새로 来:lái 的:de:~의 것 。 又:yòu 帅:shuài:잘생기다 又:yòu 聪明:cōngming:똑똑하다 ， 而且:érqiě 外语:wàiyǔ:외국어 很:hěn 好:hǎo 。')],
+  note='A háishi B? = A야, 아니면 B야? → 하나를 골라 tā shì A. xīn lái de = 새로 온 사람. 9번 답과 같은 덩어리예요. 교재 끝 gōngzuò nénglì hěn qiáng은 wàiyǔ hěn hǎo로 바꿨어요(사용자 요청). 교재: cōngmíng → 사전 표기 cōngming.'),
 ]
 
 UNITS += [
