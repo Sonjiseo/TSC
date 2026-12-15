@@ -11,20 +11,32 @@
 <script src="../assets/words.js"></script>
 <script src="data.js"></script>
 <style>
-.wk{padding:12px 0;border-top:1px solid var(--line)}
-.wk:first-of-type{border-top:0}
-.wk-h{display:flex;align-items:center;gap:6px}
-.wk-ko{flex:1;min-width:0;font-size:16px;font-weight:700}
-.wk .reveal{margin-top:8px}
-.wk .word{display:block}
-.wk .reveal:not(.open){min-height:0}
-.wk-more{margin-top:6px}
-.wk-note{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
-.wk-ex{display:block;margin-top:8px;padding:8px 10px;border:1px dashed var(--line-strong);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px}
-.wk-ex .p{color:var(--brand-text);font-weight:600}
-.wk-ex .k{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.wk-ex .s{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.gsub{margin:-4px 0 4px;font-size:13px;color:var(--muted)}
+/* 시험 전 마지막 확인: 한 줄에 뜻 · 답(가림) · ✓✗ */
+.wtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wtop .stat{margin-right:auto}
+.wtop .stat b{font-size:22px}
+.wtop .chip{min-height:34px;padding:4px 10px}
+.wg{padding:10px 12px 4px}
+.wg .card-head{margin-bottom:2px}
+.wg .card-head .label{font-size:15px}
+.wr{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}
+.wr:first-of-type{border-top:0}
+.wr .mark{width:34px;height:34px}
+.wm{flex:1;min-width:0;cursor:pointer}
+.wko{font-size:14.5px;font-weight:700;line-height:1.35}
+.wa{margin-top:3px;border-radius:8px;padding:2px 6px;min-height:26px;line-height:1.35}
+.wa .py{font-size:16px;font-weight:650;color:var(--brand-text)}
+.wa .hgw{font-size:14px;margin-left:8px;color:var(--muted);white-space:nowrap;display:inline-block}
+.wr.hid .wa{background:var(--surface-2);border:1px dashed var(--line-strong);color:transparent}
+.wr.hid .wa *{visibility:hidden}
+.wr.hid .wa::before{content:'눌러서 확인';color:var(--muted);font-size:12.5px;position:absolute}
+.wa{position:relative}
+.wx{display:none;margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.wr.ex:not(.hid) .wx{display:block}
+.wx a{color:var(--brand-text);text-decoration:none;font-weight:600}
+.wx .k{color:var(--muted);font-weight:400}
+.wr.wrong .wko{color:var(--bad)}
+.wg .gsub{margin:0 0 2px;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -32,7 +44,7 @@
   <section class="hero">
     <div class="eyebrow">📌 내 약점 노트</div>
     <h1>자주 틀리거나 더듬은 것</h1>
-    <p>한국어를 보고 먼저 말해 본 뒤 눌러서 확인해요. 예문을 누르면 그 문장이 있는 자리로 가요. ✓ 외웠어요 · ✗ 틀렸어요</p>
+    <p>시험 전 마지막 확인 — 뜻을 보고 말해 본 뒤 눌러서 확인해요. 한 번 더 누르면 메모·예문이 나와요. ✓ 외웠어요 · ✗ 틀렸어요</p>
   </section>
   <div id="view"></div>
   <p class="foot">손글씨 정리(2026-12-15)를 옮겼어요. 더 생기면 보내 주세요.</p>
@@ -48,29 +60,41 @@ let onlyWrong = false;
 const exHref = e => '../' + e[3] + (e[4] ? '#find=' + encodeURIComponent(e[4]) + '&k=s&py=' + encodeURIComponent(e[0]) : '');
 const info = x => { const t = T.sandhi(x.tones); let k = 0; return {py: x.py, hg: x.hg.replaceAll('|', ''), parts: x.hg.split(/[| ]+/).filter(Boolean).map(c => [c, t[k++] || 0]), ko: x.ko}; };
 function summary(){ const s = T.load('tsc-summary', {}); s.weak = {done: prog.count(ALL.map(x => x.id)), total: ALL.length}; T.save('tsc-summary', s); }
+let hide = T.load('tsc-wk-hide', true);
+const exHTML = e => '<a href="' + esc(exHref(e)) + '">' + esc(e[0]) + '</a> <span class="k">' + esc(e[1]) + ' ›</span>';
+const rowHTML = x => { const i = info(x), st = T.markState('weak', x.id);
+  return '<div class="wr' + (hide ? ' hid' : '') + (st === 'wrong' ? ' wrong' : '') + '" data-q="' + esc(x.id) + '"><div class="wm"><div class="wko">' + esc(x.ko) + '</div>' +
+    '<div class="wa"><span class="py">' + esc(T.pinyinWithExpanded(x.py)) + '</span><span class="hgw">' + T.toneHTML(i.hg, i.parts) + '</span></div>' +
+    (x.note || x.ex ? '<div class="wx">' + (x.note ? esc(x.note) : '') + (x.note && x.ex ? '<br>' : '') + (x.ex ? '예) ' + exHTML(x.ex) : '') + '</div>' : '') + '</div>' +
+    T.markBtns('weak', x.id) + '</div>'; };
 function render(){
   const done = prog.count(ALL.map(x => x.id));
   const wrongN = ALL.filter(x => T.markState('weak', x.id) === 'wrong').length;
-  let h = '<div class="card"><div class="row"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + ALL.length + '개 외움</span></div></div><div class="progress" style="margin-top:10px"><i style="width:' + (done / ALL.length * 100) + '%"></i></div>' +
-    '<div class="row" style="margin-top:10px">' + T.wrongToggle(onlyWrong, wrongN) + '</div></div>';
+  let h = '<div class="card" style="padding:10px 12px"><div class="wtop"><div class="stat"><b>' + done + '</b><span class="muted">/ ' + ALL.length + ' 외움</span></div>' +
+    '<button class="chip" type="button" data-hide aria-pressed="' + hide + '">🙈 가리기</button>' + T.wrongToggle(onlyWrong, wrongN) + '</div>' +
+    '<div class="progress" style="margin-top:8px"><i style="width:' + (done / ALL.length * 100) + '%"></i></div></div>';
   G.forEach(g => {
     const items = g.items.filter(x => !onlyWrong || T.markState('weak', x.id) === 'wrong');
     if (!items.length) return;
-    h += '<article class="card" data-id="' + g.id + '"><div class="card-head"><span class="label">' + esc(g.t) + '</span><span class="badge">' + prog.count(g.items.map(x => x.id)) + '/' + g.items.length + '</span></div>' +
-      (g.n ? '<p class="gsub">' + esc(g.n) + '</p>' : '') +
-      items.map(x => '<div class="wk" data-q="' + esc(x.id) + '"><div class="wk-h"><span class="wk-ko">' + esc(x.ko) + '</span>' + T.markBtns('weak', x.id) + '</div>' +
-        T.revealHTML(T.wordChip(info(x))) +
-        (x.note || x.ex ? '<details class="more wk-more"><summary>' + (x.note ? '메모' : '') + (x.note && x.ex ? ' · ' : '') + (x.ex ? '예문' : '') + '</summary>' +
-          (x.note ? '<p class="wk-note">' + esc(x.note) + '</p>' : '') +
-          (x.ex ? '<a class="wk-ex" href="' + esc(exHref(x.ex)) + '"><span class="p">' + esc(x.ex[0]) + '</span><span class="k">' + esc(x.ex[1]) + '</span><span class="s">예문 · ' + esc(x.ex[2]) + ' ›</span></a>' : '') + '</details>' : '') +
-        '</div>').join('') + '</article>';
+    h += '<article class="card wg" data-id="' + g.id + '"><div class="card-head"><span class="label">' + esc(g.t) + '</span><span class="badge">' + prog.count(g.items.map(x => x.id)) + '/' + g.items.length + '</span></div>' +
+      (g.n ? '<p class="gsub">' + esc(g.n) + '</p>' : '') + items.map(rowHTML).join('') + '</article>';
   });
   if (onlyWrong && !wrongN) h += '<div class="card center muted">✗ 표시한 것이 없어요.</div>';
   view.innerHTML = h;
   summary();
 }
-view.addEventListener('click', e => { if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; render(); } });
-T.onMark = () => { const y = scrollY; render(); scrollTo({top: y}); };
+view.addEventListener('click', e => {
+  if (e.target.closest('[data-wrongonly]')) { onlyWrong = !onlyWrong; render(); return; }
+  if (e.target.closest('[data-hide]')) { hide = !hide; T.save('tsc-wk-hide', hide); render(); return; }
+  if (e.target.closest('a, .mark, .tw')) return;
+  const r = e.target.closest('.wr'); if (!r) return;
+  /* 가림 → 답 → 답 + 메모·예문 → (가리기 켜짐이면) 다시 가림 */
+  if (r.classList.contains('hid')) r.classList.remove('hid');
+  else if (r.querySelector('.wx') && !r.classList.contains('ex')) r.classList.add('ex');
+  else { r.classList.remove('ex'); if (hide) r.classList.add('hid'); }
+});
+T.onMark = (part, id) => { const r = view.querySelector('.wr[data-q="' + CSS.escape(id) + '"]'); if (r) r.classList.toggle('wrong', T.markState('weak', id) === 'wrong');
+  const done = prog.count(ALL.map(x => x.id)); const b = view.querySelector('.stat b'); if (b) b.textContent = done; const bar = view.querySelector('.progress i'); if (bar) bar.style.width = (done / ALL.length * 100) + '%'; summary(); };
 render();
 </script>
 </body>
