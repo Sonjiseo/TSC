@@ -22,7 +22,8 @@ GROUPS = [
  ]),
  ('modal', '🧭 하고 싶다·해야 한다·할 것이다', '동사 앞에 붙는 말 (영어로 외운 것 그대로 짝지었어요)', [
   ('xiǎng', '~하고 싶다 (want to)', '', 'wǒ xiǎng'),
-  ('dǎsuan', '~할 계획이다 (plan to)', '', 'dǎsuan'),
+  ('dǎsuan', '~할 계획이다 (plan to)', '= yǒu … de jìhuà. 할 일만 뒤에 붙이면 돼서 더 쉬워요.', 'dǎsuan'),
+  ('yǒu … de jìhuà', '~할 계획이 있다', '= dǎsuan. 순서가 달라요: Wǒ dǎsuan bānjiā = Wǒ yǒu bānjiā de jìhuà. 할 일이 de 앞에 와요.', 'bānjiā de jìhuà'),
   ('yào', '~하려고 하다 (be going to)', '하려는 마음 + 곧 할 일. ‘원하다’ 뜻도 있어요(Wǒ yào yì bēi kāfēi).', 'wǒ yào'),
   ('huì', '~할 것이다 (will)', '앞일 짐작·약속. ‘(배워서) 할 줄 알다’ 뜻도 있어요(Nǐ huì shuō jǐ mén wàiyǔ?).', 'wǒ huì cānjiā'),
   ('néng', '~할 수 있다 (can)', '능력·상황이 돼서 할 수 있다.', 'néng'),

@@ -521,7 +521,7 @@ T.openWord = info => {
   sheet.innerHTML = '<div class="panel" style="max-height:85vh;overflow:auto"><div class="row"><span class="badge">단어</span><span class="spacer"></span>' + T.bmBtn({k: 'w', py: info.py, hg: info.hg || '', parts: info.parts || [], ko: info.ko}) + '<button class="btn ghost" type="button" data-close>닫기</button></div>' +
     '<div class="say" style="margin-top:8px"><div class="line py" style="font-size:26px">' + esc(T.pinyinWithExpanded(info.py)) + '</div><div class="line hg" style="font-size:19px">' + T.toneHTML(info.hg, info.parts) + '</div></div>' +
     '<p class="ko" style="margin:6px 0 0">' + esc(info.ko) + '</p>' +
-    '<div class="wd-extra">' + T.wordExtraHTML(info) + (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') + (T.setOf(info) ? setHTML(T.setOf(info)) : '') + '</div>' +
+    '<div class="wd-extra">' + T.wordExtraHTML(info) + T.scalesOf(info).map(g => scaleHTML(g, info)).join('') + (T.setOf(info) ? setHTML(T.setOf(info)) : '') + '</div>' +
     sec('유의어 (비슷한 말)', r.syn) + sec('반의어 (반대말)', r.ant) + sec('함께 알면 좋은 말', r.rel) +
     (r.note ? '<div class="tip"><b>TIP</b><span>' + esc(r.note) + '</span></div>' : '') +
     '<h3>예문</h3>' + (ex.length ? ex.map(s => '<div style="margin-top:8px"><p class="small" style="margin:0;font-weight:650">' + esc(s.ko || '') + '</p><div class="reveal open" style="margin-top:4px">' + T.sayHTML(s) + '</div></div>').join('') : '<p class="small muted">이 파트에는 아직 이 단어가 들어간 문장이 없어요.</p>') +
@@ -603,11 +603,15 @@ const SCALES = [
   {t: '~ 중에 · 같은 뜻', keys: ['dāngzhōng', 'zhōng'], ko: /중에/,
     w: [['A zhōng', 'A 중에 (짧게, 말할 때 많이)'], ['A dāngzhōng', 'A 중에 (조금 또박또박)']],
     note: 'yì tiān dāngzhōng = yì tiān zhōng(하루 중에), shēnghuó zhōng = shēnghuó dāngzhōng(생활 중에). 앞에 zài를 붙여도 돼요: zài gōngzuò zhōng.'},
+  {t: '~할 계획이다 · 같은 뜻', keys: ['dǎsuan', 'jìhuà'], ko: /계획/,
+    w: [['dǎsuan + 할 일', '~할 계획이다 (짧고 쉬움, 추천)'], ['yǒu + 할 일 + de jìhuà', '~할 계획이 있다']],
+    note: 'Wǒ dǎsuan bānjiā = Wǒ yǒu bānjiā de jìhuà(이사할 계획이 있어요). jìhuà는 할 일이 de 앞에 와요. 질문 Nǐ yǒu shénme jìhuà?에도 Wǒ dǎsuan …으로 답하면 돼요.'},
   {t: '만약 ~면 · 같은 뜻', keys: ['rúguǒ'], ko: /만약/,
     w: [['rúguǒ A', '만약 A면'], ['A de huà', 'A면'], ['rúguǒ A de huà', '만약 A면 (둘 다)']], note: '세 가지 다 같은 뜻이에요. 뒤에 jiù를 붙여도 돼요: rúguǒ … jiù ….'},
 ];
 const sk = s => (s || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[\s'’…·.,?!-]/g, '');
-T.scaleOf = info => SCALES.find(g => g.keys.some(k => sk(k) === sk(info.py)) && (!g.ko || g.ko.test(info.ko || '')));
+T.scalesOf = info => SCALES.filter(g => g.keys.some(k => sk(k) === sk(info.py)) && (!g.ko || g.ko.test(info.ko || '')));
+T.scaleOf = info => T.scalesOf(info)[0];
 /* 말풍선 안 항목 담기(2026-12-09 사용자 요청): h 제목, x 글, w [[병음, 뜻]], n 메모, sc 화살표 */
 const tbm = (h, o) => T.bmBtn ? T.bmBtn(Object.assign({k: 't', h}, o)) : '';
 const scaleHTML = (g, info) => '<div class="tw-sc"><div class="tw-sh">🔁 바꿔 쓸 수 있는 말 · ' + esc(g.t) + tbm('🔁 바꿔 쓸 수 있는 말 · ' + g.t, {w: g.w.map(a => [a[0], a[1]]), n: g.note || '', sc: g.scale ? 1 : 0}) + '</div><div class="tw-sl">' +
@@ -807,7 +811,7 @@ document.addEventListener('click', e => {
     posHTML(info) + krHTML(info) + gtipHTML(info) +
     (r && r.note ? '<div class="small muted tw-nt" style="margin-top:4px">' + tbm('💡 ' + info.py, {x: r.note}) + '💡 ' + esc(r.note) + '</div>' : '') +
     (el.dataset.pat ? el.dataset.pat.split('|').map(x => '<div class="tw-pat">' + tbm('📐 패턴', {x}) + '📐 패턴 ' + esc(x) + '</div>').join('') : '') +
-    (T.scaleOf(info) ? scaleHTML(T.scaleOf(info), info) : '') +
+    T.scalesOf(info).map(g => scaleHTML(g, info)).join('') +
     (T.setOf(info) ? setHTML(T.setOf(info)) : '') +
     toneHTML(info) +
     '<button type="button" class="tw-more" data-more>' + (pairs ? '예문 · 비슷한 말 · 반대말' : '예문 보기') + ' ›</button>';
