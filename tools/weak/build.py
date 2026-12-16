@@ -17,7 +17,10 @@ HZ = re.compile(r'[一-鿿]')
 out, nex, ids = [], 0, set()
 for gid, gt, gn, items in GROUPS:
   g = {'id': gid, 't': gt, 'n': gn, 'items': []}
-  for py, ko, note, ex in items:
+  sec = ''
+  for it in items:
+    if isinstance(it, str): sec = it.lstrip('#'); continue  # 묶음 안 소제목
+    py, ko, note, ex = it
     assert not HZ.search(py + ko + note), py
     words = [w for w in re.split(r'[\s,]+', re.sub(r'[()…]', ' ', py)) if w and re.search(r'[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]', w) and not re.search(r'[가-힣+]', w)]
     hg, tones = [], []
@@ -29,7 +32,7 @@ for gid, gt, gn, items in GROUPS:
     e = find(ex or py) if ex != '' else None
     if ex != '' and not e: print('예문 없음:', py, '/', ex)
     if e: nex += 1
-    g['items'].append({'id': iid, 'py': py, 'hg': ' '.join(hg), 'tones': tones, 'ko': ko, 'note': note, 'ex': e and [e[1], e[2], e[3], e[4], e[5]]})
+    g['items'].append({'id': iid, 'py': py, 'hg': ' '.join(hg), 'tones': tones, 'ko': ko, 'note': note, 'ex': e and [e[1], e[2], e[3], e[4], e[5]], **({'sec': sec} if sec else {})})
   out.append(g)
 with open(os.path.join(ROOT, 'weak', 'data.js'), 'w') as f:
   f.write('// 내 약점 노트. tools/weak/data.py → build.py로 만든다(직접 고치지 않기).\nwindow.WEAK=' + json.dumps(out, ensure_ascii=False) + ';\n')
