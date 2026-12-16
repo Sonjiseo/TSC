@@ -66,6 +66,7 @@ GROUPS = [
   ('shàng zhōu', '지난주', 'shàng ge xīngqī라고도 해요. 다음 주는 xià zhōu(xià ge xīngqī).', 'shàng ge xīngqī'),
   ('yuè lái yuè', '점점 더', 'yuè lái yuè + 형용사: yuè lái yuè hǎo = 점점 좋아지다.', 'yuè lái yuè'),
   ('kànjiàn', '보다 (눈에 보였다)', '그냥 보는 kàn과 달리, 봐서 눈에 들어온 것: Nǐ kànjiàn wǒ de yǔsǎn le ma?', 'kànjiàn'),
+  ('zhíyuán', '직원', 'gōngsī zhíyuán 회사 직원 · yínháng zhíyuán 은행 직원 · xīn zhíyuán 신입 직원처럼 앞에 붙여 써요.', 'xīn zhíyuán'),
   ('zìjǐ', '스스로, 자기(본인)', '', 'zìjǐ'),
   ('jiějué', '해결하다', '', 'jiějué'),
   ('shàngsi', '상사', 'si는 가볍게(경성).', 'shàngsi'),

@@ -64,8 +64,8 @@ EX = {
 # 식당
 'rest:qǐngkè': [('今天我请客。','Jīntiān wǒ qǐngkè.','오늘은 제가 살게요.'),
                 ('谢谢你请客，下次我请你。','Xièxie nǐ qǐngkè, xià cì wǒ qǐng nǐ.','사 줘서 고마워. 다음엔 내가 살게.')],
-'rest:wèidào': [('这家饭馆儿的菜味道很好。','Zhè jiā fànguǎnr de cài / wèidào hěn hǎo.','이 식당 음식은 맛이 좋아요.'),
-                ('味道怎么样？','Wèidào zěnmeyàng?','맛이 어때요?')],
+'rest:wèidao': [('这家饭馆儿的菜味道很好。','Zhè jiā fànguǎnr de cài / wèidao hěn hǎo.','이 식당 음식은 맛이 좋아요.'),
+                ('味道怎么样？','Wèidao zěnmeyàng?','맛이 어때요?')],
 'rest:là': [('这个菜太辣了。','Zhège cài tài là le.','이 음식은 너무 매워요.'),
             ('我不能吃辣的。','Wǒ bù néng chī là de.','저는 매운 걸 못 먹어요.')],
 'rest:hǎochī': [('这个菜很好吃。','Zhège cài hěn hǎochī.','이 음식 맛있어요.'),
