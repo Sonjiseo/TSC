@@ -54,7 +54,7 @@ T.save('tsc-last', {href: 'listen/', name: '🚌 듣기 모드'});
 const L = window.LST, settings = T.settings;
 const PARTS = [['part1', '1부분 자기소개', 0], ['part3', '3부분 빠르게 답하기', 2], ['part4', '4부분 간단하게 답하기', 15], ['part5', '5부분 의견 제시하기', 30]];
 const pname = Object.fromEntries(PARTS.map(p => [p[0], p[1]]));
-const opt = Object.assign({parts: ['part3', 'part4'], off: [], think: 3, ko: 'off', multi: 'all', gap: 2}, T.load('tsc-listen', {}));
+const opt = Object.assign({parts: ['part3', 'part4'], off: [], think: 3, ko: 'off', rep: 1, multi: 'all', gap: 2}, T.load('tsc-listen', {}));
 const saveOpt = () => T.save('tsc-listen', opt);
 const view = $('#view');
 const uKey = (p, i) => p + '|' + i;
@@ -77,6 +77,8 @@ const say1 = (text, voice, rate, g) => new Promise(r => {
     if (Date.now() - t0 > lim) { speechSynthesis.cancel(); fin(); return; } setTimeout(k, 150); };
   setTimeout(k, 300); });
 const sayZh = async (hz, g) => { const v = T.zhVoice(); if (!v) return; for (const p of parts(hz)) { if (!alive(g)) return; await say1(p, v, +settings.vrate || 1, g); await wait(250, g); } };
+/* 중국어를 고른 횟수(1·2번)만큼 */
+const sayZhN = async (hz, g) => { for (let r = 0; r < (opt.rep === 2 ? 2 : 1) && alive(g); r++) { if (r) await wait(700, g); await sayZh(hz, g); } };
 const sayKo = async (ko, g) => { const v = koVoice(); if (!v || !ko) return; await say1(ko.replace(/\s*\(.*?\)/g, ''), v, 1, g); };
 
 /* ===== 화면 잠금 막기 ===== */
@@ -98,7 +100,9 @@ function drawSetup(){
     '<h3>질문 뒤 생각할 시간</h3><div class="row">' + [[0, '없음'], [3, '3초'], [5, '5초'], [10, '10초'], ['exam', '시험 준비 시간']].map(([v, l]) => chip('data-think', v, String(opt.think) === String(v), l)).join('') + '</div>' +
     '<p class="small muted" style="margin:4px 0 0">시험 준비 시간 = 1부분 0초 · 3부분 2초 · 4부분 15초 · 5부분 30초</p>' +
     '<h3>답변이 여러 개인 문항</h3><div class="row">' + chip('data-multi', 'all', opt.multi === 'all', '모두 듣기') + chip('data-multi', 'first', opt.multi === 'first', '첫 답만') + '</div>' +
-    '<h3>한국어 뜻도 읽어 줄까요?</h3><div class="row">' + chip('data-ko', 'off', opt.ko === 'off', '중국어만') + chip('data-ko', 'after', opt.ko === 'after', '답 뒤에 뜻') + chip('data-ko', 'both', opt.ko === 'both', '질문·답 모두 뜻') + '</div>' +
+    '<h3>한국어 뜻도 읽어 줄까요?</h3><div class="row">' + chip('data-ko', 'off', opt.ko === 'off', '중국어만') + chip('data-ko', 'first', opt.ko === 'first', '한국어 먼저 → 중국어') + chip('data-ko', 'after', opt.ko === 'after', '답 뒤에 뜻') + chip('data-ko', 'both', opt.ko === 'both', '질문·답 모두 뜻') + '</div>' +
+    (opt.ko === 'first' ? '<p class="small muted" style="margin:4px 0 0">질문도 답도 한국어 뜻을 먼저 듣고 중국어를 들어요.</p>' : '') +
+    '<h3>중국어는 몇 번 읽을까요?</h3><div class="row">' + chip('data-rep', 1, opt.rep === 1, '1번') + chip('data-rep', 2, opt.rep === 2, '2번') + '</div>' +
     (opt.ko !== 'off' && !koVoice() ? '<p class="small muted" style="margin:4px 0 0">이 기기에서 한국어 목소리를 찾지 못하면 뜻은 건너뛰어요.</p>' : '') +
     '<h3>문항 사이 쉬는 시간</h3><div class="row">' + [1, 2, 4].map(v => chip('data-gap', v, opt.gap === v, v + '초')).join('') + '</div>' +
     '<h3>듣기 속도</h3><div class="row">' + T.VRATES.map(([r, l]) => chip('data-rate', r, r === (+settings.vrate || 1), l, r + '배')).join('') + '</div>' +
@@ -115,6 +119,7 @@ view.addEventListener('click', e => {
   else if (d.multi) opt.multi = d.multi;
   else if (d.ko) opt.ko = d.ko;
   else if (d.gap) opt.gap = +d.gap;
+  else if (d.rep) opt.rep = +d.rep;
   else if (d.rate) { settings.vrate = +d.rate; T.save('tsc-settings', settings); const g = ++gen; sayZh('你好！我们开始吧。', g); }
   else if (b.id === 'go') { start(); return; }
   else return;
@@ -147,14 +152,16 @@ async function play(){
     const it = st.list[st.i]; st.count++;
     const ans = opt.multi === 'first' ? it.x.a.slice(0, 1) : it.x.a;
     drawItem(it, 'q', 'q');
-    await sayZh(it.x.q.hz, g); if (!alive(g)) return;
+    if (opt.ko === 'first') { await sayKo(it.x.q.ko, g); await wait(400, g); }
+    await sayZhN(it.x.q.hz, g); if (!alive(g)) return;
     if (opt.ko === 'both') { await wait(300, g); await sayKo(it.x.q.ko, g); }
     for (let s = thinkOf(it.p); s > 0 && alive(g); s--) { drawItem(it, 'think', 'q', s); await wait(1000, g); }
     if (!alive(g)) return;
     for (let k = 0; k < ans.length; k++) {
       drawItem(it, 'a', k); if (k) await wait(700, g);
-      await sayZh(ans[k].hz, g); if (!alive(g)) return;
-      if (opt.ko !== 'off') { await wait(300, g); await sayKo(ans[k].ko, g); }
+      if (opt.ko === 'first') { await sayKo(ans[k].ko, g); await wait(400, g); }
+      await sayZhN(ans[k].hz, g); if (!alive(g)) return;
+      if (opt.ko === 'after' || opt.ko === 'both') { await wait(300, g); await sayKo(ans[k].ko, g); }
     }
     if (!alive(g)) return;
     drawItem(it, 'gap', -1); await wait(opt.gap * 1000, g);
