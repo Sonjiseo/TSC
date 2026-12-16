@@ -339,8 +339,8 @@ nǐ|chángcháng|huàn|fàxíng|ma
 wǒ|chángcháng|huàn|fàxíng
 yǒushíhou|jiǎnfà|yǒushíhou|tàngfà
 nǐ|yì|tiān|dāngzhōng|shénme|shíhou|zuì|jízhōng
-wǒ|yì|tiān|dāngzhōng|hē|wán|kāfēi|yǐhòu|zuì|jízhōng
-suǒyǐ|wǒ|hē|wán|kāfēi|yǐhòu|zuì|jízhōng
+wǒ|yì|tiān|dāngzhōng|hē|wán|kāfēi|zuì|jízhōng
+suǒyǐ|wǒ|hē|wán|kāfēi|zuì|jízhōng
 nǐ|xǐhuan|kàn|àiqíng|diànyǐng|ma
 wǒ|xǐhuan|kàn|àiqíng|diànyǐng
 wǒ|juéde|àiqíng|diànyǐng|hěn|làngmàn|hěn|yǒuyìsi
