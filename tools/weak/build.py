@@ -19,11 +19,12 @@ for gid, gt, gn, items in GROUPS:
   g = {'id': gid, 't': gt, 'n': gn, 'items': []}
   for py, ko, note, ex in items:
     assert not HZ.search(py + ko + note), py
-    words = [w for w in re.split(r'[\s,]+', re.sub(r'[()…]', ' ', py)) if w and not re.search(r'[가-힣+]', w)]
+    words = [w for w in re.split(r'[\s,]+', re.sub(r'[()…]', ' ', py)) if w and re.search(r'[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]', w) and not re.search(r'[가-힣+]', w)]
     hg, tones = [], []
     for w in words:
       h, t = hangul_word(w); hg.append(h); tones += t
     iid = gid + ':' + re.sub(r'[^a-z0-9]', '', py.lower().replace(' ', '0').translate(str.maketrans('āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü', 'aaaaeeeeiiiioooouuuuvvvvv')))
+    if iid in ids: iid += '_2'  # 성조만 다른 말(huí/huì)
     assert iid not in ids, iid; ids.add(iid)
     e = find(ex or py) if ex != '' else None
     if ex != '' and not e: print('예문 없음:', py, '/', ex)
