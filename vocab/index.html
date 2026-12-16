@@ -95,7 +95,7 @@ function render(){
   else if (st.mode === 'list') h += (st.cat !== 'all' ? vzHTML(st.cat) : '') + wordList(list) + '<p class="small muted">단어를 누르면 상세, 예문 버튼을 누르면 예문이 열려요.</p>';
   else {
     const ids = list.map(w => w.id);
-    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = ids.slice().sort(() => Math.random() - .5); dpos = 0; }
+    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = T.shuffle(ids.slice()); dpos = 0; }
     if (dpos >= deck.length) h += '<div class="card center"><h3>한 바퀴 끝! 👏</h3><p class="muted">외운 단어 ' + prog.count(deck) + ' / ' + deck.length + '</p><button class="btn primary" type="button" id="again">다시 섞어서 시작</button></div>';
     else {
       const w = ALLW.find(x => x.id === deck[dpos]);
@@ -151,7 +151,7 @@ function renderMW(){
   } else {
     h += chips;
     const ids = mwPool().flatMap(w => w.ph.map((_, j) => w.id + ':' + j));
-    if (!mdeck.length || !mdeck.every(id => ids.includes(id))) { mdeck = ids.slice().sort(() => Math.random() - .5); mpos = 0; }
+    if (!mdeck.length || !mdeck.every(id => ids.includes(id))) { mdeck = T.shuffle(ids.slice()); mpos = 0; }
     if (mpos >= mdeck.length) h += '<div class="card center"><h3>한 바퀴 끝! 👏</h3><button class="btn primary" type="button" id="mwagain">다시 섞어서 시작</button></div>';
     else {
       const [a, b, j] = mdeck[mpos].split(':'); const w = MW.words.find(x => x.id === a + ':' + b), e = w.ph[+j];

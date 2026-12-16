@@ -209,7 +209,7 @@ function viewWords(){
   if (!shown.length) h += T.emptyWrong;
   else if (wmode === 'list') h += '<div class="card"><div class="words">' + shown.map(([k, wd]) => T.wordHTML(wd, T.markBtns('p4w', 'w:' + k))).join('') + '</div><p class="small muted" style="margin-bottom:0">단어를 누르면 예문과 비슷한 말·반대말이 나와요. ✓ 외웠어요 · ✗ 틀렸어요</p></div>';
   else {
-    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = ids.slice().sort(() => Math.random() - .5); dpos = 0; }
+    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = T.shuffle(ids.slice()); dpos = 0; }
     if (dpos >= deck.length) h += '<div class="card center"><h3>한 바퀴 끝! 👏</h3><button class="btn primary" type="button" id="again">다시 섞어서 시작</button></div>';
     else {
       const wd = W[deck[dpos].slice(2)];
@@ -260,7 +260,7 @@ function viewExam(){
 async function runExam(list, round = 1){
   exam.results = []; exam.running = true; exam.round = round;
   let cancelled = false, cd = null;
-  const QS5 = list ? list.slice().sort(() => Math.random() - .5) : examPool().slice().sort(() => Math.random() - .5).slice(0, examCount());
+  const QS5 = list ? T.shuffle(list.slice()) : T.shuffle(examPool().slice()).slice(0, examCount());
   for (let i = 0; i < QS5.length && !cancelled; i++) {
     const x = QS5[i];
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p4', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +

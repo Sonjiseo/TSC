@@ -9,6 +9,8 @@ T.$$ = (s, r=document) => [...r.querySelectorAll(s)];
 
 /* ---------- 저장소 (실패해도 동작) ---------- */
 T.load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+/* 고르게 섞기(Fisher–Yates). sort(() => Math.random() - .5)는 앞 문항이 자주 나와서 쓰지 않는다. */
+T.shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 T.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- 설정 ---------- */

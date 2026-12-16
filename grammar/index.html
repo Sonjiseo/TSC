@@ -328,7 +328,7 @@ function viewPractice(){
   let h = '<div class="chips" style="margin-top:14px">' + SRC.map(([k, n]) => '<button class="chip" type="button" data-src="' + k + '" aria-pressed="' + (st.src === k) + '">' + n + '</button>').join('') + '</div>';
   if (!list.length) h += T.emptyWrong;
   else {
-    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = ids.slice().sort(() => Math.random() - .5); dpos = 0; }
+    if (!deck.length || !deck.every(id => ids.includes(id))) { deck = T.shuffle(ids.slice()); dpos = 0; }
     if (dpos >= deck.length) h += '<div class="card center"><h3>한 바퀴 끝! 👏</h3><p class="muted">맞힌 카드 ' + T.progress('grp').count(deck) + ' / ' + deck.length + '</p><button class="btn primary" type="button" id="again">다시 섞어서 시작</button></div>';
     else {
       const c = list.find(x => x.id === deck[dpos]);
