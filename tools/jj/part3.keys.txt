@@ -583,7 +583,9 @@ jīntiān|shì|tā|de|shēngrì|dāngrán|gāoxìng|le
 xiàbān|hòu|yìqǐ|chīfàn|ba
 wǒ|shēntǐ|bù|shūfu|bùnéng|jiàn|nǐ
 wǒ|dǎsuan|xiàgexīngqī|qǐngjià
-wèishénme|qǐngjià
+zhēnde|ma
+nǐ|yào|zuò|shénme
+wǒ|yě|xiǎng|qǐngjià
 tā|kànqilai|liǎnsè|bù|hǎo|yǒu|shénme|shìr|ma
 tā|gǎnmào|le
 tā|xiǎng|qù|yīyuàn|kànyīshēng
