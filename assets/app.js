@@ -734,6 +734,14 @@ T.toast = msg => {
   t.textContent = msg; t.classList.add('show'); clearTimeout(T._tt); T._tt = setTimeout(() => t.classList.remove('show'), 1800);
 };
 
+/* ---------- 답변 키(모범 답변 커스터마이징용, 2026-12-17) ---------- */
+T.akey = key => '<button type="button" class="akey" data-akey="' + key + '" title="눌러서 복사" aria-label="답변 키 ' + key + ' 복사">#' + key + '</button>';
+const copyText = t => { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(a); a.select();
+  try { document.execCommand('copy'); } finally { a.remove(); } return Promise.resolve(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-akey]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  copyText('#' + b.dataset.akey).then(() => T.toast('복사했어요: #' + b.dataset.akey), () => T.toast('복사가 안 돼요: #' + b.dataset.akey)); }, true);
+
 /* ---------- 아이콘 ---------- */
 const I = T.icon = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',

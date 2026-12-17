@@ -786,3 +786,8 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .vz-body{display:flex;align-items:center;justify-content:center;gap:8px}
 .vz-bl{display:flex;flex-direction:column;gap:6px}
 .vz-bf{font-size:76px;line-height:1}
+
+/* 답변 키 (#p3:u19q3:a1) — 눌러서 복사 */
+.akrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.akey{margin-left:auto;min-height:34px;padding:0 10px;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer}
+.akey:active{background:var(--brand-soft);color:var(--brand-text)}

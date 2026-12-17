@@ -34,6 +34,13 @@ TSC(중국어 말하기 시험) 파트별 연습용 정적 사이트. GitHub Pag
 - **5부분 의견 제시하기**(`part5/`, 2026-12-09): 교재 99·101·103쪽(강사 이인향, 짝수 쪽 없음) — 01-1 옷·음식·거주·교통(5) · 01-2 같은 주제(5) · 02 기타(5) = 15문항. 4부분 구조 그대로: 데이터 `tools/part5/data.py` → `python3 tools/part5/build.py`(뜻을 안 적으면 3부분·4부분 단어 표의 뜻, `HG_FIX`로 T xù 한글 'T 쉬') → `part5/data.js`(window.P5, 직접 수정 금지). 탭: 학습 · 만능 문장(교재 9 + 추가 패턴(교재 밖) 3: yǒu hǎochu yě yǒu huàichu · yì fāngmiàn … lìng yì fāngmiàn · zǒng de lái shuō — 사용자 선택) · 단어 · 실전(준비 30초/답변 50초, `tsc-p5-exam-*`). 진도 `p5`·`p5w`, 단원 `tsc-p5-unit`, 탭 `tsc-p5-tab`. 사용자 결정: 교재 답만(통근 버스 내 답변 없음). 교재 고친 곳: 101쪽 3번 택시 답 순서(좋은 점 kěyǐ xiǎng qù nǎr jiù qù nǎr를 kěshì 앞으로, 사용자 확인), chuān/kàn qǐlái → qilai, hēhē·liáoliáotiān → hēhe·liáoliao tiān, 10 → shí, jiǎnguòféi → jiǎn guo féi, bǐrú shuō： → 쉼표, kànkàn·tīngtīng → kànkan·tīngting, wánwa r → wánwanr. 3급보다 어려운 말(chéngzuò, suíshí suídì, wú suǒ bù néng)은 note에 쉬운 말. 사용자 요청 변경(2026-12-09): 02 3번 현금 선물 — ‘받는 사람은 … 주는 사람은 …’ 빼고 Kěyǐ xiǎng mǎi shénme jiù mǎi shénme만 남김 + 끝에 Suǒyǐ wǒ juéde sòng xiànjīn zuì hǎo 추가 · 01-2 2번 끝에 Suǒyǐ wǒ jīngcháng zuò huǒchē 추가 · 01-1 4번 커피 답을 4부분 05-5 4번 답으로 바꾸고 05-5 5번(집중 안 될 때)을 🔁 비슷한 질문(`sim`)으로 · 원래 커피 답 문장은 만능 문장 '스트레스를 풀고 정도 깊어져요'의 예문 NX `kf1`로 남김. 직독직해 `tools/jj/part5.txt`. 검사 tones.js는 병음의 영어 글자 T(T xù)를 건너뜀.
 - 6·7부분: 아직 자료 없음. 사진이 오면 4·5부분 구조(`tools/part5/data.py` → build → `partN/data.js`, 학습·만능 문장·단어·실전 탭)를 본떠 만든다.
 
+## 답변 키로 모범 답변 다듬기 (2026-12-17 사용자 요청)
+- 3·4·5부분 **학습 탭**의 답변마다 오른쪽에 점선 버튼 `#키`가 있다(`app.js`의 `T.akey`, 누르면 '#키'를 클립보드에 복사 + 토스트, CSS `.akey`·`.akrow`). 실전·결과 화면에는 없음.
+- 키 모양 `부분:문항id:자리` — 자리: `a1`·`a2` 모범 답변 순서 · `my1` 🙋 내 답변(3부분) · `m1` ➕ 더 길게(4부분) · `s1a1` 🔁 비슷한 질문 1의 답 1(4·5부분). 예: `#p3:u19q3:a1`, `#p4:p4u5q41:a1`, `#p5:p5a3:a1`.
+- 키 → 데이터 위치: `p3:q1~q5`·`p3:u1q*`·`p3:u2q1~5`는 `part3/index.html` 안, 나머지 `p3:`는 `tools/part3/more.py`(id 그대로) · `p4:p4u5qN`은 `tools/part4/data5.py`(N 1~40)·`data6.py`(N 41~70)의 `Q(N, …)`, 그 밖 `p4:`는 `tools/part4/data.py` · `p5:`는 `tools/part5/data.py`.
+- 진행 방식: 사용자가 키 + 자기가 만든 문장(병음, 성조 없이 올 수 있음)을 보낸다 → ① 질문에 자연스러운지 ② 문법이 맞는지 ③ 더 쉽거나 일상적인 표현이 있으면 추천(3급 수준) — 성조를 붙인 병음 + 한국어 뜻으로 보여 주고, 결정은 `AskUserQuestion`(추천안 첫 번째: 그대로 / 추천대로 / 모범 답변을 바꿀지·내 답변으로 따로 둘지) → 고른 대로 바꾼다. 모범 답변을 바꾸면 교재 원문은 note에 '교재 답: …'으로 남긴다.
+- 바꾼 뒤: 그 부분 build → 직독직해(dump → `tools/jj/partN.txt` 그 문장 줄 고침/추가 → build 'bad 0') → pos dump/build → search build → `node tools/listen/build.js` → 3부분이면 돌려쓰기 탭 `REUSE` ex가 여전히 찾아지는지 → 검사 3개 → CLAUDE.md의 그 문항 메모에 '사용자 작문(날짜)' 기록. 꾸밈 관계(mods)는 보류 중이라 다시 만들지 않는다(다시 만들면 검토 안 된 줄이 들어감).
+
 ## 자료 추가 순서 (사진을 받았을 때)
 1. **사진 읽기**: 인쇄된 글자를 기준으로 전부 옮겨 적는다. 손글씨는 확인용 목록으로 따로 뽑는다.
 2. **인터뷰**: 확실하지 않은 손글씨, 교재 표기와 사전이 다른 곳, 3급보다 어려운 표현, 어디에 넣을지(새 단원/기존 단원) 등을 `AskUserQuestion`으로 묻는다.
