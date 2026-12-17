@@ -486,7 +486,7 @@ async function runExam(list, round = 1){
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p3', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
-      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join('')) + '</div>';
+      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join(''), '모범 답변', x.a.map((_, k) => 'p3:' + x.id + ':a' + (k + 1))) + '</div>';
     T.onCyc = () => { x.peeked = true; };
     T.skipNow = false;
     $('#quit').onclick = () => { cancelled = true; T.stopZh(); cd && cd.cancel(); T.onSkip && T.onSkip(false); };
@@ -508,7 +508,7 @@ function resultsHTML(){
   return retryHTML() + '<h2>결과 확인</h2><p class="small muted">모범 답변과 비교하고, 잘 말한 문항은 ✓, 못 말한 문항은 ✗로 표시하세요.</p>' + exam.results.map(({x, peeked}, i) =>
     '<article class="card" data-q="' + x.id + '"><div class="card-head"><span class="badge">문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + (peeked ? ' <span class="badge accent" style="font-size:11px">힌트 봄</span>' : '') + '</span>' + T.markBtns('p3', x.id) + '</div>' +
     '<p class="ko" style="margin:0">' + koS(x.q) + '</p>' + '<div class="reveal open">' + sayMulti(x.q) + '</div>' +
-    x.a.map((a, k) => sayBlock(a, x.lab ? '모범 답변 · ' + x.lab[k] : x.a.length > 1 ? '모범 답변 ' + (k ? '②' : '①') : '모범 답변', true)).join('') + '</article>').join('');
+    x.a.map((a, k) => sayBlock(a, x.lab ? '모범 답변 · ' + x.lab[k] : x.a.length > 1 ? '모범 답변 ' + (k ? '②' : '①') : '모범 답변', true, 'p3:' + x.id + ':a' + (k + 1))).join('') + '</article>').join('');
 }
 function bindResults(){ const b = $('#retry'); if (b) b.onclick = () => { const w = exam.results.map(r => r.x).filter(isWrong); if (w.length) runExam(w, exam.round + 1); }; }
 const retryN = () => exam.results.filter(r => isWrong(r.x)).length;
