@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TSC 3부분 빠르게 답하기</title>
 <meta name="description" content="TSC 3부분 빠르게 답하기 — 제안과 부탁에 바로 답하기, 패턴, 단어, 실전 연습">
-<link rel="stylesheet" href="../assets/app.css?v=202612172304">
-<script src="../assets/app.js?v=202612172304"></script>
-<script src="../assets/pos.js?v=202612172304"></script>
-<script src="../assets/mods.js?v=202612172304"></script>
-<script src="../assets/jj.js?v=202612172304"></script>
-<script src="../assets/words.js?v=202612172304"></script>
-<script src="more.js?v=202612172304"></script>
+<link rel="stylesheet" href="../assets/app.css?v=202612172315">
+<script src="../assets/app.js?v=202612172315"></script>
+<script src="../assets/pos.js?v=202612172315"></script>
+<script src="../assets/mods.js?v=202612172315"></script>
+<script src="../assets/jj.js?v=202612172315"></script>
+<script src="../assets/words.js?v=202612172315"></script>
+<script src="more.js?v=202612172315"></script>
 </head>
 <body class="has-bottom">
 <main class="wrap">
@@ -197,7 +197,7 @@ const U1 = [
   {id:'u1q4', title:'여행 제안에 답할 때',
    q:S('방학 때 같이 해외여행 가는 거 어때?', 'fangjia', 'de', 'shihou', '/', 'women', 'yiqi', 'qu', 'waiguo', 'lvxing', '/', 'zenmeyang', '？'),
    a:[S('좋아! 우리 동남아 가자. 그곳의 햇빛, 해변, 열대 과일을 정말 좋아해.', 'hao', 'a', '！', 'women', 'qu', 'dongnanya', 'ba', '。', 'wo', 'feichang', 'xihuan', '/', 'nar2', 'de', 'yangguang', '、', 'haitan', 'he', 'redai', 'shuiguo', '。')],
-   note:'hǎo a! = 좋아! women qù … ba = 우리 ~에 가자. 뒷문장은 02 단원 2번(휴가 계획) 답과 같아요 — 한 번 외우면 여행 질문에 다 써요. 답은 사용자 요청(2026-12-17)으로 받아들이는 답으로 바꿨어요. 교재 답(거절): Bù hǎoyìsi, wǒ yào cānjiā kǎoshì, bù néng gēn nǐ qù lǚxíng, xià cì ba!(미안해, 시험을 봐야 해서 같이 여행 못 가. 다음에 가자!)'},
+   note:'hǎo a! = 좋아! women qù … ba = 우리 ~에 가자. 뒷문장은 02 단원 2번(크리스마스 계획) 답과 같아요 — 한 번 외우면 여행 질문에 다 써요. 답은 사용자 요청(2026-12-17)으로 받아들이는 답으로 바꿨어요. 교재 답(거절): Bù hǎoyìsi, wǒ yào cānjiā kǎoshì, bù néng gēn nǐ qù lǚxíng, xià cì ba!(미안해, 시험을 봐야 해서 같이 여행 못 가. 다음에 가자!)'},
   {id:'u1q5', title:'등산 약속 장소를 정할 때',
    q:S('일요일에 등산하는데, 어디서 만나는 게 좋을까?', 'zhouri', 'pashan', '，', 'women', 'zai', 'nar', '/', 'jianmian', 'hao', 'ne', '？'),
    a:[S('오후 두 시에 지하철역에서 만나자! 꼭 만나. 등산 끝나고 중국 음식 먹으러 갈래?', 'women', 'xiawu', 'liang', 'dian', '/', 'zai', 'ditiezhan', 'jian', 'ba', '！', 'bujianbusan', '。', 'pa', 'wan', 'shan', 'yihou', '，', 'women', 'qu', 'chi', 'zhongguocai', '/', 'zenmeyang', '？')],
@@ -486,7 +486,7 @@ async function runExam(list, round = 1){
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p3', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
-      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join(''), '모범 답변', x.a.map((_, k) => 'p3:' + x.id + ':a' + (k + 1))) + '</div>';
+      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join(''), '모범 답변', x.a.map((_, k) => 'p3:' + x.id + ':a' + (k + 1)), T.tipHTML(x.note)) + '</div>';
     T.onCyc = () => { x.peeked = true; };
     T.skipNow = false;
     $('#quit').onclick = () => { cancelled = true; T.stopZh(); cd && cd.cancel(); T.onSkip && T.onSkip(false); };

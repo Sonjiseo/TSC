@@ -791,3 +791,7 @@ body.jju .say .jjh{height:36px;line-height:30px;overflow:visible}
 .akrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .akey{margin-left:auto;min-height:34px;padding:0 10px;border:1px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--muted);font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer}
 .akey:active{background:var(--brand-soft);color:var(--brand-text)}
+
+/* 실전: 정답을 펼쳤을 때만 학습 탭 팁 보이기 (2026-12-17) */
+.exam-ans .reveal.cyc:not(.open) ~ .exam-tip{display:none}
+.exam-tip{text-align:left}

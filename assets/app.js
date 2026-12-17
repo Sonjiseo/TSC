@@ -691,9 +691,9 @@ T.ST = [['done', '✓ 맞춘 것'], ['wrong', '✗ 틀린 것'], ['none', '○ �
 T.stOf = (part, id) => T.markState(part, id) || 'none';
 T.stHTML = (sel, counts) => '<div class="msel st3">' + T.ST.map(([k, l]) => '<button type="button" class="msel-b" data-st="' + k + '" aria-pressed="' + sel.includes(k) + '"><span class="msel-c" aria-hidden="true">' + (sel.includes(k) ? '✓' : '') + '</span>' + l + ' <span class="muted" style="margin-left:auto">' + counts[k] + '</span></button>').join('') + '</div>';
 T.stToggle = (sel, k) => sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k];
-T.examAnswerHTML = (inner, label = '모범 답변', keys) => { const hasKo = inner.includes('class="ko"'), ks = keys || [];
+T.examAnswerHTML = (inner, label = '모범 답변', keys, after) => { const hasKo = inner.includes('class="ko"'), ks = keys || [];
   return '<div class="exam-ans"><p class="small muted exam-ans-h' + (ks.length ? ' akrow' : '') + '"><span>👀 ' + esc(label) + ' · 누를 때마다 ' + (hasKo ? '뜻 → 정답 → 가리기' : '정답 → 가리기') + '</span>' + ks.map(k => T.akey(k)).join('') + '</p>' +
-    '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div></div>'; };
+    '<div class="reveal cyc" data-cyc="0"' + (hasKo ? ' data-ko="1"' : '') + ' role="button" tabindex="0">' + inner + '<div class="hintbox" aria-live="polite"></div><button class="cover" type="button">👀 눌러서 ' + (hasKo ? '한국어 뜻 보기' : '정답 보기') + '</button></div>' + (after ? '<div class="exam-tip">' + after + '</div>' : '') + '</div>'; };
 const cycStep = rv => { const st = +rv.dataset.cyc || 0, next = st === 0 ? (rv.dataset.ko ? 1 : 2) : st === 1 ? 2 : 0;
   rv.dataset.cyc = next; rv.classList.remove('open', 'hinted');
   if (next === 1) showKo(rv); else if (next === 2) rv.classList.add('open');

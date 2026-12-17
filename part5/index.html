@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TSC 5부분 의견 제시하기</title>
 <meta name="description" content="TSC 5부분 의견 제시하기 — 생활·사회 질문에 내 생각을 길게 말하기, 만능 문장, 단어, 실전 연습">
-<link rel="stylesheet" href="../assets/app.css?v=202612172304">
-<script src="../assets/app.js?v=202612172304"></script>
-<script src="../assets/pos.js?v=202612172304"></script>
-<script src="../assets/jj.js?v=202612172304"></script>
-<script src="../assets/words.js?v=202612172304"></script>
-<script src="data.js?v=202612172304"></script>
+<link rel="stylesheet" href="../assets/app.css?v=202612172315">
+<script src="../assets/app.js?v=202612172315"></script>
+<script src="../assets/pos.js?v=202612172315"></script>
+<script src="../assets/jj.js?v=202612172315"></script>
+<script src="../assets/words.js?v=202612172315"></script>
+<script src="data.js?v=202612172315"></script>
 </head>
 <body class="has-bottom">
 <main class="wrap">
@@ -216,7 +216,7 @@ async function runExam(list, round = 1){
     view.innerHTML = '<div class="card center"><div class="card-head"><span class="badge">' + (list ? '✗ 다시 · ' : '') + (i + 1) + ' / ' + QS5.length + '</span><span class="label"></span>' + T.markBtns('p5', x.id) + '<button class="btn ghost" type="button" id="quit">그만하기</button></div>' +
       T.qVoiceHTML(x.q.hz, sayMulti(x.q), koS(x.q)) +
       '<div id="tm"></div><div class="exam-bar">' + T.skipBtn() + '</div>' +
-      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join(''), '모범 답변', x.a.map((_, k) => 'p5:' + x.id + ':a' + (k + 1))) + '</div>';
+      T.examAnswerHTML(x.a.map((a, k) => (x.lab ? '<p class="small muted" style="margin:8px 0 2px;font-weight:700">' + esc(x.lab[k]) + '</p>' : '') + '<p class="ko" style="margin:0 0 4px">' + koS(a) + '</p>' + sayMulti(a)).join(''), '모범 답변', x.a.map((_, k) => 'p5:' + x.id + ':a' + (k + 1)), T.tipHTML(x.note)) + '</div>';
     T.onCyc = () => { x.peeked = true; };
     T.skipNow = false;
     $('#quit').onclick = () => { cancelled = true; T.stopZh(); cd && cd.cancel(); T.onSkip && T.onSkip(false); };
