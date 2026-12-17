@@ -348,7 +348,7 @@ function summary(){ const s = T.load('tsc-summary', {}); s.p3 = {done: prog.coun
 const view = $('#view');
 
 /* ===== 조각 ===== */
-const sayBlock = (s, label, open, key) => '<p class="small muted' + (key ? ' akrow' : '') + '" style="margin:12px 0 0">' + (key ? '<span>' + label + '</span>' + T.akey(key) : label) + '</p><p class="ko" style="margin:0">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s), open);
+const sayBlock = (s, label, open, key) => '<p class="small muted' + (key ? ' akrow' : '') + '" style="margin:12px 0 0">' + (key ? '<span>' + label + '</span>' + (T.akey ? T.akey(key) : '') : label) + '</p><p class="ko" style="margin:0">' + koS(s) + '</p>' + T.revealHTML(sayMulti(s), open);
 /* ===== 학습 ===== */
 let onlyWrong = false, wordsWrong = false;
 function viewLearn(){
@@ -365,7 +365,7 @@ function viewLearn(){
     h += '<article class="card' + (on ? ' done' : '') + '" data-q="' + x.id + '"><div class="card-head"><span class="badge">' + (onlyWrong ? esc(u.name.split(' · ')[0].split(' ')[0]) + ' · ' : '') + '문항 ' + (i + 1) + '</span><span class="label">' + esc(x.title) + '</span>' + T.qBm({qid: 'p3:' + x.id, t: x.title, u: u.name, q: x.q, a: x.a, lab: x.lab, my: x.my && x.my.map(a => a.s), tips: [['TIP', x.note]]}) + T.markBtns('p3', x.id) + '</div>' +
       '<p class="small muted" style="margin:0">질문 — 중국어로 말해 보세요</p><p class="ko" style="margin:0">' + koS(x.q) + '</p>' + T.revealHTML(sayMulti(x.q)) +
       x.a.map((a, k) => sayBlock(a, x.lab ? x.lab[k] : x.a.length > 1 ? (k ? '답변 ② 이어서' : '답변 ① 반응') : '모범 답변', false, 'p3:' + x.id + ':a' + (k + 1)) + gslot(a)).join('') +
-      (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map((a, k) => '<p class="small muted akrow" style="margin:8px 0 0"><span>내 답변 ' + (k + 1) + '</span>' + T.akey('p3:' + x.id + ':my' + (k + 1)) + '</p><p class="ko" style="margin:0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + gslot(a.s) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +
+      (x.my ? '<div class="mybox"><div class="mybox-h">🙋 내 답변 <span class="small muted">내 정보로 바꾼 답변</span></div>' + x.my.map((a, k) => '<p class="small muted akrow" style="margin:8px 0 0"><span>내 답변 ' + (k + 1) + '</span>' + (T.akey ? T.akey('p3:' + x.id + ':my' + (k + 1)) : '') + '</p><p class="ko" style="margin:0">' + koS(a.s) + '</p>' + T.revealHTML(sayMulti(a.s)) + gslot(a.s) + '<p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p>').join('') + '</div>' : '') +
       T.tipHTML(x.note) +
       (x.alt ? '<details class="more"><summary>더 자연스러운 표현 (추천)</summary><p class="small muted" style="margin:6px 0 0">교재 문장이 기본이에요. 아래는 회화에서 더 자연스럽게 쓰는 말이에요.</p>' + x.alt.map(a => '<div style="margin-top:10px"><p class="ko" style="margin:0">' + koS(a.s) + '</p><div class="reveal open" style="margin-top:4px">' + sayMulti(a.s) + '</div><p class="small muted" style="margin:4px 0 0">💡 ' + esc(a.why) + '</p></div>').join('') + '</details>' : '') +
       (() => { const ks = [...new Set([x.q, ...x.a].flatMap(s => s.words))]; return '<details class="more"><summary>단어 (' + ks.length + ')</summary><div class="words">' + ks.map(k => T.wordHTML(W[k])).join('') + '</div></details>'; })() + '</article>';
