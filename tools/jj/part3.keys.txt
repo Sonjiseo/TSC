@@ -32,8 +32,9 @@ zhōumò|yìqǐ|kàn|diànyǐng|zěnmeyàng
 tīngshuō|mìmì|hěn|yǒuyìsi|hěn|duō|rén|tuījiàn|wǒ|kàn
 kàn|wán|diànyǐng|yǐhòu|wǒmen|qù|chī|zhōngguócài|zěnmeyàng
 fàngjià|de|shíhou|wǒmen|yìqǐ|qù|wàiguó|lǚxíng|zěnmeyàng
-bùhǎoyìsi|wǒ|yào|cānjiā|tsckǎoshì|bù|néng|gēn|nǐ|qù|lǚxíng
-xiàcì|ba
+hǎo|a
+wǒmen|qù|dōngnányà|ba
+wǒ|fēicháng|xǐhuan|nàr|de|yángguāng|hǎitān|hé|rèdài|shuǐguǒ
 zhōurì|páshān|wǒmen|zài|nǎr|jiànmiàn|hǎo|ne
 wǒmen|xiàwǔ|liǎng|diǎn|zài|dìtiězhàn|jiàn|ba
 pá|wán|shān|yǐhòu|wǒmen|qù|chī|zhōngguócài|zěnmeyàng
@@ -42,7 +43,6 @@ wǒ|zài|gěi|māma|xiě|xìn
 yīnwèi|jīntiān|shì|māma|de|shēngrì|wǒ|xiǎng|zhù|tā|shēngrìkuàilè
 jīnnián|de|shèngdànjié|nǐ|dǎsuan|zuò|shénme
 wǒ|dǎsuan|hé|jiārén|yìqǐ|qù|dōngnányà
-wǒ|fēicháng|xǐhuan|nàr|de|yángguāng|hǎitān|hé|rèdài|shuǐguǒ
 nǐ|dǎsuan|shénme|shíhou|qù|jiǎnchá|shēntǐ
 wǒ|dǎsuan|míngtiān|qù
 shēntǐ|jiǎnchá|hěn|yǒubìyào
@@ -69,7 +69,6 @@ wǒ|yě|juéde|tài|méiyìsi|le
 zhēn|shì|làngfèi|qián
 zàiyěbù|lái|le
 wǒmen|qù|wàimiàn|zǒuzou|ba
-hǎo|a
 wǒmen|qù|gōngyuán|sànbù|ba
 búdàn|kěyǐ|hūxī|xīnxiān|de|kōngqì|xīnshǎng|měilì|de|fēngjǐng|érqiě|kěyǐ|huǎnjiě|yālì
 nàr|de|kōngqì|hěn|hǎo
@@ -147,6 +146,7 @@ zīliào|dōu|zhǔnbèi|hǎo|le|yǐjīng|fàng|zài|zhuōzi|shang|le
 nǐ|yào|jiè|de|shū|xiànzài|méiyǒu
 zhēnde|ma
 kěshì|wǒ|zhèngzài|zhǔnbèi|kǎoshì|wǒ|xūyào|zhè|běn|shū
+yǒu|méiyǒu|biéde|bànfǎ
 kuàiyào|kǎoshì|le|wǒ|hěn|jǐnzhāng
 bié|jǐnzhāng
 wǒ|xiāngxìn|nǐ|méiwèntí|de
@@ -334,7 +334,7 @@ rúguǒ|yǒu|zhòngyào|de|shì|wǒ|kěyǐ|zhuǎndá
 wǒ|xiǎng|gēn|nǐ|shuō|yí|jiàn|shì|nǐ|yǒu|shíjiān|ma
 bùhǎoyìsi
 wǒ|méiyǒu|shíjiān
-nǐ|xiàwǔ|liǎng|diǎn|lái|zhǎo|wǒ|ba
+wǒmen|xiàwǔ|liǎng|diǎn|jiànmiàn|ba
 nǐ|zuótiān|zěnme|méi|lái|xuéxiào
 tóuténg|fāshāo|liúbítì|wǒ|qù|yīyuàn|kànyīshēng|le
 tīngshuō|shànggexīngqī|nǐ|hé|tóngshì|yìqǐ|qù|lǚyóu|le
@@ -390,6 +390,7 @@ gěi|wǒ|tuījiàn|yíxià|ba
 wǒ|zhèngzài|jiǎnféi|ne
 nǐ|néng|jiāo|wǒ|kāichē|ma
 wǒ|de|kāichē|jìshù|hěn|hǎo
+xiàcì|ba
 wǒ|yě|kāichē|kāi|de|bú|tài|hǎo
 wǒ|bù|hē|kāfēi
 yǒu|biéde|ma
@@ -444,7 +445,7 @@ wǒ|xiàgexīngqī|kěyǐ|shàngbān
 wǒ|jiā|lí|gōngsī|hěn|yuǎn|xūyào|bānjiā
 nǐ|kěyǐ|qù|guówài|chūchāi|ma
 wǒ|kěyǐ|qù|guówài|chūchāi
-yīnwèi|wǒ|yí|ge|rén|shēnghuó|hěn|fāngbiàn
+yīnwèi|wǒ|xǐhuan|liǎojiě|wàiguó|wénhuà
 nǐ|yìbān|gēn|péngyou|zài|nǎr|jiànmiàn
 wǒ|yìbān|gēn|péngyou|zài|kāfēitīng|jiànmiàn
 kāfēi|yòu|hǎohē|yòu|piányi|érqiě|kěyǐ|tíshén
@@ -493,7 +494,7 @@ xièxie|guòjiǎng|le
 wǒmen|xiān|qù|kàn|shénme|dòngwù|hǎo|ne
 wǒmen|xiān|qù|kàn|xióngmāo|ba
 wǒ|juéde|xióngmāo|fēicháng|kěài
-ránhòu|kàn|dàxiàng|shīzi|zěnmeyàng
+ránhòu|kàn|biéde|dòngwù|zěnmeyàng
 zuìjìn|yǒu|shénme|shìr|ma
 nǐ|hǎoxiàng|shòu|le|hěn|duō
 wǒ|zuìjìn|gōngzuò|hěn|máng
@@ -503,7 +504,7 @@ xiàgexīngqī|wǒ|qù|chūchāi
 xiàgeyuè|kěyǐ|ma
 nǐ|lái|zhèr|kàn|guo|bìng|ma
 wǒ|lái|zhèr|kàn|guo|bìng
-wǒ|jiào|sūnzhìshū
+wǒ|jiào|sūnzhìshū|wǒ|yǐjīng|yùyuē|le
 qǐng|nǐ|quèrèn|yíxià|ba
 qǐngwèn|qù|huǒchēzhàn|yào|duōchángshíjiān
 dàgài|shí|fēnzhōng

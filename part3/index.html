@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TSC 3부분 빠르게 답하기</title>
 <meta name="description" content="TSC 3부분 빠르게 답하기 — 제안과 부탁에 바로 답하기, 패턴, 단어, 실전 연습">
-<link rel="stylesheet" href="../assets/app.css?v=202612171555">
-<script src="../assets/app.js?v=202612171555"></script>
-<script src="../assets/pos.js?v=202612171555"></script>
-<script src="../assets/mods.js?v=202612171555"></script>
-<script src="../assets/jj.js?v=202612171555"></script>
-<script src="../assets/words.js?v=202612171555"></script>
-<script src="more.js?v=202612171555"></script>
+<link rel="stylesheet" href="../assets/app.css?v=202612171619">
+<script src="../assets/app.js?v=202612171619"></script>
+<script src="../assets/pos.js?v=202612171619"></script>
+<script src="../assets/mods.js?v=202612171619"></script>
+<script src="../assets/jj.js?v=202612171619"></script>
+<script src="../assets/words.js?v=202612171619"></script>
+<script src="more.js?v=202612171619"></script>
 </head>
 <body class="has-bottom">
 <main class="wrap">
@@ -194,10 +194,10 @@ const U1 = [
    q:S('주말에 같이 영화 보는 거 어때?', 'zhoumo', 'yiqi', 'kan', 'dianying', '/', 'zenmeyang', '？'),
    a:[S('좋은 생각이야! 〈비밀〉이 재미있다던데, 많은 사람이 나한테 추천했어. 영화 다 보고 나서 중국 음식 먹으러 갈래?', 'hao', 'zhuyi', '！', 'tingshuo', 'mimi', 'hen', 'youyisi', '，', 'hen', 'duo', 'ren', '/', 'tuijian', 'wo', 'kan', '。', 'kan', 'wan', 'dianying', 'yihou', '，', 'women', 'qu', 'chi', 'zhongguocai', '/', 'zenmeyang', '？')],
    note:'tīngshuō = ‘~라고 들었어’. kàn wán … yǐhòu = ‘다 보고 나서’. 끝에 … zěnmeyàng?으로 한 번 더 제안하면 답변이 풍성해져요.'},
-  {id:'u1q4', title:'여행 제안을 거절할 때',
+  {id:'u1q4', title:'여행 제안에 답할 때',
    q:S('방학 때 같이 해외여행 가는 거 어때?', 'fangjia', 'de', 'shihou', '/', 'women', 'yiqi', 'qu', 'waiguo', 'lvxing', '/', 'zenmeyang', '？'),
-   a:[S('미안해, TSC 시험을 봐야 해서 같이 여행 못 가. 다음에 가자!', 'buhaoyisi', '，', 'wo', 'yaoW', 'canjia', 'kaoshi', '，', 'bu', 'neng', 'gen', 'ni', 'qu', 'lvxing', '，', 'xiaci', 'ba', '！')],
-   note:'bù hǎoyìsi = 가벼운 사과. yào cānjiā … kǎoshì = 시험을 봐야 해. gēn nǐ qù = 너랑 같이 가다. xià cì ba = 다음에 하자.'},
+   a:[S('좋아! 우리 동남아 가자. 그곳의 햇빛, 해변, 열대 과일을 정말 좋아해.', 'hao', 'a', '！', 'women', 'qu', 'dongnanya', 'ba', '。', 'wo', 'feichang', 'xihuan', '/', 'nar2', 'de', 'yangguang', '、', 'haitan', 'he', 'redai', 'shuiguo', '。')],
+   note:'hǎo a! = 좋아! women qù … ba = 우리 ~에 가자. 뒷문장은 02 단원 2번(휴가 계획) 답과 같아요 — 한 번 외우면 여행 질문에 다 써요. 답은 사용자 요청(2026-12-17)으로 받아들이는 답으로 바꿨어요. 교재 답(거절): Bù hǎoyìsi, wǒ yào cānjiā kǎoshì, bù néng gēn nǐ qù lǚxíng, xià cì ba!(미안해, 시험을 봐야 해서 같이 여행 못 가. 다음에 가자!)'},
   {id:'u1q5', title:'등산 약속 장소를 정할 때',
    q:S('일요일에 등산하는데, 어디서 만나는 게 좋을까?', 'zhouri', 'pashan', '，', 'women', 'zai', 'nar', '/', 'jianmian', 'hao', 'ne', '？'),
    a:[S('오후 두 시에 지하철역에서 만나자! 꼭 만나. 등산 끝나고 중국 음식 먹으러 갈래?', 'women', 'xiawu', 'liang', 'dian', '/', 'zai', 'ditiezhan', 'jian', 'ba', '！', 'bujianbusan', '。', 'pa', 'wan', 'shan', 'yihou', '，', 'women', 'qu', 'chi', 'zhongguocai', '/', 'zenmeyang', '？')],
@@ -397,10 +397,10 @@ const REUSE = [
   {t:'잘 어울려요', use:'옷·신발·모자를 고를 때', how:'색깔·물건만 바꾸기', ex:[['u10q2','검은색은'],['u10q2','얼마']], src:['u3q7','u10q2','u11q6']},
   {t:'새로 나왔는데 가성비가 좋대', use:'휴대폰·차 등 새 물건 이야기', how:'물건만 바꾸기', ex:[['u10q9','삼성에서']], src:['u8q5','u10q9'], like:['u8q10']},
   {t:'신용카드로 계산할 수 있어요?', use:'물건 사고 계산할 때 마지막 한마디', how:'통째로 그대로', ex:[['u3q1','신용카드']], src:['u3q1','u3q5']},
-  {t:'휴가 계획 세트', use:'"방학·휴가·크리스마스에 뭐 해?"', how:'통째로 그대로', ex:[['u2q2','동남아'],['u2q2','햇빛']], src:['u2q2','u8q3','u8q7']},
+  {t:'휴가 계획 세트', use:'"방학·휴가·크리스마스에 뭐 해?"', how:'통째로 그대로', ex:[['u2q2','동남아'],['u2q2','햇빛']], src:['u2q2','u8q3','u8q7'], like:['u1q4']},
   {t:'출장 세트', use:'"출장 간다며?"', how:'통째로 그대로', ex:[['u2q10','8시 비행기']], src:['u2q10','u4q5','u9q5']},
   {t:'걸어서 10분 · 차도 안 막혀', use:'출퇴근·교통·거리 질문', how:'탈것(지하철·버스)만 바꾸기', ex:[['u6q2','10분'],['u6q2','막혀']], src:['u6q2','u6q4','u6q5']},
-  {t:'거절 세트', use:'"좀 도와줄 수 있어?"를 거절할 때', how:'통째로 그대로', ex:[['q2','미안해'],['q2','일이 많아서'],['q2','다른 사람']], src:['q2','u10q4'], like:['u1q2','u1q4','u11q2']},
+  {t:'거절 세트', use:'"좀 도와줄 수 있어?"를 거절할 때', how:'통째로 그대로', ex:[['q2','미안해'],['q2','일이 많아서'],['q2','다른 사람']], src:['q2','u10q4'], like:['u1q2','u11q2']},
   {t:'늦은 이유', use:'"왜 늦었어?"', how:'통째로 그대로', ex:[['u7q3','교통사고'],['u7q3','다음엔']], src:['u7q3','u8q6']},
   {t:'같이 찾아볼게', use:'"~ 봤어? / ~ 어디 있어?"', how:'통째로 그대로', ex:[['q3','찾아볼게'],['q3','책상 위']], src:['q3','u9q9']},
   {t:'영화가 너무 재미없어', use:'불평에 맞장구칠 때', how:'통째로 그대로', ex:[['u2q8','돈 낭비'],['u2q8','다시는']], src:['u2q8','u10q8']},
