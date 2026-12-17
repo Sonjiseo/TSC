@@ -39,7 +39,7 @@ TSC(중국어 말하기 시험) 파트별 연습용 정적 사이트. GitHub Pag
 - 키 모양 `부분:문항id:자리` — 자리: `a1`·`a2` 모범 답변 순서 · `my1` 🙋 내 답변(3부분) · `m1` ➕ 더 길게(4부분) · `s1a1` 🔁 비슷한 질문 1의 답 1(4·5부분). 예: `#p3:u19q3:a1`, `#p4:p4u5q41:a1`, `#p5:p5a3:a1`.
 - 키 → 데이터 위치: `p3:q1~q5`·`p3:u1q*`·`p3:u2q1~5`는 `part3/index.html` 안, 나머지 `p3:`는 `tools/part3/more.py`(id 그대로) · `p4:p4u5qN`은 `tools/part4/data5.py`(N 1~40)·`data6.py`(N 41~70)의 `Q(N, …)`, 그 밖 `p4:`는 `tools/part4/data.py` · `p5:`는 `tools/part5/data.py`.
 - 진행 방식: 사용자가 키 + 자기가 만든 문장(병음, 성조 없이 올 수 있음)을 보낸다 → ① 질문에 자연스러운지 ② 문법이 맞는지 ③ 더 쉽거나 일상적인 표현이 있으면 추천(3급 수준) — 성조를 붙인 병음 + 한국어 뜻으로 보여 주고, 결정은 `AskUserQuestion`(추천안 첫 번째: 그대로 / 추천대로 / 모범 답변을 바꿀지·내 답변으로 따로 둘지) → 고른 대로 바꾼다. 모범 답변을 바꾸면 교재 원문은 note에 '교재 답: …'으로 남긴다.
-- 바꾼 기록(2026-12-17~): p3:u19q3:a1 사용자 작문(정말? 뭐 하려고? … tiāntiān kāi yèchē, lèi sǐ le) · p3:u5q4:a1 jǐngsè hěn piàoliang → kěyǐ xīnshǎng měilì de fēngjǐng(교재 답은 note).
+- 바꾼 기록(2026-12-17~): p3:u19q3:a1 사용자 작문(정말? 뭐 하려고? … tiāntiān kāi yèchē, lèi sǐ le) · p3:u5q4:a1 jǐngsè hěn piàoliang → kěyǐ xīnshǎng měilì de fēngjǐng(교재 답은 note) · p3:u13q5:a1 xià tàng 문의 → 교재 xià yí tàng 유지(사용자 선택) · p3:u2q8:a1 사용자 작문 Wǒ yě juéde tài méi yìsi le. Zhēn shì làngfèi qián. Zài yě bù lái le.(돌려쓰기 ex 돈이→돈 낭비).
 - 바꾼 뒤: 그 부분 build → 직독직해(dump → `tools/jj/partN.txt` 그 문장 줄 고침/추가 → build 'bad 0') → pos dump/build → search build → `node tools/listen/build.js` → 3부분이면 돌려쓰기 탭 `REUSE` ex가 여전히 찾아지는지 → 검사 3개 → CLAUDE.md의 그 문항 메모에 '사용자 작문(날짜)' 기록. 꾸밈 관계(mods)는 보류 중이라 다시 만들지 않는다(다시 만들면 검토 안 된 줄이 들어감).
 
 ## 자료 추가 순서 (사진을 받았을 때)

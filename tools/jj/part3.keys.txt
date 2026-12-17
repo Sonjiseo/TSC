@@ -65,9 +65,8 @@ zuótiān|nǐ|de|shēngrì|zěnme|guò|de
 wǒ|hé|jiārén|yìqǐ|guò|de
 chī|le|shēngrì|dàngāo|érqiě|shōudào|le|hěn|duō|lǐwù|fēicháng|kāixīn
 zhè|bù|diànyǐng|tài|méiyìsi|le
-shì|a
-diànyǐng|tài|méiyìsi|le
-zhēn|làngfèi|qián
+wǒ|yě|juéde|tài|méiyìsi|le
+zhēn|shì|làngfèi|qián
 zàiyěbù|lái|le
 wǒmen|qù|wàimiàn|zǒuzou|ba
 hǎo|a
@@ -243,6 +242,7 @@ suǒyǐ|wǒ|měitiān|kàn|bàozhǐ
 jīntiān|wǒmen|qù|wàibian|chīfàn|zěnmeyàng
 tīngshuō|fùjìn|yǒu|yì|jiā|zhōngguó|cāntīng
 kànlái|nǐ|yǒu|hěn|duō|gōngzuò
+shì|a
 nǐ|shì|shénmeshíhou|mǎi|zhè|tái|diànnǎo|de
 nǐ|diū|le|shǒujī|nà|wǒmen|zěnme|liánxì
 zhè|shì|wǒ|àirén|de|diànhuà
@@ -321,6 +321,7 @@ wǒmen|qù|kāfēitīng|hē|yì|bēi|bīng|kāfēi|zěnmeyàng
 zhè|liàng|zìxíngchē|dǎsuan|sònggěi|shéi
 wǒ|xiǎng|mǎi|gěi|wǒ|de|māma
 kěbúshìma
+zhēn|làngfèi|qián
 xiàcì|zàiyěbù|lái|le
 wǒ|de|shǒujī|huài|le
 kànlái|děi|mǎi|yí|bù|xīn|shǒujī|le
