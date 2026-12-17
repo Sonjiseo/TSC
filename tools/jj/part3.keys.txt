@@ -145,8 +145,8 @@ nǐ|cānjiā|míngtiān|de|huìyì|ma
 wǒ|cānjiā|míngtiān|de|huìyì
 zīliào|dōu|zhǔnbèi|hǎo|le|yǐjīng|fàng|zài|zhuōzi|shang|le
 nǐ|yào|jiè|de|shū|xiànzài|méiyǒu
-wǒ|zhèngzài|zhǔnbèi|hànyǔ|kǎoshì|xūyào|nà|běn|shū
-yǒu|qítā|bànfǎ|ma
+zhēnde|ma
+kěshì|wǒ|zhèngzài|zhǔnbèi|kǎoshì|wǒ|xūyào|zhè|běn|shū
 kuàiyào|kǎoshì|le|wǒ|hěn|jǐnzhāng
 bié|jǐnzhāng
 wǒ|xiāngxìn|nǐ|méiwèntí|de
@@ -584,7 +584,6 @@ jīntiān|shì|tā|de|shēngrì|dāngrán|gāoxìng|le
 xiàbān|hòu|yìqǐ|chīfàn|ba
 wǒ|shēntǐ|bù|shūfu|bùnéng|jiàn|nǐ
 wǒ|dǎsuan|xiàgexīngqī|qǐngjià
-zhēnde|ma
 nǐ|yào|zuò|shénme
 wǒ|yě|xiǎng|qǐngjià
 nǐ|yě|zhīdào|wǒ|zuìjìn|tiāntiān|kāiyèchē|lèi|sǐ|le
